@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "565633197237",
+    "project_id": "servicespro-a9f78",
+    "storage_bucket": "servicespro-a9f78.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:565633197237:android:75120ffa3bebdb4f01cafc",
+        "android_client_info": {
+          "package_name": "jabp.devgmail.com.servicespro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgGYalN-LDGVHtKTD2BBWO6zOsNjpVRRU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

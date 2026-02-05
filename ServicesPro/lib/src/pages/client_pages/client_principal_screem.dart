@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:servicespro/core/ui/style/custom_colors.dart';
 import 'package:servicespro/core/ui/style/fontes_letras.dart';
 import 'package:servicespro/src/pages/client_pages/client_criar_pedido_screen.dart';
 import 'package:servicespro/src/pages/client_pages/client_pedidos_screen.dart';
 import 'package:servicespro/src/pages/perfil_screen.dart';
 import 'package:servicespro/src/pages/client_pages/client_home_screen.dart';
+import 'package:servicespro/src/providers/web_socket_provider.dart';
 
 class ClientPrincipalScreem extends StatefulWidget {
   const ClientPrincipalScreem({super.key});
@@ -15,6 +17,13 @@ class ClientPrincipalScreem extends StatefulWidget {
 
 class _ClientPrincipalScreemState extends State<ClientPrincipalScreem> {
   int _currentIndex = 0;
+  int qtdeNotificacoes = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,11 +50,44 @@ class _ClientPrincipalScreemState extends State<ClientPrincipalScreem> {
               )
             : null,
         actions: [
-          IconButton(
-            splashRadius: 5,
+          Consumer<WebSocketProvider>(
+            builder: (_, value, state) {
+              qtdeNotificacoes = value.qtdeNotificacoes;
+              return IconButton(
+                splashRadius: 5,
 
-            onPressed: () {},
-            icon: CircleAvatar(child: Icon(Icons.notifications_none, size: 25)),
+                onPressed: () {
+                  value.qtdNotificacoes = 0;
+                  setState(() {
+                    qtdeNotificacoes = value.qtdeNotificacoes;
+                  });
+                  //!navegar pagina chats
+                },
+                icon: Stack(
+                  children: [
+                    CircleAvatar(
+                      child: Icon(Icons.notifications_none, size: 25),
+                    ),
+                    if (qtdeNotificacoes > 0)
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: CircleAvatar(
+                          radius: 8,
+                          backgroundColor: Colors.red,
+                          child: Text(
+                            qtdeNotificacoes.toString(),
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
           ),
         ],
       ),

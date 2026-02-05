@@ -1,6 +1,7 @@
 package jabpDev.ServicosPro.api.Services.WebSocket;
 
 
+import jabpDev.ServicosPro.api.Dto.Request.FcmTokenRequest;
 import jabpDev.ServicosPro.api.Dto.Request.RequestCategorias;
 import jabpDev.ServicosPro.api.Dto.Request.RequestMessageDto;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseFoto;
@@ -8,15 +9,19 @@ import jabpDev.ServicosPro.api.Dto.Response.ResponseMessageDto;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseUsuarioPrestador;
 import jabpDev.ServicosPro.api.Entitys.Categorias;
 import jabpDev.ServicosPro.api.Entitys.Message;
+import jabpDev.ServicosPro.api.Entitys.UserFromToken;
 import jabpDev.ServicosPro.api.Entitys.Usuario;
 import jabpDev.ServicosPro.api.Exceptions.CustomExeception.CustomException;
 import jabpDev.ServicosPro.api.Repositorys.RepositoryMessage;
 import jabpDev.ServicosPro.api.Repositorys.RepositoryUsuario;
+import jabpDev.ServicosPro.api.Repositorys.RespositoryUserFromToken;
 import jabpDev.ServicosPro.api.Services.Geral.ServicosGeral;
 import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -30,6 +35,7 @@ public class ServiceMessage {
     private RepositoryMessage repositoryMessage;
     private ServicosGeral servicosGeral;
     private RepositoryUsuario repositoryUsuario;
+    private RespositoryUserFromToken respositoryUserFromToken;
 
     public List<ResponseMessageDto> buscarMessages(Long usuario){
         Usuario usuarioFrom = servicosGeral.getUsuario();
@@ -113,4 +119,28 @@ public class ServiceMessage {
             return null;
         }
     }
+
+    public ResponseEntity<?> registrarTokenFireBase(FcmTokenRequest body){
+        Usuario usuario = servicosGeral.getUsuario();
+
+        Optional<UserFromToken> existing =
+                respositoryUserFromToken.findByUsuarioIdAndToken(usuario.getId(), body.token());
+
+        if (existing.isPresent()) {
+            // token já existe → só atualiza data
+            UserFromToken entity = existing.get();
+            entity.setUpdatedAt(LocalDateTime.now());
+            respositoryUserFromToken.save(entity);
+        }
+
+        // novo token
+        UserFromToken entity = new UserFromToken();
+        entity.setUsuarioId(usuario);
+        entity.setToken(body.token());
+        entity.setUpdatedAt(LocalDateTime.now());
+
+        respositoryUserFromToken.save(entity);
+        return ResponseEntity.ok().build();
+    }
+
 }

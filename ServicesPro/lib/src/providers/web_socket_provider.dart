@@ -19,6 +19,7 @@ class WebSocketProvider extends ChangeNotifier {
   List<MessageModel> _messages = [];
   bool _conetado = false;
   final AuthProvider authProvider;
+  int _qtdNotificacoes = 0;
 
   WebSocketProvider({required this.authProvider});
   bool get conetado => _conetado;
@@ -67,6 +68,7 @@ class WebSocketProvider extends ChangeNotifier {
         usuarioId: response.usuarioFrom ?? 0,
         usuarioNome: json['usuarioNome'],
       );
+      _qtdNotificacoes = _qtdNotificacoes + 1;
       await LocalNotificacaoService.show(
         title: "De ${json['usuarioNome']}: ",
         body: response.message ?? "",
@@ -114,4 +116,7 @@ class WebSocketProvider extends ChangeNotifier {
     _channel = null; // <- evita LateInitializationError depois
     notifyListeners();
   }
+
+  int get qtdeNotificacoes => _qtdNotificacoes;
+  set qtdNotificacoes(int value) => _qtdNotificacoes = value;
 }

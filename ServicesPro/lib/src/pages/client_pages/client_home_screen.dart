@@ -16,6 +16,7 @@ class ClientHomeScreen extends StatefulWidget {
 }
 
 class _ClientHomeScreenState extends State<ClientHomeScreen> {
+  int qtde = 0;
   List<ClientCategoriasModel> categorias = [
     ClientCategoriasModel(
       id: 1,
@@ -60,6 +61,11 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
       icone: ImageConstants.seguranca,
     ),
   ];
+  @override
+  void initState() {
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;

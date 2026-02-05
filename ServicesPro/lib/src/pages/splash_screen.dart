@@ -125,6 +125,8 @@ class _SplashScreenState extends State<SplashScreen> {
           context,
           listen: false,
         ).usuarioModel;
+
+        if (!mounted) return;
         if (usuarioModel.tipoUsuario == "Cliente") {
           await Provider.of<AuthProvider>(
             context,
