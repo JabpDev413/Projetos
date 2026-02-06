@@ -1,6 +1,7 @@
 package jabp.dev.gmail.com.innamoratoapi.core.Entity;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -32,7 +33,9 @@ public class Produto {
     @Column(name = "ativo")
     private boolean ativo;
 
+
     @ManyToOne
+    @JsonIgnore
     @JoinColumn(name = "modalidade")
     private Modalidade modalidade;
 }

@@ -4,7 +4,9 @@ package jabp.dev.gmail.com.innamoratoapi.core.services;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapio;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapioModalidade;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapioProduto;
+import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapio;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapioProduto;
+import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseModalidades;
 import jabp.dev.gmail.com.innamoratoapi.core.Entity.Cardapio;
 import jabp.dev.gmail.com.innamoratoapi.core.Entity.Modalidade;
 import jabp.dev.gmail.com.innamoratoapi.core.Entity.Produto;
@@ -33,12 +35,12 @@ public class CardapioServicos {
 
 
     @Transactional
-    public ResponseEntity<?> cadastrarCardapio (RequestCardapio requestCardapio){
-        if(requestCardapio.nome().isEmpty()){
+    public ResponseEntity<?> cadastrarCardapio (String nome){
+        if(nome.isEmpty()){
             throw new CustomException("Informe o nome do cardapio ou descrição");
         }
         Cardapio cardapio = Cardapio.builder()
-                .nome(requestCardapio.nome())
+                .nome(nome)
                 .build();
         Cardapio response = cardapioRepository.save(cardapio);
         if (response.getId() < 0){
@@ -49,19 +51,20 @@ public class CardapioServicos {
     }
 
     @Transactional
-    public ResponseEntity<?> cadastrarModalidade(RequestCardapioModalidade cardapioModalidade){
-        if (cardapioModalidade.idCardapio() == 0){
+    public ResponseEntity<?> cadastrarModalidade( Long idCardapio,
+                                                  String nomeModalidade){
+        if (idCardapio == 0){
             throw new CustomException("Informe em qual cardapio quer salvar a modalidade");
         }
-        if (cardapioModalidade.nomeModalidade().isEmpty()){
+        if (nomeModalidade.isEmpty()){
             throw new CustomException("Informe a descrição da modalidade");
         }
 
-        Optional<Cardapio> cardapio = cardapioRepository.findById(cardapioModalidade.idCardapio());
+        Optional<Cardapio> cardapio = cardapioRepository.findById(idCardapio);
 
         Modalidade modalidade = Modalidade.builder()
                 .cardapio(cardapio.get())
-                .nome(cardapioModalidade.nomeModalidade())
+                .nome(nomeModalidade)
                 .build();
         Modalidade response = modalidadeRepository.save(modalidade);
         if (response.getId() < 0){
@@ -121,6 +124,14 @@ public class CardapioServicos {
                     );
                 })
                 .toList();
+    }
+
+    public List<ResponseCardapio> buscarCardapios(){
+        return cardapioRepository.findByIdGroupByIdAndNome();
+    }
+
+    public List<ResponseModalidades> buscarModalidades(){
+        return modalidadeRepository.findByIdGroupByIdAndNome();
     }
 
 }
