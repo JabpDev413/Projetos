@@ -76,7 +76,7 @@ class _ModalidadePageState
                       Map<String, dynamic> modalidade = modalidades[index];
                       return Center(
                         child: SizedBox(
-                          width: context.percentWidth(0.3),
+                          width: context.percentWidth(0.35),
                           child: Card(
                             child: Padding(
                               padding: const EdgeInsets.all(8.0),

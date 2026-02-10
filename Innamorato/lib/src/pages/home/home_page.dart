@@ -64,7 +64,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   onTap: () async {
-                    // Navigator.of(context).pushNamed(Rotas.dentista);
+                    Navigator.of(context).pushNamed(Rotas.produto);
                   },
                 ),
               ],
@@ -82,7 +82,7 @@ class _HomePageState extends State<HomePage> {
                 itemBuilder: (context, index) {
                   return Center(
                     child: SizedBox(
-                      width: context.percentWidth(0.5),
+                      width: context.percentWidth(0.6),
                       child: Card(
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),

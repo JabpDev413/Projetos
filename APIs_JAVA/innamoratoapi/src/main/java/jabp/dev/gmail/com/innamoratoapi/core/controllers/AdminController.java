@@ -1,13 +1,12 @@
 package jabp.dev.gmail.com.innamoratoapi.core.controllers;
 
 
-import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapio;
-import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapioModalidade;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapioProduto;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapio;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapioProduto;
+import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapioProdutoModalidade;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseModalidades;
-import jabp.dev.gmail.com.innamoratoapi.core.services.CardapioServicos;
+import jabp.dev.gmail.com.innamoratoapi.core.services.AdminServicos;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,38 +17,48 @@ import java.util.List;
 @RestController
 @RequestMapping("/cardapio")
 @AllArgsConstructor
-public class CardapioController {
+public class AdminController {
 
-    private CardapioServicos cardapioServicos;
+    private AdminServicos adminServicos;
 
     @GetMapping("/salvar")
     public ResponseEntity<?> cadastrarCardapio(@RequestParam String nome){
-        return ResponseEntity.ok(cardapioServicos.cadastrarCardapio(nome));
+        return ResponseEntity.ok(adminServicos.cadastrarCardapio(nome));
     }
 
     @GetMapping("/salvar/modalidade")
     public ResponseEntity<?> cadastrarModalidade(@RequestParam  Long idCardapio,
                                                  @RequestParam String nomeModalidade){
-        return ResponseEntity.ok(cardapioServicos.cadastrarModalidade(idCardapio,nomeModalidade));
+        return ResponseEntity.ok(adminServicos.cadastrarModalidade(idCardapio,nomeModalidade));
     }
 
     @PostMapping("/salvar/produto")
     public ResponseEntity<?> cadastrarProduto(@RequestBody RequestCardapioProduto requestCardapioProduto)throws IOException {
-        return ResponseEntity.ok(cardapioServicos.cadastrarProduto(requestCardapioProduto));
+        return ResponseEntity.ok(adminServicos.cadastrarProduto(requestCardapioProduto));
     }
 
-    @GetMapping("/buscar/produtos")
-    public List<ResponseCardapioProduto> buscarProdutos(){
-        return cardapioServicos.buscarProdutos();
-    }
+//    @GetMapping("/buscar/produtos/modaldiade")
+//    public List<ResponseCardapioProdutoModalidade> buscarProdutosModalidade(){
+//        return adminServicos.buscarProdutosModalidade();
+//    }
 
     @GetMapping("/buscar")
     public List<ResponseCardapio> buscarCardapios(){
-        return cardapioServicos.buscarCardapios();
+        return adminServicos.buscarCardapios();
     }
 
     @GetMapping("/buscar/modalidades")
     public List<ResponseModalidades> buscarModalidades(){
-        return cardapioServicos.buscarModalidades();
+        return adminServicos.buscarModalidades();
+    }
+
+    @GetMapping("/buscar/produtos")
+    public List<ResponseCardapioProduto> buscarProdutos(){
+        return adminServicos.buscarProdutos();
+    }
+
+    @GetMapping("/inativar/produto")
+    public ResponseEntity<?> inativarProduto(@RequestParam Long idProduto){
+        return adminServicos.inativarProduto(idProduto);
     }
 }

@@ -1,5 +1,5 @@
 n//criar project
-flutter create --project-name innamorato --android-language java --platforms ios,android,windows,web --org jabp.dev@gmail.com Innamorato
+flutter create --project-name innamoratoapp --android-language java --platforms ios,android,windows,web --org jabp.dev@gmail.com InnamoratoApp
 
 
 //add plataforma

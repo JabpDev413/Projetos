@@ -1,11 +1,10 @@
 package jabp.dev.gmail.com.innamoratoapi.core.services;
 
 
-import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapio;
-import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapioModalidade;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapioProduto;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapio;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapioProduto;
+import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapioProdutoModalidade;
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseModalidades;
 import jabp.dev.gmail.com.innamoratoapi.core.Entity.Cardapio;
 import jabp.dev.gmail.com.innamoratoapi.core.Entity.Modalidade;
@@ -27,7 +26,7 @@ import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
-public class CardapioServicos {
+public class AdminServicos {
 
     private CardapioRepository cardapioRepository;
     private ProdutoRespository produtoRespository;
@@ -90,7 +89,7 @@ public class CardapioServicos {
                     .descricao(cardapioProduto.descricao().isEmpty() ? "" : cardapioProduto.descricao())
                     .foto(cardapioProduto.foto().isEmpty() ? "" : cardapioProduto.foto())
                     .modalidade(modalidade.get())
-                    .ativo(cardapioProduto.ativo())
+                    .ativo(true)
                     .build();
             Produto response = produtoRespository.save(produto);
             if (response.getId() < 0) {
@@ -103,35 +102,44 @@ public class CardapioServicos {
         }
     }
 
-    public List<ResponseCardapioProduto> buscarProdutos(){
-        List<Produto> produtos =
-                produtoRespository.findByAtivoTrue();
-
-        Map<Long, List<Produto>> agrupadoPorModalidade =
-                produtos.stream()
-                        .collect(Collectors.groupingBy(
-                                p -> p.getModalidade().getId()
-                        ));
-
-        return agrupadoPorModalidade.entrySet()
-                .stream()
-                .map(entry -> {
-                    Produto primeiro = entry.getValue().get(0);
-                    return new ResponseCardapioProduto(
-                            primeiro.getModalidade().getId(),
-                            primeiro.getModalidade().getNome(),
-                            entry.getValue()
-                    );
-                })
-                .toList();
-    }
-
     public List<ResponseCardapio> buscarCardapios(){
         return cardapioRepository.findByIdGroupByIdAndNome();
     }
 
     public List<ResponseModalidades> buscarModalidades(){
         return modalidadeRepository.findByIdGroupByIdAndNome();
+    }
+
+    public List<ResponseCardapioProduto> buscarProdutos(){
+        List<Produto> produtos = produtoRespository.findAll();
+        List<ResponseCardapioProduto> response = produtos.stream()
+                .map(a -> {
+                    return new ResponseCardapioProduto(
+                            a.getId(),
+                            a.getNome(),
+                            a.getPreco(),
+                            a.getDescricao(),
+                            a.isAtivo()
+                    );
+                }).collect(Collectors.toList());
+        return response;
+    }
+
+    public ResponseEntity<?> inativarProduto(Long idProduto){
+        Optional<Produto> produto = produtoRespository.findById(idProduto);
+        if (produto.isPresent()){
+            Produto reponse = produto.get();
+            if (produto.get().isAtivo()){
+                reponse.setAtivo(false);
+            }else{
+                reponse.setAtivo(true);
+            }
+            System.out.println(reponse.isAtivo());
+            produtoRespository.save(reponse);
+            return ResponseEntity.ok(200);
+        }else{
+            throw new CustomException("Produto não encontrado");
+        }
     }
 
 }
