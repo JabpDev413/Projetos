@@ -25,4 +25,9 @@ public class PaymentController {
     public ResponsePixStatus statusPix(@RequestParam Long paymentId){
         return paymentServicos.statusPix(paymentId);
     }
+
+    @PostMapping("/teste")
+    public void teste(@RequestBody RequestPix  body) {
+        paymentServicos.teste(body);
+    }
 }

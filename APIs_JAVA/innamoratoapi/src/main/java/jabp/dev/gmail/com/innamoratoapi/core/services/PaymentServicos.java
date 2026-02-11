@@ -117,14 +117,19 @@ public class PaymentServicos {
 
     }
 
+    public void teste(RequestPix  body){
+        salvaPedido(body.valor().floatValue(),body.produtosQuantidade());
+    }
+
     @Transactional
     private void salvaPedido(Float vlTotal, List<RequestProdutoQuantidade> produtosQuantidade) {
 
         Mesa mesa = servicosGeral.getUsuario();
 
-        LocalDateTime now = LocalDateTime.now();
-        String nrPedidoStr = mesa.getId() +
-                now.format(DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS"));
+        Random random = new Random();
+        int codigo;
+        codigo = 1000 + random.nextInt(9000);
+        String nrPedidoStr = String.valueOf(codigo + mesa.getId());
 
         Long nrPedido = Long.parseLong(nrPedidoStr);
 

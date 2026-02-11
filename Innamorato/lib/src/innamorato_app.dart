@@ -4,7 +4,7 @@ import 'package:innamorato/core/providers/application_banding.dart';
 import 'package:innamorato/core/router/rotas.dart';
 import 'package:innamorato/core/ui/theme/config_theme.dart';
 import 'package:innamorato/src/pages/cardapio/cardapio_router.dart';
-import 'package:innamorato/src/pages/home/home_page.dart';
+import 'package:innamorato/src/pages/home/home_router.dart';
 import 'package:innamorato/src/pages/modalidade/modalidade_router.dart';
 import 'package:innamorato/src/pages/produto/produto_router.dart';
 import 'package:innamorato/src/pages/splash/splash_page.dart';
@@ -32,7 +32,7 @@ class _InnamoratoAppState extends State<InnamoratoApp> {
         supportedLocales: const [Locale('pt', 'BR')],
         routes: {
           Rotas.splash: (context) => SplashPage(),
-          Rotas.home: (context) => HomePage(),
+          Rotas.home: (context) => HomeRouter.page(),
           Rotas.cardapio: (context) => CardapioRouter.page(),
           Rotas.modalidade: (context) => ModalidadeRouter.page(),
           Rotas.produto: (context) => ProdutoRouter.page(),

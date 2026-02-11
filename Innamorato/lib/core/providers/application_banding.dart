@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:innamorato/core/rest_client/rest_client.dart';
 import 'package:innamorato/src/pages/cardapio/cardapio_repository.dart';
+import 'package:innamorato/src/pages/home/home_controller.dart';
+import 'package:innamorato/src/pages/home/home_repository.dart';
+import 'package:innamorato/src/providers/web_socket_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,20 +33,13 @@ class ApplicationBanding extends StatelessWidget {
             //     loginRepository: context.read<LoginRepository>(),
             //   ),
             // ),
-            // ChangeNotifierProvider(
-            //   create: (context) => WebSocketProvider(
-            //     authProvider: AuthProvider(
-            //       loginRepository: context.read<LoginRepository>(),
-            //       sharedPreferences: snapshot.data!,
-            //     ),
-            //   ),
-            // ),
+            ChangeNotifierProvider(create: (context) => WebSocketProvider()),
 
-            // BlocProvider(
-            //   create: (context) => RegisterController(
-            //     RegisterRepository(restClient: context.read<RestClient>()),
-            //   ),
-            // ),
+            BlocProvider(
+              create: (context) => HomeController(
+                HomeRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
           ],
           child: child,
         );

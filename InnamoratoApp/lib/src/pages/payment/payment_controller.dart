@@ -1,22 +1,30 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:innamoratoapp/core/exceptions/repository_exception.dart';
 import 'package:innamoratoapp/src/pages/payment/models/request_pix.dart';
+import 'package:innamoratoapp/src/pages/payment/models/request_produto_quantidade.dart';
 import 'package:innamoratoapp/src/pages/payment/models/response_pix.dart';
 import 'package:innamoratoapp/src/pages/payment/payment_repository.dart';
 import 'package:innamoratoapp/src/pages/payment/payment_state.dart';
+import 'package:innamoratoapp/src/providers/web_socket_provider.dart';
 
 class PaymentController extends Cubit<PaymentState> {
   final PaymentRepository _paymentRepository;
+  final WebSocketProvider _webSocketProvider;
 
-  PaymentController(this._paymentRepository) : super(PaymentInitial());
+  PaymentController(this._paymentRepository, this._webSocketProvider)
+    : super(PaymentInitial());
 
   Future<Map<String, dynamic>> buscarStatusPix(int paymentId) async {
     try {
       emit(PaymentLoading());
 
       final response = await _paymentRepository.buscarStatusPix(paymentId);
+      if (response['status'] == 'approved') {
+        emit(PaymentSuccess());
+      } else {
+        emit(PaymentLoaded());
+      }
 
-      emit(PaymentLoaded());
       return response;
     } on RepositoryException catch (e) {
       emit(PaymentFailure(errorMessage: e.message));
@@ -24,7 +32,11 @@ class PaymentController extends Cubit<PaymentState> {
     }
   }
 
-  Future<ResponsePix> gerarQrCode(String valor, String nome) async {
+  Future<ResponsePix> gerarQrCode(
+    String valor,
+    String nome,
+    List<RequestProdutoQuantidade> produtosQuantidade,
+  ) async {
     final valorFormatado = formatarValor(valor);
     num valorFinal = num.tryParse(valorFormatado) ?? 0.0;
     RequestPix request = RequestPix(
@@ -33,6 +45,7 @@ class PaymentController extends Cubit<PaymentState> {
       email: 'primeropiolin@gmail.com',
       cnpj: '80233616942',
       name: 'Jorge Prado',
+      produtosQuantidade: produtosQuantidade,
     );
     final response = await gerarPix(request);
     return response;
@@ -56,17 +69,27 @@ class PaymentController extends Cubit<PaymentState> {
     }
   }
 
-  Future<Map<String, dynamic>> buscaNrPedido() async {
+  Future<bool> enviarNotificacao() async {
     try {
-      emit(PaymentLoading());
-
-      final response = await _paymentRepository.buscaNrPedido();
-
-      emit(PaymentLoaded());
+      emit(PaymentInitial());
+      final response = await _webSocketProvider.sendNotificacao();
+      emit(PaymentSuccess());
       return response;
     } on RepositoryException catch (e) {
       emit(PaymentFailure(errorMessage: e.message));
-      return {};
+      return false;
+    }
+  }
+
+  Future<void> testandoNotificacao(RequestPix body) async {
+    try {
+      emit(PaymentLoading());
+
+      await _paymentRepository.testandoNotificacao(body);
+
+      emit(PaymentSuccess());
+    } on RepositoryException catch (e) {
+      emit(PaymentFailure(errorMessage: e.message));
     }
   }
 }

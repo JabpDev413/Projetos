@@ -6,10 +6,7 @@ import jabp.dev.gmail.com.innamoratoapi.core.Entity.Modalidade;
 import jabp.dev.gmail.com.innamoratoapi.core.Entity.Pedido;
 import jabp.dev.gmail.com.innamoratoapi.core.Entity.Produto;
 import jabp.dev.gmail.com.innamoratoapi.core.Exceptions.CustomException;
-import jabp.dev.gmail.com.innamoratoapi.core.Repositorys.MesaRepository;
-import jabp.dev.gmail.com.innamoratoapi.core.Repositorys.ModalidadeRepository;
-import jabp.dev.gmail.com.innamoratoapi.core.Repositorys.PedidoRepository;
-import jabp.dev.gmail.com.innamoratoapi.core.Repositorys.ProdutoRespository;
+import jabp.dev.gmail.com.innamoratoapi.core.Repositorys.*;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +24,7 @@ public class ClienteServico {
     private ServicosGeral servicosGeral;
     private PedidoRepository pedidoRepository;
     private MesaRepository mesaRepository;
+    private PedidoProdutoRepository pedidoProdutoRepository;
 
     public List<ResponseModalidadesCliente> buscarModalidadesCliente(){
         List<Modalidade> modalidades = modalidadeRepository.findAll();
@@ -47,9 +45,23 @@ public class ClienteServico {
         return produtos;
     }
 
-    public List<ResponseNrPedidoCliente> buscarNrPedidoCliente(){
-        Mesa mesa = servicosGeral.getUsuario();
-        Optional<Pedido> pedido = pedidoRepository.findByMesa(mesa.getId());
+    public List<ResponseNrPedidoCliente> buscarNrPedidoCliente(String mesa){
+        Optional<Mesa> mesaOptional = mesaRepository.findByMesa(mesa);
+
+        List<Pedido> pedidos =
+                pedidoRepository.buscarPedidosPendentesPorMesa(mesaOptional.get().getId());
+
+        return pedidos.stream()
+                .map(pedido -> {
+                    List<ResponseItensPedidos> itens =
+                            pedidoProdutoRepository.buscarItensDoPedido(pedido.getId());
+
+                    return new ResponseNrPedidoCliente(
+                            pedido.getNrPedido(),
+                            itens
+                    );
+                })
+                .toList();
 
     }
 

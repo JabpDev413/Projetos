@@ -37,14 +37,14 @@ public class ServicosGeral {
         return mesaOptional.get();
     }
 
-    public Long getTokenFromHeaders(WebSocketSession socketSession){
+    public String getTokenFromHeaders(WebSocketSession socketSession){
         String header = socketSession.getHandshakeHeaders().getFirst("Authorization");
         if(header == null || !header.startsWith("Bearer ")){
             throw new CustomException("Sem conexáo");
         }
-        Long token = Long.valueOf(header.substring(7));
+        String token = header.substring(7);
         try {
-            if (token == 0){
+            if (token.isEmpty()){
                 throw new CustomException("Sem conexáo");
             }else{
                 return token;

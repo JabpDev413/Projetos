@@ -88,3 +88,23 @@ mixin CustomMessages<T extends StatefulWidget> on State<T> {
     );
   }
 }
+
+mixin class Notificacao {
+  static void showInfo(String message, BuildContext context) {
+    showTopSnackBar(
+      Overlay.of(context),
+      CustomSnackBar.info(message: message, icon: SizedBox.shrink()),
+    );
+  }
+
+  static void showError(String message, BuildContext context) {
+    showTopSnackBar(
+      Overlay.of(context),
+      CustomSnackBar.info(
+        backgroundColor: Colors.orange,
+        message: message,
+        icon: SizedBox.shrink(),
+      ),
+    );
+  }
+}

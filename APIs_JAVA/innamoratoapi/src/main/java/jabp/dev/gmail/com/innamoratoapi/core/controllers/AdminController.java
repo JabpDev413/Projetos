@@ -2,10 +2,7 @@ package jabp.dev.gmail.com.innamoratoapi.core.controllers;
 
 
 import jabp.dev.gmail.com.innamoratoapi.core.DTO.Request.RequestCardapioProduto;
-import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapio;
-import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapioProduto;
-import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseCardapioProdutoModalidade;
-import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.ResponseModalidades;
+import jabp.dev.gmail.com.innamoratoapi.core.DTO.Response.*;
 import jabp.dev.gmail.com.innamoratoapi.core.services.AdminServicos;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -60,5 +57,21 @@ public class AdminController {
     @GetMapping("/inativar/produto")
     public ResponseEntity<?> inativarProduto(@RequestParam Long idProduto){
         return adminServicos.inativarProduto(idProduto);
+    }
+
+    @GetMapping("/buscar/pedidos")
+    public List<ResponseCardapioPedidos> buscarPedidos(){
+        return adminServicos.buscarPedidos();
+    }
+
+    @GetMapping("/cancelar/pedido")
+    public ResponseEntity<?> cancelarPedido(@RequestParam Long nrPedido,@RequestParam String mesa){
+        return adminServicos.cancelarPedido(nrPedido,mesa);
+    }
+
+    @GetMapping("/entregar/pedido")
+    public ResponseEntity<?> entregarPedido(@RequestParam Long nrPedido,@RequestParam String mesa){
+        return adminServicos.entregarPedido(nrPedido,mesa);
+
     }
 }

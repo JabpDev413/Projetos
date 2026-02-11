@@ -3,6 +3,7 @@ import 'package:innamoratoapp/core/router/rotas.dart';
 import 'package:innamoratoapp/core/ui/style/custom_colors.dart';
 import 'package:innamoratoapp/core/ui/style/fontes_letras.dart';
 import 'package:innamoratoapp/core/ui/style/size_extension.dart';
+import 'package:innamoratoapp/src/pages/payment/models/request_produto_quantidade.dart';
 
 class OrdemPage extends StatefulWidget {
   final List<Map<String, dynamic>> ordem;
@@ -15,6 +16,7 @@ class OrdemPage extends StatefulWidget {
 
 class _OrdemPageState extends State<OrdemPage> {
   late List<Map<String, dynamic>> ordem;
+  List<RequestProdutoQuantidade> produtoQuantidade = [];
 
   @override
   void initState() {
@@ -39,7 +41,12 @@ class _OrdemPageState extends State<OrdemPage> {
                     Map<String, dynamic> produto = widget.ordem[index];
                     final int qtd = produto['quantidade'];
                     final double preco = produto['preco'];
-
+                    RequestProdutoQuantidade prodQtde =
+                        RequestProdutoQuantidade(
+                          produtoId: produto['id'],
+                          quantidade: qtd,
+                        );
+                    produtoQuantidade.add(prodQtde);
                     final double subtotal = qtd * preco;
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -102,13 +109,14 @@ class _OrdemPageState extends State<OrdemPage> {
                 ),
               ),
               ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.of(context).pushNamed(
                     Rotas.payment,
                     arguments: {
                       'total': calcularTotal()
                           .toStringAsFixed(2)
                           .replaceAll('.', ','),
+                      'produtoQuantidade': produtoQuantidade,
                     },
                   );
                 },

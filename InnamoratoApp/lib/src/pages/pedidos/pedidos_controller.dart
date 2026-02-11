@@ -8,11 +8,11 @@ class PedidosController extends Cubit<PedidosState> {
 
   PedidosController(this._pedidosRepository) : super(PedidosInitial());
 
-  Future<List<Map<String, dynamic>>> buscaNrPedido() async {
+  Future<List<Map<String, dynamic>>> buscaNrPedido(String mesa) async {
     try {
       emit(PedidosLoading());
 
-      final response = await _pedidosRepository.buscaNrPedido();
+      final response = await _pedidosRepository.buscaNrPedido(mesa);
 
       emit(PedidosLoaded());
       return response;

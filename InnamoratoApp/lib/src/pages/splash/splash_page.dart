@@ -5,6 +5,7 @@ import 'package:innamoratoapp/core/router/rotas.dart';
 import 'package:innamoratoapp/core/ui/style/custom_colors.dart';
 import 'package:innamoratoapp/core/ui/style/custom_images.dart';
 import 'package:innamoratoapp/src/providers/auth_provider.dart';
+import 'package:innamoratoapp/src/providers/web_socket_provider.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:provider/provider.dart';
 
@@ -70,6 +71,7 @@ class _SplashPageState extends State<SplashPage> {
   Future<void> loading() async {
     bool isAuth = Provider.of<AuthProvider>(context, listen: false).isAuth;
     if (isAuth) {
+      Provider.of<WebSocketProvider>(context, listen: false).conectar();
       Navigator.of(context).pushReplacementNamed(Rotas.principal);
     } else {
       Navigator.of(context).pushReplacementNamed(Rotas.registrar);

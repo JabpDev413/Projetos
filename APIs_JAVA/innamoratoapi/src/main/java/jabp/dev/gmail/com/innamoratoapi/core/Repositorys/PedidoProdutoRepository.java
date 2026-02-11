@@ -12,10 +12,9 @@ import java.util.List;
 public interface PedidoProdutoRepository extends JpaRepository<PedidoProduto,Long> {
 
     @Query("""
-        SELECT new jabp.dev.gmail.com.innamoratoapi.api.dto.ResponseItensPedidos(
-            pr.nome,
-            pp.quantidade
-        )
+        SELECT
+            pr.nome as nomeProduto,
+            pp.quantidade as quantidade
         FROM PedidoProduto pp
         JOIN pp.produto pr
         WHERE pp.pedido.id = :pedidoId

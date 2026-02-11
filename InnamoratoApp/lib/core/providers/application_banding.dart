@@ -3,9 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:innamoratoapp/core/rest_client/rest_client.dart';
 import 'package:innamoratoapp/src/pages/home/home_controller.dart';
 import 'package:innamoratoapp/src/pages/home/home_repository.dart';
+import 'package:innamoratoapp/src/pages/pedidos/pedidos_controller.dart';
+import 'package:innamoratoapp/src/pages/pedidos/pedidos_repository.dart';
 import 'package:innamoratoapp/src/pages/register/registrar_controller.dart';
 import 'package:innamoratoapp/src/pages/register/registrar_repository.dart';
 import 'package:innamoratoapp/src/providers/auth_provider.dart';
+import 'package:innamoratoapp/src/providers/web_socket_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,14 +36,11 @@ class ApplicationBanding extends StatelessWidget {
                   AuthProvider(sharedPreferences: snapshot.data!),
             ),
 
-            // ChangeNotifierProvider(
-            //   create: (context) => WebSocketProvider(
-            //     authProvider: AuthProvider(
-            //       loginRepository: context.read<LoginRepository>(),
-            //       sharedPreferences: snapshot.data!,
-            //     ),
-            //   ),
-            // ),
+            ChangeNotifierProvider(
+              create: (context) => WebSocketProvider(
+                authProvider: AuthProvider(sharedPreferences: snapshot.data!),
+              ),
+            ),
             BlocProvider(
               create: (context) => RegistrarController(
                 RegistrarRepository(restClient: context.read<RestClient>()),
@@ -49,6 +49,11 @@ class ApplicationBanding extends StatelessWidget {
             BlocProvider(
               create: (context) => HomeController(
                 HomeRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => PedidosController(
+                PedidosRepository(restClient: context.read<RestClient>()),
               ),
             ),
           ],

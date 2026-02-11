@@ -33,7 +33,7 @@ public class WebSocketController extends TextWebSocketHandler {
     @Override
     public void afterConnectionEstablished(WebSocketSession socketSession)throws Exception{
         try{
-            Long usuario = servicosGeral.getTokenFromHeaders(socketSession);
+            String usuario = servicosGeral.getTokenFromHeaders(socketSession);
             webSocketService.registrarUsuarioSession(usuario, socketSession);
             ObjectMapper objectMapper = new ObjectMapper();
             Map<String, String> connected = new HashMap<>();
@@ -49,13 +49,13 @@ public class WebSocketController extends TextWebSocketHandler {
     @Override
     public void handleTextMessage(WebSocketSession socketSession, TextMessage message)throws Exception{
         try{
-            Long usuario = servicosGeral.getTokenFromHeaders(socketSession);
-            RequestMessage payload = objectMapper.readValue(message.getPayload(), RequestMessage.class);
+            String usuario = servicosGeral.getTokenFromHeaders(socketSession);
+            RequestMessage requestMessage = objectMapper.readValue(message.getPayload(), RequestMessage.class);
             ResponseMessage responseMessage = new ResponseMessage(
                     usuario,
-                    payload.message()
+                    requestMessage.notificacao()
             );
-            webSocketService.sendMessage(responseMessage, payload.usuarioTo());
+            webSocketService.sendMessage(responseMessage, requestMessage.usuarioTo());
         }catch (Exception e){
             System.out.println("Problema ao enviar notificação, handleTextMessage: " + e.getMessage());
             throw new CustomException("Erro ao enviar notificação");
@@ -64,7 +64,7 @@ public class WebSocketController extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession socketSession, CloseStatus closeStatus)throws Exception{
-        Long usuario = servicosGeral.getTokenFromHeaders(socketSession);
+        String usuario = servicosGeral.getTokenFromHeaders(socketSession);
         webSocketService.removerUsuarioSession(usuario);
     }
 }

@@ -31,7 +31,7 @@ public class AuthorizationFilter extends OncePerRequestFilter {
 
         System.out.println("Path de requisição: " + path);
 
-        if (path.equals("/cliente/buscar/nrPedido")){
+        if (path.equals("/cliente/buscar/nrPedido") || path.equals("/payment/teste")){
             if (header == null || !header.startsWith("Bearer ")){
                 throw new CustomException("Mesa não informada");
             }

@@ -1,6 +1,10 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
+import 'package:innamoratoapp/src/pages/payment/models/request_produto_quantidade.dart';
+
 class RequestPix {
   num? valor;
   String? descricao;
@@ -8,7 +12,15 @@ class RequestPix {
   String? email;
   String? name;
   String? cnpj;
-  RequestPix({this.valor, this.descricao, this.email, this.name, this.cnpj});
+  List<RequestProdutoQuantidade> produtosQuantidade;
+  RequestPix({
+    this.valor,
+    this.descricao,
+    this.email,
+    this.name,
+    this.cnpj,
+    required this.produtosQuantidade,
+  });
 
   RequestPix copyWith({
     num? valor,
@@ -16,6 +28,7 @@ class RequestPix {
     String? email,
     String? name,
     String? cnpj,
+    List<RequestProdutoQuantidade>? produtosQuantidade,
   }) {
     return RequestPix(
       valor: valor ?? this.valor,
@@ -23,6 +36,7 @@ class RequestPix {
       email: email ?? this.email,
       name: name ?? this.name,
       cnpj: cnpj ?? this.cnpj,
+      produtosQuantidade: produtosQuantidade ?? this.produtosQuantidade,
     );
   }
 
@@ -33,16 +47,26 @@ class RequestPix {
       'email': email,
       'name': name,
       'cnpj': cnpj,
+      'produtosQuantidade': produtosQuantidade.map((x) => x.toMap()).toList(),
     };
   }
 
   factory RequestPix.fromMap(Map<String, dynamic> map) {
     return RequestPix(
-      valor: map['valor'] ?? 0.0,
-      descricao: map['descricao'] ?? "",
-      email: map['email'] ?? "",
-      name: map['name'] ?? "",
-      cnpj: map['cnpj'] ?? "",
+      valor: map['valor'] != null ? map['valor'] as num : null,
+      descricao: map['descricao'] != null ? map['descricao'] as String : null,
+      email: map['email'] != null ? map['email'] as String : null,
+      name: map['name'] != null ? map['name'] as String : null,
+      cnpj: map['cnpj'] != null ? map['cnpj'] as String : null,
+      produtosQuantidade: map['produtosQuantidade'] is List
+          ? (map['produtosQuantidade'] as List)
+                .map(
+                  (e) => RequestProdutoQuantidade.fromMap(
+                    Map<String, dynamic>.from(e),
+                  ),
+                )
+                .toList()
+          : [],
     );
   }
 
@@ -53,7 +77,7 @@ class RequestPix {
 
   @override
   String toString() {
-    return 'RequestPix(valor: $valor, descricao: $descricao, email: $email, name: $name, cnpj: $cnpj)';
+    return 'RequestPix(valor: $valor, descricao: $descricao, email: $email, name: $name, cnpj: $cnpj, produtosQuantidade: $produtosQuantidade)';
   }
 
   @override
@@ -64,7 +88,8 @@ class RequestPix {
         other.descricao == descricao &&
         other.email == email &&
         other.name == name &&
-        other.cnpj == cnpj;
+        other.cnpj == cnpj &&
+        listEquals(other.produtosQuantidade, produtosQuantidade);
   }
 
   @override
@@ -73,6 +98,7 @@ class RequestPix {
         descricao.hashCode ^
         email.hashCode ^
         name.hashCode ^
-        cnpj.hashCode;
+        cnpj.hashCode ^
+        produtosQuantidade.hashCode;
   }
 }

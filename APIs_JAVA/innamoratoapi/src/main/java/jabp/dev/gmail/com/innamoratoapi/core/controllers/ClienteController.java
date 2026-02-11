@@ -29,8 +29,8 @@ public class ClienteController {
     }
 
     @GetMapping("/buscar/nrPedido")
-    public List<ResponseNrPedidoCliente> buscarNrPedidoCliente(){
-        return clienteServico.buscarNrPedidoCliente();
+    public List<ResponseNrPedidoCliente> buscarNrPedidoCliente(@RequestParam String mesa){
+        return clienteServico.buscarNrPedidoCliente(mesa);
     }
 
     @GetMapping("/salvar/mesa")

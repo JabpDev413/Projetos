@@ -37,10 +37,9 @@ class PaymentRepository {
     }
   }
 
-  Future<Map<String, dynamic>> buscaNrPedido() async {
+  Future<void> testandoNotificacao(RequestPix body) async {
     try {
-      final response = await restClient.auth.get('/cliente/buscar/nrPedido');
-      return response.data;
+      await restClient.auth.post("/payment/teste", data: body.toJson());
     } on DioException catch (e) {
       e.response?.statusCode == 401
           ? {throw RepositoryException(message: "Problemas de conexão")}

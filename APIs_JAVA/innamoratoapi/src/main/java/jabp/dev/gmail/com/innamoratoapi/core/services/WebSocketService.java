@@ -15,9 +15,9 @@ import java.util.concurrent.ConcurrentHashMap;
 @AllArgsConstructor
 public class WebSocketService {
 
-    private static ConcurrentHashMap<Long, WebSocketSession> usuarios = new ConcurrentHashMap<>();
+    private static ConcurrentHashMap<String, WebSocketSession> usuarios = new ConcurrentHashMap<>();
 
-    public void registrarUsuarioSession(Long usuarioId, WebSocketSession socketSession)throws Exception{
+    public void registrarUsuarioSession(String usuarioId, WebSocketSession socketSession)throws Exception{
         try{
             usuarios.put(usuarioId, socketSession);
         }catch (Exception e){
@@ -25,14 +25,14 @@ public class WebSocketService {
             throw new CustomException("Sem conexão");
         }
     }
-    public void removerUsuarioSession(Long usuarioId)throws Exception{
+    public void removerUsuarioSession(String usuarioId)throws Exception{
         try{
             usuarios.remove(usuarioId);
         }catch (Exception e ){
             System.out.println("Conexão não encerrada: " + e.getMessage());
         }
     }
-    public void sendMessage(ResponseMessage message, Long usuarioTo)throws Exception{
+    public void sendMessage(ResponseMessage message, String usuarioTo)throws Exception{
         try{
             WebSocketSession socketSessionTo = usuarios.get(usuarioTo);
             ObjectMapper objectMapper = new ObjectMapper();
