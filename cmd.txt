@@ -39,3 +39,8 @@ Permissões
 ##################################################################################
 Copiar o DB pra o flutter, navegar ate a pasta do projeto e copiar no terminal
 adb exec-out run-as jorgeabp99gmail.com.flusql cat databases/offline_data.db > offline_data.db
+
+
+roda api interna 
+java -jar target\innamoratoapi-0.0.1.jar --server.port=9000
+

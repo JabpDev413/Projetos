@@ -72,6 +72,5 @@ public class AdminController {
     @GetMapping("/entregar/pedido")
     public ResponseEntity<?> entregarPedido(@RequestParam Long nrPedido,@RequestParam String mesa){
         return adminServicos.entregarPedido(nrPedido,mesa);
-
     }
 }
