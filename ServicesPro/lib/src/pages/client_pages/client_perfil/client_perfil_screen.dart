@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:servicespro/core/ui/base/base_state.dart';
 import 'package:servicespro/core/ui/style/custom_colors.dart';
 import 'package:servicespro/core/ui/style/fontes_letras.dart';
 import 'package:servicespro/core/ui/style/size_extension.dart';
 import 'package:servicespro/src/models/usuario_model.dart';
+import 'package:servicespro/src/pages/client_pages/client_perfil/client_perfil_controller.dart';
 import 'package:servicespro/src/providers/auth_provider.dart';
 import 'package:servicespro/src/widgets/custom_button.dart';
 import 'package:servicespro/src/widgets/custom_text_field.dart';
@@ -19,7 +21,8 @@ class ClientPerfilScreen extends StatefulWidget {
   State<ClientPerfilScreen> createState() => _ClientPerfilScreenState();
 }
 
-class _ClientPerfilScreenState extends State<ClientPerfilScreen> {
+class _ClientPerfilScreenState
+    extends BaseState<ClientPerfilScreen, ClientPerfilController> {
   bool isEdit = false;
   UsuarioModel usuarioModel = UsuarioModel();
   File? fotoSelecionada;
@@ -185,10 +188,16 @@ class _ClientPerfilScreenState extends State<ClientPerfilScreen> {
                 onSubmitted: (value) async {
                   if (endereoController.text.isNotEmpty) {
                     enderecoFocus.unfocus();
-                    // await controller.salvarDadosEditados();
-                    // setState(() {
-                    //   isEdit = false;
-                    // });
+                    await controller.salvarDadosEditados(
+                      nomeController.text,
+                      emailController.text,
+                      telefoneController.text,
+                      endereoController.text,
+                      fotoBase64 ?? "",
+                    );
+                    setState(() {
+                      isEdit = false;
+                    });
                   } else {
                     enderecoFocus.requestFocus();
                   }

@@ -8,7 +8,7 @@ class ClientPerfilController extends Cubit<ClientPerfilState> {
 
   ClientPerfilController(this._repository) : super(ClientPerfilInitial());
 
-  Future<void> cancelarPerfilervico(
+  Future<void> salvarDadosEditados(
     String nome,
     String email,
     String telefone,
