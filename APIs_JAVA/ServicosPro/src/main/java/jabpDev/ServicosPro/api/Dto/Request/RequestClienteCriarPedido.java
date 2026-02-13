@@ -1,4 +1,9 @@
 package jabpDev.ServicosPro.api.Dto.Request;
 
-public record RequestClienteCriarPedido() {
+public record RequestClienteCriarPedido(
+        Long idCategoria,
+        String titulo,
+        String descricao,
+        String endereco
+) {
 }

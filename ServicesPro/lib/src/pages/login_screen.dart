@@ -231,9 +231,10 @@ class _LoginScreenState extends BaseState<LoginScreen, LoginController> {
                       ),
 
                       // Expanded(child: const SizedBox(height: 24)),
-                      SizedBox(
+                      Container(
                         width: double.infinity,
-                        height: 50,
+                        // height: 50,
+                        // padding: EdgeInsets.only(bottom: 5),
                         child: ElevatedButton(
                           onPressed: () async {
                             if (formKey.currentState!.validate()) {
@@ -251,7 +252,10 @@ class _LoginScreenState extends BaseState<LoginScreen, LoginController> {
                             style: context.cusotomFontes.black.copyWith(
                               color: ColorsConstants.primaryColor,
                               fontSize: 16,
+                              height: 1.5,
                             ),
+
+                            textAlign: TextAlign.center,
                           ),
                         ),
                       ),

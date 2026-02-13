@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:servicespro/core/ui/style/custom_colors.dart';
 import 'package:servicespro/core/ui/style/fontes_letras.dart';
-import 'package:servicespro/src/pages/client_pages/client_criar_pedido_screen.dart';
-import 'package:servicespro/src/pages/client_pages/client_pedidos_screen.dart';
-import 'package:servicespro/src/pages/perfil_screen.dart';
+import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_pedido_screen.dart';
+import 'package:servicespro/src/pages/client_pages/client_pedidos/client_pedidos_screen.dart';
+import 'package:servicespro/src/pages/user_perfil/perfil_screen.dart';
 import 'package:servicespro/src/pages/client_pages/client_home_screen.dart';
 import 'package:servicespro/src/providers/web_socket_provider.dart';
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:servicespro/core/ui/style/custom_colors.dart';
 import 'package:servicespro/core/ui/style/fontes_letras.dart';
 import 'package:servicespro/core/ui/style/size_extension.dart';
+import 'package:servicespro/core/ui/widgets/formatardata.dart';
+import 'package:servicespro/src/pages/client_pages/client_pedidos/models/client_pedidos_response.dart';
 import 'package:servicespro/src/widgets/client/client_pedido/buttom_ver_detalhes.dart';
 import 'package:servicespro/src/widgets/client/client_pedido/button_acompanhar_cancelar.dart';
 import 'package:servicespro/src/widgets/client/client_pedido/button_acompanhar_progresso.dart';
@@ -12,13 +14,13 @@ class CardPedidos extends StatelessWidget {
   final void Function()? onPressedCancelar;
   final void Function()? onPressedAcompanharProgresso;
   final void Function()? onPressedVerDetalhes;
-  final String? statusPedido; //!o status vai dentro do model
+  final ClientPedidosResponse? pedidosAbertosResponse;
   const CardPedidos({
     super.key,
     required this.isDark,
     this.onPressedAcompanhar,
     this.onPressedCancelar,
-    this.statusPedido,
+    this.pedidosAbertosResponse,
     this.onPressedAcompanharProgresso,
     this.onPressedVerDetalhes,
   });
@@ -46,26 +48,24 @@ class CardPedidos extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
-                      color: statusPedido == "AGUARDANDO"
+                      color: pedidosAbertosResponse!.status == "Pendente"
                           ? ServiceColors.reformaConstrucao.withOpacity(0.3)
-                          : statusPedido == "ANDAMENTO"
+                          : pedidosAbertosResponse!.status == "Andamento"
                           ? ColorsConstants.azulColor.withOpacity(0.3)
-                          : statusPedido == "CANCELADO"
+                          : pedidosAbertosResponse!.status == "Finalizado" ||
+                                pedidosAbertosResponse!.status == "Cancelado"
                           ? ColorsConstants.iconeErrorColor.withOpacity(0.3)
                           : ServiceColors.mudancaTransporte.withOpacity(0.3),
                     ),
                     child: Text(
-                      statusPedido == "AGUARDANDO"
-                          ? "AGUARDANDO"
-                          : statusPedido == "ANDAMENTO"
-                          ? "ANDAMENTO"
-                          : "CONCLUÍDO",
+                      pedidosAbertosResponse!.status ?? "",
                       style: context.cusotomFontes.bold.copyWith(
-                        color: statusPedido == "AGUARDANDO"
+                        color: pedidosAbertosResponse!.status == "Pendente"
                             ? ServiceColors.reformaConstrucao
-                            : statusPedido == "ANDAMENTO"
+                            : pedidosAbertosResponse!.status == "Anadamento"
                             ? ColorsConstants.azulColor
-                            : statusPedido == "CANCELADO"
+                            : pedidosAbertosResponse!.status == "Finalizado" ||
+                                  pedidosAbertosResponse!.status == "Cancelado"
                             ? ColorsConstants.iconeErrorColor
                             : ServiceColors.mudancaTransporte,
                         fontSize: 14,
@@ -75,51 +75,58 @@ class CardPedidos extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0, left: 8.0),
                     child: Text(
-                      "Categoria",
+                      pedidosAbertosResponse!.categoria ?? "",
                       style: context.cusotomFontes.light.copyWith(fontSize: 14),
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0, left: 8.0),
                     child: Text(
-                      "Titulo completo do serviço.",
-                      style: context.cusotomFontes.semiBold.copyWith(
-                        fontSize: 15,
-                      ),
+                      pedidosAbertosResponse!.titulo ?? "",
+                      style: context.cusotomFontes.light.copyWith(fontSize: 15),
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0, left: 8.0),
                     child: Text(
-                      "Data de solicitação",
+                      pedidosAbertosResponse!.status == "Pendente"
+                          ? "Publicado: ${formatarData(pedidosAbertosResponse!.data)}"
+                          : pedidosAbertosResponse!.status == "Andamento"
+                          ? "Aceito: ${formatarData(pedidosAbertosResponse!.data)}"
+                          : pedidosAbertosResponse!.status == "Cancelado"
+                          ? "Cancelado: ${formatarData(pedidosAbertosResponse!.data)}"
+                          : "Finalizado: ${formatarData(pedidosAbertosResponse!.data)}",
                       style: context.cusotomFontes.light.copyWith(fontSize: 14),
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0, left: 8.0),
                     child: Text(
-                      "R\$Valor",
+                      pedidosAbertosResponse!.status == "Pendente"
+                          ? ""
+                          : pedidosAbertosResponse!.prestador ?? "",
                       style: context.cusotomFontes.bold.copyWith(
                         fontSize: 16,
-                        color: statusPedido == "CONCLUIDO"
+                        color: pedidosAbertosResponse!.status == "Finalizado"
                             ? ServiceColors.mudancaTransporte
                             : ColorsConstants.azulColor,
                       ),
                     ),
                   ),
-                  statusPedido == "AGUARDANDO"
+                  pedidosAbertosResponse!.status == "Pendente"
                       ? ButtonAcompanharCancelar(
                           onPressedAcompanhar: onPressedAcompanhar,
                           onPressedCancelar: onPressedCancelar,
                         )
-                      : statusPedido == "ANDAMENTO"
+                      : pedidosAbertosResponse!.status == "Andamento"
                       ? Center(
                           child: ButtonAcompanharProgresso(
                             onPressedAcompanharProgresso:
                                 onPressedAcompanharProgresso,
                           ),
                         )
-                      : statusPedido == "CANCELADO"
+                      : pedidosAbertosResponse!.status == "Finalizado" ||
+                            pedidosAbertosResponse!.status == "Cancelado"
                       ? SizedBox.shrink()
                       : Center(
                           child: ButtomVerDetalhes(

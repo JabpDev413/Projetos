@@ -16,24 +16,24 @@ class ButtonAcompanharCancelar extends StatelessWidget {
       height: 40,
       // padding: const EdgeInsets.only(top: 8.0, left: 8.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          TextButton(
-            onPressed: onPressedAcompanhar,
+          // TextButton(
+          //   onPressed: onPressedAcompanhar,
 
-            child: Container(
-              width: 130,
-              height: 25,
+          //   child: Container(
+          //     width: 130,
+          //     height: 25,
 
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                color: ColorsConstants.azulColor,
-              ),
+          //     alignment: Alignment.center,
+          //     decoration: BoxDecoration(
+          //       borderRadius: BorderRadius.circular(18),
+          //       color: ColorsConstants.azulColor,
+          //     ),
 
-              child: Text("Acompanhar"),
-            ),
-          ),
+          //     child: Text("Acompanhar"),
+          //   ),
+          // ),
           TextButton(
             onPressed: onPressedCancelar,
             child: Container(

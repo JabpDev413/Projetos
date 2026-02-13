@@ -17,6 +17,8 @@ mixin Rotas {
   static const String clientCategoriasServicos = "/client/categoria-servicos";
   static const String clientPrestadoresCategorias =
       "/client/prestadores-categorias";
+  static const String clientCriarPedido = "/client/CriarPedido";
+  static const String clientPedidos = "/client/Pedidos";
   //** Rotas do prestador */
   static const String employeeHome = "/employee/home";
   static const String employeeDetalhesServico = "/employee/detalhes-servico";

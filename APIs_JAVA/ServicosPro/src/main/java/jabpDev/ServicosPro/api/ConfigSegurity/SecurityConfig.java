@@ -38,6 +38,7 @@ public class SecurityConfig {
                         .requestMatchers(filtrosLiberados.getReceberEmail()).permitAll()
                         .requestMatchers(filtrosLiberados.getValidarCodigo()).permitAll()
                         .requestMatchers(filtrosLiberados.getValidarConexao()).permitAll()
+                        .requestMatchers("/public/**").permitAll()
                         .anyRequest().authenticated()
                 );
         httpSecurity.addFilterBefore(authorizationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -137,8 +137,6 @@ class _ClientPrestadoresCategoriaScreenState
                                 "Authorization":
                                     "Bearer ${Provider.of<AuthProvider>(context, listen: false).token}",
                               },
-                              errorBuilder: (_, _, _) =>
-                                  const Icon(Icons.person, size: 40),
                             ),
                           ),
                         ),
@@ -184,8 +182,8 @@ class _ClientPrestadoresCategoriaScreenState
       sugestoes = usuarioPrestadorModel
           .where(
             (p) => p.categoriaNome!.toLowerCase().contains(
-              categoria.toLowerCase(),
-            ),
+                  categoria.toLowerCase(),
+                ),
           )
           .toList();
     });

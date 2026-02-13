@@ -10,6 +10,7 @@ class CustomTextField extends StatelessWidget {
   final Function(String)? onSubmitted;
   final Widget? prefixIcon;
   final String? labelText;
+  final String? hintText;
   final TextAlign textAlign;
   final TextInputAction? textInputAction;
   final TextInputType? keyboardType;
@@ -37,6 +38,7 @@ class CustomTextField extends StatelessWidget {
     this.height,
     this.width,
     this.noLabel,
+    this.hintText,
   });
 
   @override
@@ -62,13 +64,11 @@ class CustomTextField extends StatelessWidget {
         textInputAction: textInputAction,
         keyboardType: keyboardType,
         enabled: enabled,
-        cursorColor: isDark
-            ? ColorsConstants.primaryColor
-            : ColorsConstants.letrasColor,
-
+        cursorColor:
+            isDark ? ColorsConstants.primaryColor : ColorsConstants.letrasColor,
         decoration: InputDecoration(
           border: InputBorder.none,
-          hint: Text(label),
+          hintText: hintText,
           label: noLabel == false ? Text(label) : null,
           prefixIcon: prefixIcon,
           suffixIcon: suffixIcon,

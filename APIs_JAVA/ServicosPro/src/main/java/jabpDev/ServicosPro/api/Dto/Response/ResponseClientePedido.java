@@ -1,4 +1,13 @@
 package jabpDev.ServicosPro.api.Dto.Response;
 
-public record ResponseClientePedido() {
+import java.time.LocalDate;
+
+public record ResponseClientePedido(
+        Long idPedido,
+        String status,
+        String categoria,
+        String titulo,
+        LocalDate data,
+        String prestador
+) {
 }

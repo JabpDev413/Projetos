@@ -4,7 +4,9 @@ import 'package:servicespro/core/providers/application_banding.dart';
 import 'package:servicespro/core/router/rotas.dart';
 import 'package:servicespro/core/ui/theme/config_theme.dart';
 import 'package:servicespro/src/pages/client_pages/client_categorias_screen.dart';
-import 'package:servicespro/src/pages/client_pages/client_perfil_screen.dart';
+import 'package:servicespro/src/pages/client_pages/client_pedidos/client_pedidos_router.dart';
+import 'package:servicespro/src/pages/client_pages/client_perfil/client_perfil_router.dart';
+import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_pedido_router.dart';
 import 'package:servicespro/src/pages/employee_pages/employee_detalhes_pedido_screen.dart';
 import 'package:servicespro/src/pages/employee_pages/employee_principal_screen.dart';
 import 'package:servicespro/src/pages/finalizar_servico_screen.dart';
@@ -45,7 +47,7 @@ class ServicesProApp extends StatelessWidget {
         supportedLocales: const [Locale('pt', 'BR')],
         routes: {
           Rotas.splash: (context) => SplashScreen(),
-          Rotas.clientPerfil: (context) => ClientPerfilScreen(),
+          Rotas.clientPerfil: (context) => ClientPerfilRouter.page(),
           Rotas.clientHistoricoServico: (context) =>
               ClientHistoricoServicoScreen(),
           Rotas.clientFinalizarServico: (context) => FinalizarServicoScreen(),
@@ -63,6 +65,8 @@ class ServicesProApp extends StatelessWidget {
               RegisterClientEmployeeScreen(),
           Rotas.receberCodigo: (context) => ReceberCodigoRedefinirSenhaScreen(),
           Rotas.redefinirSenha: (context) => RedefinirSenhaScreen(),
+          Rotas.clientCriarPedido: (context) => ClientCriarPedidoRouter.page(),
+          Rotas.clientPedidos: (context) => ClientPedidosRouter.page(),
         },
       ),
     );

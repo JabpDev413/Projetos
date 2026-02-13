@@ -163,10 +163,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
 
             InkWell(
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  Rotas.clientPrestadoresCategorias,
-                  arguments: {"arguments": 2},
-                );
+                navegarEntrePaginas(2);
               },
               child: Container(
                 width: 100,
@@ -204,10 +201,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
 
             InkWell(
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  Rotas.clientPrestadoresCategorias,
-                  arguments: {"arguments": 11},
-                );
+                navegarEntrePaginas(11);
               },
               child: Container(
                 width: 100,
@@ -251,10 +245,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
           children: [
             InkWell(
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  Rotas.clientPrestadoresCategorias,
-                  arguments: {"arguments": 5},
-                );
+                navegarEntrePaginas(5);
               },
               child: Container(
                 width: 100,
@@ -287,10 +278,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
 
             InkWell(
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  Rotas.clientPrestadoresCategorias,
-                  arguments: {"arguments": 4},
-                );
+                navegarEntrePaginas(4);
               },
               child: Container(
                 width: 100,
@@ -327,10 +315,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
             ),
             InkWell(
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  Rotas.clientPrestadoresCategorias,
-                  arguments: {"arguments": 7},
-                );
+                navegarEntrePaginas(7);
               },
               child: Container(
                 width: 100,
@@ -374,10 +359,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
           children: [
             InkWell(
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  Rotas.clientPrestadoresCategorias,
-                  arguments: {"arguments": 12},
-                );
+                navegarEntrePaginas(12);
               },
               child: Container(
                 width: 100,
@@ -410,10 +392,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
 
             InkWell(
               onTap: () {
-                Navigator.of(context).pushNamed(
-                  Rotas.clientPrestadoresCategorias,
-                  arguments: {"arguments": 6},
-                );
+                navegarEntrePaginas(6);
               },
               child: Container(
                 width: 100,

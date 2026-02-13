@@ -3,6 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:servicespro/core/rest_client/rest_client.dart';
 import 'package:servicespro/src/controllers/register_controller.dart';
+import 'package:servicespro/src/pages/client_pages/client_pedidos/client_pedidos_controller.dart';
+import 'package:servicespro/src/pages/client_pages/client_pedidos/client_pedidos_repository.dart';
+import 'package:servicespro/src/pages/client_pages/client_perfil/client_perfil_controller.dart';
+import 'package:servicespro/src/pages/client_pages/client_perfil/client_perfil_repository.dart';
+import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_pedido_controller.dart';
+import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_pedido_repository.dart';
 import 'package:servicespro/src/providers/auth_provider.dart';
 import 'package:servicespro/src/providers/web_socket_provider.dart';
 import 'package:servicespro/src/repository/login_repository.dart';
@@ -46,6 +52,25 @@ class ApplicationBanding extends StatelessWidget {
             BlocProvider(
               create: (context) => RegisterController(
                 RegisterRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+
+            BlocProvider(
+              create: (context) => ClientCriarPedidoController(
+                ClientCriarPedidoRepository(
+                  restClient: context.read<RestClient>(),
+                ),
+              ),
+            ),
+
+            BlocProvider(
+              create: (context) => ClientPedidosController(
+                ClientPedidosRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => ClientPerfilController(
+                ClientPerfilRepository(restClient: context.read<RestClient>()),
               ),
             ),
           ],

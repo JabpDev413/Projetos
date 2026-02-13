@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
@@ -148,6 +149,7 @@ class _SplashScreenState extends State<SplashScreen> {
         }
       }
     } else {
+      log('entrou');
       Navigator.of(context).pushReplacementNamed(Rotas.login);
     }
   }
