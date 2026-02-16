@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:servicespro/core/router/rotas.dart';
 import 'package:servicespro/core/ui/style/custom_colors.dart';
 import 'package:servicespro/core/ui/style/fontes_letras.dart';
 import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_pedido_screen.dart';
@@ -61,7 +62,7 @@ class _ClientPrincipalScreemState extends State<ClientPrincipalScreem> {
                   setState(() {
                     qtdeNotificacoes = value.qtdeNotificacoes;
                   });
-                  //!navegar pagina chats
+                  Navigator.of(context).pushNamed(Rotas.chat);
                 },
                 icon: Stack(
                   children: [

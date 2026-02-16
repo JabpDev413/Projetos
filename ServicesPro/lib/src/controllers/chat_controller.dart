@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:servicespro/core/exceptions/repository_exception.dart';
 import 'package:servicespro/src/models/message_model.dart';
+import 'package:servicespro/src/pages/chats/messages_chat_por_usuario.dart';
 import 'package:servicespro/src/providers/web_socket_provider.dart';
 import 'package:servicespro/src/repository/chat_repository.dart';
 import 'package:servicespro/src/states/chat_state.dart';
@@ -57,8 +58,20 @@ class ChatController extends Cubit<ChatState> {
 
   Future<List<MessageModel>> buscarMessages(int usuarioTo) async {
     try {
-      emit(ChatInitial());
+      emit(ChatLoading());
       final response = await _chatRepository.buscarMessages(usuarioTo);
+      emit(ChatLoaded());
+      return response;
+    } on RepositoryException catch (e) {
+      emit(ChatFailure(errorMessage: e.message));
+      return [];
+    }
+  }
+
+  Future<List<MessagesChatPorUsuario>> buscarMessagesGerais() async {
+    try {
+      emit(ChatLoading());
+      final response = await _chatRepository.buscarMessagesGerais();
       emit(ChatLoaded());
       return response;
     } on RepositoryException catch (e) {
@@ -69,7 +82,7 @@ class ChatController extends Cubit<ChatState> {
 
   Future<Map<String, dynamic>> salvarMessages(MessageModel messageModel) async {
     try {
-      emit(ChatInitial());
+      emit(ChatLoading());
       final response = await _chatRepository.salvarMessage(messageModel);
       emit(ChatLoaded());
       return response;

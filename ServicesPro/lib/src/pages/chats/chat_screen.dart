@@ -16,15 +16,21 @@ import 'package:servicespro/src/widgets/chat/bolia_messagem.dart';
 import 'package:servicespro/src/widgets/custom_text_field.dart';
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key});
+  final int usuarioId;
+  final String usuarioNome;
+  const ChatScreen({
+    super.key,
+    required this.usuarioId,
+    required this.usuarioNome,
+  });
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
 class _ChatScreenState extends BaseState<ChatScreen, ChatController> {
-  int usuarioId = 0;
-  String usuarioNome = '';
+  late int usuarioId;
+  late String usuarioNome;
   List<MessageModel> messages = [];
   List<MessageModel> messagesBD = [];
   final messageController = TextEditingController();
@@ -34,14 +40,17 @@ class _ChatScreenState extends BaseState<ChatScreen, ChatController> {
   void initState() {
     super.initState();
     ChatViewController.chatAberto = true;
+    usuarioId = widget.usuarioId;
+    usuarioNome = widget.usuarioNome;
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final route = ModalRoute.of(context);
-      final arguments =
-          (route!.settings.arguments ?? <String, dynamic>{}) as Map;
-      setState(() {
-        usuarioId = arguments['usuarioId'];
-        usuarioNome = arguments['usuarioNome'];
-      });
+      // final route = ModalRoute.of(context);
+      // final arguments =
+      //     (route!.settings.arguments ?? <String, dynamic>{}) as Map;
+      // setState(() {
+      //   usuarioId = arguments['usuarioId'];
+      //   usuarioNome = arguments['usuarioNome'];
+      // });
       messagesBD = await controller.buscarMessages(usuarioId);
       Provider.of<WebSocketProvider>(
         // ignore: use_build_context_synchronously

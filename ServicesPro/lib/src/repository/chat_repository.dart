@@ -3,6 +3,7 @@ import 'package:servicespro/core/exceptions/create_exception.dart';
 import 'package:servicespro/core/exceptions/repository_exception.dart';
 import 'package:servicespro/core/rest_client/rest_client.dart';
 import 'package:servicespro/src/models/message_model.dart';
+import 'package:servicespro/src/pages/chats/messages_chat_por_usuario.dart';
 
 class ChatRepository {
   final RestClient restClient;
@@ -31,6 +32,19 @@ class ChatRepository {
         data: messageModel.toJson(),
       );
       return response.data;
+    } on DioException catch (e) {
+      e.response?.statusCode == 401 || e.response?.statusCode == 403
+          ? {throw RepositoryException(message: "Problemas de conexão")}
+          : throw CreateException.dioException(e);
+    }
+  }
+
+  Future<List<MessagesChatPorUsuario>> buscarMessagesGerais() async {
+    try {
+      final response = await restClient.auth.get('/messages');
+      return response.data
+          .map<MessagesChatPorUsuario>((e) => MessagesChatPorUsuario.fromMap(e))
+          .toList();
     } on DioException catch (e) {
       e.response?.statusCode == 401 || e.response?.statusCode == 403
           ? {throw RepositoryException(message: "Problemas de conexão")}

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:servicespro/src/controllers/chat_controller.dart';
-import 'package:servicespro/src/pages/chat_screen.dart';
+import 'package:servicespro/src/pages/chats/chat_principal_screen.dart';
 import 'package:servicespro/src/providers/web_socket_provider.dart';
 import 'package:servicespro/src/repository/chat_repository.dart';
 
@@ -19,6 +19,6 @@ class ChatRouter {
         ),
       ),
     ],
-    child: const ChatScreen(),
+    child: const ChatPrincipalScreen(),
   );
 }

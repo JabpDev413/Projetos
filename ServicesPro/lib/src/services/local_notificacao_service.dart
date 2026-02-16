@@ -104,3 +104,14 @@ class LocalNotificacaoService {
     );
   }
 }
+
+void navegarChat(int usuarioId, String usuarioNome) async {
+  await Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (ctx) => Provider.value(
+        value: Provider.of<ChatController>(context, listen: false),
+        child: ChatScreen(usuarioId: usuarioId, usuarioNome: usuarioNome),
+      ),
+    ),
+  );
+}
