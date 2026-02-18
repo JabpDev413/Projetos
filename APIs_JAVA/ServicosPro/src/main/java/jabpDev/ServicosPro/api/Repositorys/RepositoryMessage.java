@@ -1,5 +1,6 @@
 package jabpDev.ServicosPro.api.Repositorys;
 
+import jabpDev.ServicosPro.api.Dto.Response.ResponseConversasDto;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseMessageDto;
 import jabpDev.ServicosPro.api.Entitys.Message;
 import jabpDev.ServicosPro.api.Entitys.Usuario;
@@ -25,4 +26,19 @@ public interface RepositoryMessage extends JpaRepository<Message,Long> {
             ORDER BY m.data_time ASC  
             """,nativeQuery = true)
     List<ResponseMessageDto> findByUsuarioFromAndUsuarioToOrderByDataTime(Long usuarioFrom, Long usuarioTo);
+
+    @Query(value = """
+SELECT
+    uf.id AS idFrom,
+    uf.nome AS nomeFrom,
+    COUNT(m.id) AS qtdeVisualizados
+FROM message m
+JOIN usuario uf ON uf.id = m.usuario_from
+WHERE m.usuario_to = :usuarioId
+AND m.visualizado = false
+GROUP BY uf.id, uf.nome
+ORDER BY MAX(m.data_time) DESC
+""", nativeQuery = true)
+    List<ResponseConversasDto> findVisualizadoFalse(Long usuarioId);
+
 }

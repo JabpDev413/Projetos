@@ -4,6 +4,7 @@ package jabpDev.ServicosPro.api.Services.WebSocket;
 import jabpDev.ServicosPro.api.Dto.Request.FcmTokenRequest;
 import jabpDev.ServicosPro.api.Dto.Request.RequestCategorias;
 import jabpDev.ServicosPro.api.Dto.Request.RequestMessageDto;
+import jabpDev.ServicosPro.api.Dto.Response.ResponseConversasDto;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseFoto;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseMessageDto;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseUsuarioPrestador;
@@ -66,7 +67,8 @@ public class ServiceMessage {
             message.setUsuarioFrom(usuarioFrom);
             message.setUsuarioTo(usuarioTo.get());
             message.setMessage(requestMessageDto.message());
-            message.setDateTime(requestMessageDto.dateTime());
+            message.setDateTime(LocalDateTime.now());
+            message.setVisualizado(false);
             message.setFoto(requestMessageDto.foto() != null ? geraFoto(requestMessageDto.foto(), usuarioFrom.getId(), requestMessageDto.usuarioTo()) : null );
             Message response = repositoryMessage.save(message);
             if (response.getId() > 0){
@@ -141,6 +143,21 @@ public class ServiceMessage {
 
         respositoryUserFromToken.save(entity);
         return ResponseEntity.ok().build();
+    }
+
+    public List<ResponseConversasDto> buscarTodasConversas(){
+        Usuario usuario = servicosGeral.getUsuario();
+
+        List<ResponseConversasDto> messages = repositoryMessage.findVisualizadoFalse(usuario.getId());
+        return messages.stream()
+                .map(message -> {
+                    return new ResponseConversasDto(
+                            message.idFrom(),
+                            message.nomeFrom(),
+                            message.qtdeVisualizados()
+                    );
+                }).collect(Collectors.toList());
+
     }
 
 }

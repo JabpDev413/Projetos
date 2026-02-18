@@ -36,4 +36,7 @@ public class Message {
     @Column(name = "foto")
     private String foto;
 
+    @Column(name = "visualizado")
+    private boolean visualizado;
+
 }

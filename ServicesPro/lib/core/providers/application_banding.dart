@@ -9,6 +9,8 @@ import 'package:servicespro/src/pages/client_pages/client_perfil/client_perfil_c
 import 'package:servicespro/src/pages/client_pages/client_perfil/client_perfil_repository.dart';
 import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_pedido_controller.dart';
 import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_pedido_repository.dart';
+import 'package:servicespro/src/pages/employee_pages/employee_home/employee_home_controller.dart';
+import 'package:servicespro/src/pages/employee_pages/employee_home/employee_home_repository.dart';
 import 'package:servicespro/src/providers/auth_provider.dart';
 import 'package:servicespro/src/providers/web_socket_provider.dart';
 import 'package:servicespro/src/repository/login_repository.dart';
@@ -73,6 +75,24 @@ class ApplicationBanding extends StatelessWidget {
                 ClientPerfilRepository(restClient: context.read<RestClient>()),
               ),
             ),
+
+            BlocProvider(
+              create: (context) => EmployeeHomeController(
+                EmployeeHomeRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+
+            // BlocProvider(
+            //   create: (context) => ChatController(
+            //     WebSocketProvider(
+            //       authProvider: AuthProvider(
+            //         loginRepository: context.read<LoginRepository>(),
+            //         sharedPreferences: snapshot.data!,
+            //       ),
+            //     ),
+            //     ChatRepository(restClient: context.read<RestClient>()),
+            //   ),
+            // ),
           ],
           child: child,
         );

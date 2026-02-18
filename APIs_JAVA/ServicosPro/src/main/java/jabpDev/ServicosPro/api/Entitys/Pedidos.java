@@ -53,4 +53,7 @@ public class Pedidos {
     @Column(name = "endereco")
     private String endereco;
 
+    @Column(name = "prioridade")
+    private Boolean prioridade;
+
 }

@@ -53,7 +53,7 @@ public class ServiceUsuario {
                     0L,
                     "",
                     4.6,
-                    127
+                    127L
 
             );
         }else{
@@ -62,6 +62,7 @@ public class ServiceUsuario {
             if (usuario.getFoto() != null){
                 foto = servicosGeral.getUrlInterna() + usuario.getId() + "/" + usuario.getFoto();
             }
+            Long qtdeServicos = pedidosRepository.findByPrestador(usuario.getId());
             return new ResponseUsuario(
                     usuario.getId(),
                     usuario.getNome(),
@@ -75,7 +76,7 @@ public class ServiceUsuario {
                     categorias.get().getId(),
                     categorias.get().getNome(),
                     4.6,
-                    127
+                    qtdeServicos
             );
         }
 
@@ -113,6 +114,7 @@ public class ServiceUsuario {
                         .horaPublicacao(LocalTime.now())
                         .status("Pendente")
                         .endereco(body.endereco())
+                        .prioridade(body.prioridade() != null && body.prioridade())
                         .build();
                 Pedidos response = pedidosRepository.save(pedidos);
                 if (response.getId() == null || response.getId() <= 0) {

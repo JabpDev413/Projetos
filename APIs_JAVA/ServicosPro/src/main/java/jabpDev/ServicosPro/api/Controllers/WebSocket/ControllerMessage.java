@@ -2,6 +2,7 @@ package jabpDev.ServicosPro.api.Controllers.WebSocket;
 
 import jabpDev.ServicosPro.api.Dto.Request.FcmTokenRequest;
 import jabpDev.ServicosPro.api.Dto.Request.RequestMessageDto;
+import jabpDev.ServicosPro.api.Dto.Response.ResponseConversasDto;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseFoto;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseMessageDto;
 import jabpDev.ServicosPro.api.Entitys.Message;
@@ -39,6 +40,11 @@ public class ControllerMessage {
     public ResponseEntity<?> registrarTokenFireBase(@RequestBody FcmTokenRequest body){
         serviceMessage.registrarTokenFireBase(body);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/buscar/conversas")
+    public List<ResponseConversasDto> buscarTodasConversas(){
+        return serviceMessage.buscarTodasConversas();
     }
 
 }

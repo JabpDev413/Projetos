@@ -67,6 +67,9 @@ public class Usuario implements UserDetails {
     @Column(name = "dataRegistro")
     private LocalDate dataRegistro;
 
+    @Column(name = "avaliacao")
+    private Double avaliacao;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of();

@@ -4,6 +4,7 @@ public record RequestClienteCriarPedido(
         Long idCategoria,
         String titulo,
         String descricao,
-        String endereco
+        String endereco,
+        Boolean prioridade
 ) {
 }

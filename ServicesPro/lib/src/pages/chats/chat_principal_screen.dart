@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:servicespro/core/ui/base/base_state.dart';
 import 'package:servicespro/core/ui/style/custom_colors.dart';
+import 'package:servicespro/core/ui/style/fontes_letras.dart';
 import 'package:servicespro/core/ui/style/size_extension.dart';
 import 'package:servicespro/core/ui/widgets/tema_sistema.dart';
 import 'package:servicespro/src/controllers/chat_controller.dart';
@@ -19,7 +20,7 @@ class ChatPrincipalScreen extends StatefulWidget {
 
 class _ChatPrincipalScreenState
     extends BaseState<ChatPrincipalScreen, ChatController> {
-  List<MessagesChatPorUsuario> messages = [];
+  List<MessagesChatPorUsuario> conversas = [];
 
   @override
   void initState() {
@@ -27,7 +28,7 @@ class _ChatPrincipalScreenState
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final response = await controller.buscarMessagesGerais();
       setState(() {
-        messages = response;
+        conversas = response;
       });
     });
   }
@@ -75,9 +76,6 @@ class _ChatPrincipalScreenState
 
             case ChatMessageReceived():
               hideLoader();
-              // setState(() {
-              //   messages = state.messages;
-              // });
 
               break;
           }
@@ -91,9 +89,16 @@ class _ChatPrincipalScreenState
                 children: [
                   Expanded(
                     child: ListView.builder(
-                      itemCount: 10,
+                      itemCount: conversas.length,
                       itemBuilder: (context, index) {
+                        MessagesChatPorUsuario conversa = conversas[index];
                         return InkWell(
+                          onTap: () {
+                            navegarChat(
+                              conversa.idFrom ?? 0,
+                              conversa.nomeFrom ?? "",
+                            );
+                          },
                           child: Padding(
                             padding: const EdgeInsets.all(9.0),
                             child: Container(
@@ -110,13 +115,29 @@ class _ChatPrincipalScreenState
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Text('Nome'),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Text('qtde'),
+                                  Row(
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: Text(conversa.nomeFrom ?? ""),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: CircleAvatar(
+                                          radius: 13,
+                                          child: Text(
+                                            conversa.qtdeVisualizados
+                                                        .toString() ==
+                                                    '100'
+                                                ? '+99'
+                                                : conversa.qtdeVisualizados
+                                                      .toString(),
+                                            style: context.cusotomFontes.bold
+                                                .copyWith(fontSize: 12),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                   Padding(
                                     padding: const EdgeInsets.all(8.0),

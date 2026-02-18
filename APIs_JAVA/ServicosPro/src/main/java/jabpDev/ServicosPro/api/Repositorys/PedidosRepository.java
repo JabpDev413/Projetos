@@ -1,6 +1,7 @@
 package jabpDev.ServicosPro.api.Repositorys;
 
 import jabpDev.ServicosPro.api.Dto.Response.ResponseClientePedido;
+import jabpDev.ServicosPro.api.Dto.Response.ResponsePedidosPrestador;
 import jabpDev.ServicosPro.api.Entitys.Pedidos;
 import jabpDev.ServicosPro.api.Entitys.Usuario;
 import jakarta.validation.Valid;
@@ -62,4 +63,34 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
            WHERE p.status = 'Finalizado' OR p.status = 'Cancelado' AND p.cliente = :cliente
             """,nativeQuery = true)
     List<ResponseClientePedido> findByStatusFinalizado(String status, Long cliente);
+
+    @Query(value = """
+            select
+            COUNT(p)
+            FROM PedidosSP p
+            WHERE p.prestador = :usuarioId
+            """,nativeQuery = true)
+    Long findByPrestador(Long usuarioId);
+
+    @Query(value = """
+            select
+            p.id as idPedido,
+            p.prioridade as prioridade,
+            p.categoria as idCategoria,
+            c.nome as categoria,
+            p.titulo as titulo,
+            p.descricao as descricao,
+            p.data_publicacao as dataPublicacao,
+            p.endereco as endereco,
+            u.nome as nomeCliente,
+            u.telefone as telefone,
+            u.foto as fotoCliente,
+            u.id as idCliente,
+            u.avaliacao as avaliacao
+            FROM PedidosSP p
+            LEFT JOIN Categorias c ON p.categoria = c.id
+            LEFT JOIN Usuario u ON p.cliente = u.id
+            WHERE p.status = 'Pendente'
+            """,nativeQuery = true)
+    List<ResponsePedidosPrestador> findByStatus();
 }

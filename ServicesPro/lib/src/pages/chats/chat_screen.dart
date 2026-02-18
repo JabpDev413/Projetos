@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
@@ -44,19 +42,34 @@ class _ChatScreenState extends BaseState<ChatScreen, ChatController> {
     usuarioNome = widget.usuarioNome;
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // final route = ModalRoute.of(context);
-      // final arguments =
-      //     (route!.settings.arguments ?? <String, dynamic>{}) as Map;
-      // setState(() {
-      //   usuarioId = arguments['usuarioId'];
-      //   usuarioNome = arguments['usuarioNome'];
-      // });
+      if (usuarioId == 0) {
+        final route = ModalRoute.of(context);
+        final arguments =
+            (route!.settings.arguments ?? <String, dynamic>{}) as Map;
+        if (arguments['message'] != null) {
+          setState(() {
+            messageController.text =
+                'Tenho interesse no serviço de ${arguments['message']} que você publicou.';
+          });
+        }
+        setState(() {
+          usuarioId = arguments['usuarioId'];
+          usuarioNome = arguments['usuarioNome'];
+        });
+      }
+
       messagesBD = await controller.buscarMessages(usuarioId);
       Provider.of<WebSocketProvider>(
         // ignore: use_build_context_synchronously
         context,
         listen: false,
-      ).atualizarLista(messagesBD);
+      ).atualizarLista(
+        messagesBD..sort(
+          (a, b) => (a.dataTime ?? DateTime.now()).compareTo(
+            b.dataTime ?? DateTime.now(),
+          ),
+        ),
+      );
       // ignore: use_build_context_synchronously
       controller.atualizarMessages(context);
     });
@@ -71,7 +84,7 @@ class _ChatScreenState extends BaseState<ChatScreen, ChatController> {
 
   @override
   Widget build(BuildContext context) {
-    context.watch<WebSocketProvider>();
+    context.watch<WebSocketProvider>().conectar();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: TemaSistema().temaSistema(context)
@@ -152,6 +165,7 @@ class _ChatScreenState extends BaseState<ChatScreen, ChatController> {
             children: [
               Expanded(
                 child: ListView.builder(
+                  reverse: true,
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     MessageModel message = messages[index];
@@ -172,7 +186,7 @@ class _ChatScreenState extends BaseState<ChatScreen, ChatController> {
                 noLabel: true,
                 textAlign: TextAlign.left,
                 maxLines: 4,
-                height: 100,
+                height: 50,
                 controller: messageController,
                 focusNode: messageFocus,
                 suffixIcon: IconButton(
@@ -188,6 +202,7 @@ class _ChatScreenState extends BaseState<ChatScreen, ChatController> {
                       usuarioTo: usuarioId,
                     );
                     final foto = await controller.salvarMessages(messageModel);
+
                     final response = await controller.enviarMensagem(
                       usuarioId,
                       messageController.text,

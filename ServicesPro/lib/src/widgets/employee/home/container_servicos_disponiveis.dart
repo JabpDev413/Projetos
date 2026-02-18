@@ -8,6 +8,9 @@ class ContainerServicosDisponiveis extends StatelessWidget {
   final String categoria;
   final String servico;
   final String descricaoServico;
+  final String prioridade;
+  final bool prio;
+  final String dataPublicacao;
   final void Function()? onPressedDetalhes;
   const ContainerServicosDisponiveis({
     super.key,
@@ -15,6 +18,9 @@ class ContainerServicosDisponiveis extends StatelessWidget {
     required this.servico,
     required this.descricaoServico,
     this.onPressedDetalhes,
+    required this.prioridade,
+    required this.prio,
+    required this.dataPublicacao,
   });
 
   @override
@@ -36,7 +42,9 @@ class ContainerServicosDisponiveis extends StatelessWidget {
           Container(
             // width: context.percentWidth(0.9),
             decoration: BoxDecoration(
-              color: ServiceColors.reformaConstrucao.withOpacity(0.9),
+              color: prio
+                  ? ServiceColors.seguranca.withOpacity(0.9)
+                  : ServiceColors.reformaConstrucao.withOpacity(0.9),
             ),
             height: 30,
             child: Padding(
@@ -51,7 +59,7 @@ class ContainerServicosDisponiveis extends StatelessWidget {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    "Tarefa Urgente",
+                    prioridade,
                     style: TextStyle(
                       color: ColorsConstants.primaryColor,
                       fontWeight: FontWeight.bold,
@@ -68,6 +76,18 @@ class ContainerServicosDisponiveis extends StatelessWidget {
               style: context.cusotomFontes.semiBold.copyWith(
                 color: ColorsConstants.secundaryColor,
                 fontSize: 14,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 8.0, top: 4.0),
+            child: Text(
+              "Data publicação $dataPublicacao",
+              style: context.cusotomFontes.bold.copyWith(
+                color: TemaSistema().temaSistema(context)
+                    ? ColorsConstants.primaryColor
+                    : ColorsConstants.letrasColor,
+                fontSize: 15,
               ),
             ),
           ),

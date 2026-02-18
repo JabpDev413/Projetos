@@ -171,6 +171,10 @@ class _EmployeeServicosScreenState extends State<EmployeeServicosScreen> {
                   return Column(
                     children: [
                       ContainerServicosDisponiveis(
+                        dataPublicacao: '',
+                        prio: false,
+                        prioridade: '',
+
                         categoria: "Eletrica",
                         servico: "Instalação de painel elétrico residencial",
                         descricaoServico:

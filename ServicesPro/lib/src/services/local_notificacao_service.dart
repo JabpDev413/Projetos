@@ -4,7 +4,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:provider/provider.dart';
 import 'package:servicespro/core/router/rotas.dart';
+import 'package:servicespro/src/controllers/chat_controller.dart';
+import 'package:servicespro/src/pages/chats/chat_screen.dart';
 
 class LocalNotificacaoService {
   static final _plugin = FlutterLocalNotificationsPlugin();
@@ -43,9 +46,14 @@ class LocalNotificacaoService {
           log("data: $usuarioId - $usuarioNome");
           await Navigator.pushNamed(
             navigatorKey.currentState!.context,
-            Rotas.chat,
-            arguments: {'usuarioId': usuarioId, 'usuarioNome': usuarioNome},
+            Rotas.chatEspecifico,
+            arguments: {
+              'usuarioId': usuarioId,
+              'usuarioNome': usuarioNome,
+              'message': "",
+            },
           );
+          // await navegarChat(usuarioId, usuarioNome);
         } else {
           log("null-Payload: $payload");
         }
@@ -103,15 +111,18 @@ class LocalNotificacaoService {
       payload: payload,
     );
   }
-}
 
-void navegarChat(int usuarioId, String usuarioNome) async {
-  await Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (ctx) => Provider.value(
-        value: Provider.of<ChatController>(context, listen: false),
-        child: ChatScreen(usuarioId: usuarioId, usuarioNome: usuarioNome),
+  static Future<void> navegarChat(int usuarioId, String usuarioNome) async {
+    navigatorKey.currentState!.push(
+      MaterialPageRoute(
+        builder: (ctx) => Provider.value(
+          value: Provider.of<ChatController>(
+            navigatorKey.currentState!.context,
+            listen: false,
+          ),
+          child: ChatScreen(usuarioId: usuarioId, usuarioNome: usuarioNome),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

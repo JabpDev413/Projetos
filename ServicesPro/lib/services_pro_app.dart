@@ -17,6 +17,7 @@ import 'package:servicespro/src/pages/register_client_employee_screen.dart';
 import 'package:servicespro/src/pages/splash_screen.dart';
 import 'package:servicespro/src/pages/suporte_screen.dart';
 import 'package:servicespro/src/pages/termos_politica_screen.dart';
+import 'package:servicespro/src/routers/chat_especifico_router.dart';
 import 'package:servicespro/src/routers/chat_router.dart';
 import 'package:servicespro/src/routers/client/client_home_router.dart';
 import 'package:servicespro/src/routers/login_router.dart';
@@ -55,9 +56,10 @@ class ServicesProApp extends StatelessWidget {
           Rotas.clientCategoriasServicos: (context) => ClientCategoriasScreen(),
           Rotas.clientHome: (context) => ClientHomeRouter.page(),
           Rotas.employeeHome: (context) => EmployeePrincipalScreen(),
-          Rotas.employeeDetalhesServico: (context) =>
-              EmployeeDetalhesPedidoScreen(),
+          // Rotas.employeeDetalhesServico: (context) =>
+          //     EmployeeDetalhesPedidoScreen(),
           Rotas.chat: (context) => ChatRouter.page(),
+          Rotas.chatEspecifico: (context) => ChatEspecificoRouter.page(),
           Rotas.login: (context) => LoginRouter.page(),
           Rotas.register: (context) => RegisterRouter.page(),
           Rotas.termosPolitica: (context) => TermosPoliticaScreen(),

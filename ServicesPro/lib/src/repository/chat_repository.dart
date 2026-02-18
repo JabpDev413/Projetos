@@ -41,7 +41,7 @@ class ChatRepository {
 
   Future<List<MessagesChatPorUsuario>> buscarMessagesGerais() async {
     try {
-      final response = await restClient.auth.get('/messages');
+      final response = await restClient.auth.get('/messages/buscar/conversas');
       return response.data
           .map<MessagesChatPorUsuario>((e) => MessagesChatPorUsuario.fromMap(e))
           .toList();

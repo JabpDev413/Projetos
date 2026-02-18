@@ -20,6 +20,6 @@ public record ResponseUsuario(
         Long categoriaPrestador,
         String nomeCategoria,
         Double avalicao,
-        Integer qtdeServicos
+        Long qtdeServicos
 ) {
 }

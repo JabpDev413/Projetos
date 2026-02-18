@@ -48,99 +48,100 @@ class _PerfilScreenState extends State<PerfilScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(15.0),
-        child: Center(
-          child: Column(
-            children: [
-              CircleAvatar(
-                // ignore: deprecated_member_use
-                backgroundColor: ColorsConstants.secundaryColor.withOpacity(
-                  0.3,
-                ),
-                radius: 60,
-                backgroundImage: foto,
-
-                child: usuarioModel.foto == null ? Text(getNome()) : null,
-              ),
-              const SizedBox(height: 14),
-              Text(
-                usuarioModel.nome ?? "",
-                style: context.cusotomFontes.black.copyWith(fontSize: 20),
-              ),
-              const SizedBox(height: 5),
-              AvaliacaoClientEmployee(
-                rating: usuarioModel.avalicao?.toInt() ?? 0,
-                size: 25,
-                activeColor: ServiceColors.reformaConstrucao,
-                inactiveColor: ServiceColors.servicosAdministrativos,
-              ),
-              const SizedBox(height: 5),
-              Text(
-                " Média ${usuarioModel.avalicao}",
-                style: context.cusotomFontes.light.copyWith(fontSize: 14),
-              ),
-              const SizedBox(height: 14),
-              InkWell(
-                onTap: () {
-                  if (usuarioModel.tipoUsuario == "Cliente") {
-                    Navigator.of(context).pushNamed(
-                      Rotas.clientPerfil,
-                      arguments: {"usuarioModel": usuarioModel},
-                    );
-                  } else {
-                    // Navigator.of(context).pushNamed(Rotas.employeePerfil);
-                  }
-                },
-                child: CardPerfil(
-                  isDark: isDark,
-                  titulo: "Meus Dados",
-                  descricao: "Alterar e visualizar meus dados e avaliações.",
-                ),
-              ),
-              const SizedBox(height: 14),
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).pushNamed(Rotas.suporte);
-                },
-                child: CardPerfil(
-                  isDark: isDark,
-                  titulo: "Ajuda e Suporte",
-                  descricao: "Central de atendimento.",
-                  iconeTitulo: Icon(
-                    Icons.help_outline,
-                    size: 25,
-                    color: ServiceColors.fitnessBem,
-                  ),
+    return SafeArea(
+      child: Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.all(15.0),
+          child: Center(
+            child: Column(
+              children: [
+                CircleAvatar(
                   // ignore: deprecated_member_use
-                  backgroundColor: ServiceColors.mudancaTransporte.withOpacity(
-                    0.15,
+                  backgroundColor: ColorsConstants.secundaryColor.withOpacity(
+                    0.3,
+                  ),
+                  radius: 60,
+                  backgroundImage: foto,
+
+                  child: usuarioModel.foto == null ? Text(getNome()) : null,
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  usuarioModel.nome ?? "",
+                  style: context.cusotomFontes.black.copyWith(fontSize: 20),
+                ),
+                const SizedBox(height: 5),
+                AvaliacaoClientEmployee(
+                  rating: usuarioModel.avalicao?.toInt() ?? 0,
+                  size: 25,
+                  activeColor: ServiceColors.reformaConstrucao,
+                  inactiveColor: ServiceColors.servicosAdministrativos,
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  " Média ${usuarioModel.avalicao}",
+                  style: context.cusotomFontes.light.copyWith(fontSize: 14),
+                ),
+                const SizedBox(height: 14),
+                InkWell(
+                  onTap: () {
+                    if (usuarioModel.tipoUsuario == "Cliente") {
+                      Navigator.of(context).pushNamed(
+                        Rotas.clientPerfil,
+                        arguments: {"usuarioModel": usuarioModel},
+                      );
+                    } else {
+                      // Navigator.of(context).pushNamed(Rotas.employeePerfil);
+                    }
+                  },
+                  child: CardPerfil(
+                    isDark: isDark,
+                    titulo: "Meus Dados",
+                    descricao: "Alterar e visualizar meus dados e avaliações.",
                   ),
                 ),
-              ),
-              const SizedBox(height: 34),
+                const SizedBox(height: 14),
+                InkWell(
+                  onTap: () {
+                    Navigator.of(context).pushNamed(Rotas.suporte);
+                  },
+                  child: CardPerfil(
+                    isDark: isDark,
+                    titulo: "Ajuda e Suporte",
+                    descricao: "Central de atendimento.",
+                    iconeTitulo: Icon(
+                      Icons.help_outline,
+                      size: 25,
+                      color: ServiceColors.fitnessBem,
+                    ),
+                    // ignore: deprecated_member_use
+                    backgroundColor: ServiceColors.mudancaTransporte
+                        .withOpacity(0.15),
+                  ),
+                ),
+                const SizedBox(height: 34),
 
-              CustomButton(
-                label: "Sair da Conta",
-                style: context.cusotomFontes.bold.copyWith(
-                  color: ColorsConstants.iconeErrorColor,
+                CustomButton(
+                  label: "Sair da Conta",
+                  style: context.cusotomFontes.bold.copyWith(
+                    color: ColorsConstants.iconeErrorColor,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  width: context.percentWidth(1),
+                  backgroundColor: WidgetStateProperty.all(
+                    // ignore: deprecated_member_use
+                    ColorsConstants.iconeErrorColor.withOpacity(0.40),
+                  ),
+                  onPressed: () async {
+                    Provider.of<AuthProvider>(context, listen: false).logout();
+                    if (!mounted) return;
+                    Navigator.of(context).pushReplacementNamed(Rotas.login);
+                  },
                 ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                width: context.percentWidth(1),
-                backgroundColor: WidgetStateProperty.all(
-                  // ignore: deprecated_member_use
-                  ColorsConstants.iconeErrorColor.withOpacity(0.40),
-                ),
-                onPressed: () async {
-                  Provider.of<AuthProvider>(context, listen: false).logout();
-                  if (!mounted) return;
-                  Navigator.of(context).pushReplacementNamed(Rotas.login);
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -5,6 +5,7 @@ mixin Rotas {
   static const String register = "/register";
   static const String suporte = "/suporte";
   static const String chat = "/chat";
+  static const String chatEspecifico = "/chatEspecifico";
   static const String termosPolitica = "/termos/politica";
   static const String registerClientEmployee = "/register/client-employee";
   static const String receberCodigo = "/receber-codigo";
