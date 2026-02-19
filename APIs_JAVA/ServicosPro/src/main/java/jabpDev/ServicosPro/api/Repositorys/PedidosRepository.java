@@ -1,6 +1,7 @@
 package jabpDev.ServicosPro.api.Repositorys;
 
 import jabpDev.ServicosPro.api.Dto.Response.ResponseClientePedido;
+import jabpDev.ServicosPro.api.Dto.Response.ResponseClienteTimeLine;
 import jabpDev.ServicosPro.api.Dto.Response.ResponsePedidosPrestador;
 import jabpDev.ServicosPro.api.Entitys.Pedidos;
 import jabpDev.ServicosPro.api.Entitys.Usuario;
@@ -93,4 +94,23 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
             WHERE p.status = 'Pendente'
             """,nativeQuery = true)
     List<ResponsePedidosPrestador> findByStatus();
+
+    @Query(value = """
+            select
+            p.titulo as title,
+            c.nome as categoria,
+            u.nome as prestador,
+            p.status as status,
+            p.data_publicacao as dataPublicacao,
+            p.data_modificacao as dataModificacao,
+            p.data_finalizado as dataFinalizado,
+            u.id as idPrestador
+            FROM PedidosSP p
+            LEFT JOIN Usuario_Prestador up ON p.prestador = up.id
+            LEFT JOIN Usuario u ON up.usuario = u.id
+            LEFT JOIN Categorias c ON p.categoria = c.id
+            WHERE p.id = :idPedido
+            """,nativeQuery = true)
+    ResponseClienteTimeLine findByDates(Long idPedido);
+
 }

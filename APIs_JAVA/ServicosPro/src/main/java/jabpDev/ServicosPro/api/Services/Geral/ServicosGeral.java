@@ -36,6 +36,9 @@ public class ServicosGeral {
     @Getter
     @Value("${app.base-url}")
     private String urlInterna;
+    @Getter
+    @Value("${app.remote-url}")
+    private String urlServer;
 
     private final RepositoryUsuario repositoryUsuario;
 

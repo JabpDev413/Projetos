@@ -47,6 +47,9 @@ public class Pedidos {
     @Column(name = "dataModificacao")
     private LocalDate dataModificacao;
 
+    @Column(name = "dataFinalizado")
+    private LocalDate dataFinalizado;
+
     @Column(name = "status")
     private String status;
 

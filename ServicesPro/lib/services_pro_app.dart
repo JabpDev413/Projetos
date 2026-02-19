@@ -7,10 +7,9 @@ import 'package:servicespro/src/pages/client_pages/client_categorias_screen.dart
 import 'package:servicespro/src/pages/client_pages/client_pedidos/client_pedidos_router.dart';
 import 'package:servicespro/src/pages/client_pages/client_perfil/client_perfil_router.dart';
 import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_pedido_router.dart';
-import 'package:servicespro/src/pages/employee_pages/employee_detalhes_pedido_screen.dart';
+import 'package:servicespro/src/pages/client_pages/time_line/client_historico_servico_router.dart';
 import 'package:servicespro/src/pages/employee_pages/employee_principal_screen.dart';
-import 'package:servicespro/src/pages/finalizar_servico_screen.dart';
-import 'package:servicespro/src/pages/client_pages/client_historico_servico_screen.dart';
+import 'package:servicespro/src/pages/finalizar/finalizar_servico_router.dart';
 import 'package:servicespro/src/pages/receber_codigo_redefinir_senha_screen.dart';
 import 'package:servicespro/src/pages/redefinir_senha_screen.dart';
 import 'package:servicespro/src/pages/register_client_employee_screen.dart';
@@ -50,8 +49,9 @@ class ServicesProApp extends StatelessWidget {
           Rotas.splash: (context) => SplashScreen(),
           Rotas.clientPerfil: (context) => ClientPerfilRouter.page(),
           Rotas.clientHistoricoServico: (context) =>
-              ClientHistoricoServicoScreen(),
-          Rotas.clientFinalizarServico: (context) => FinalizarServicoScreen(),
+              ClientHistoricoServicoRouter.page(),
+          Rotas.clientFinalizarServico: (context) =>
+              FinalizarServicoRouter.page(),
           Rotas.suporte: (context) => SuporteScreen(),
           Rotas.clientCategoriasServicos: (context) => ClientCategoriasScreen(),
           Rotas.clientHome: (context) => ClientHomeRouter.page(),

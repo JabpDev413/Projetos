@@ -1,7 +1,9 @@
 package jabpDev.ServicosPro.api.Controllers.Geral;
 
 import jabpDev.ServicosPro.api.Dto.Request.RequestClienteCriarPedido;
+import jabpDev.ServicosPro.api.Dto.Request.RequestFinalizarServico;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseClientePedido;
+import jabpDev.ServicosPro.api.Dto.Response.ResponseClienteTimeLine;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseUsuario;
 import jabpDev.ServicosPro.api.Services.Geral.ServiceUsuario;
 import lombok.AllArgsConstructor;
@@ -35,5 +37,15 @@ public class ControllerUsuario {
     @DeleteMapping("/cliente/cancelar/services")
     public ResponseEntity<?> cancelarPedidoServico(@RequestParam Long idPedido){
         return serviceUsuario.cancelarPedidoServico(idPedido);
+    }
+
+    @GetMapping("/buscar/timeline")
+    public ResponseClienteTimeLine buscarTimeLine(@RequestParam Long idPedido){
+        return serviceUsuario.buscarTimeLine(idPedido);
+    }
+
+    @PostMapping("/finalizar")
+    public void finalizar(@RequestBody RequestFinalizarServico requestFinalizarServico){
+        serviceUsuario.finalizar(requestFinalizarServico);
     }
 }

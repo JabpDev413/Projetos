@@ -25,9 +25,6 @@ public class UsuarioPrestador {
     @JoinColumn(name = "usuario")
     private Usuario usuario;
 
-    @Column(name = "avaliacao")
-    private Double avaliacao;
-
     @Column(name = "qtdeServicos")
     private Integer qtdeServicos;
 }

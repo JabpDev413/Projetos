@@ -4,9 +4,17 @@ import 'package:servicespro/core/ui/style/fontes_letras.dart';
 import 'package:servicespro/core/ui/style/size_extension.dart';
 
 class CardHistoricoServico extends StatelessWidget {
+  final String title;
+  final String categoria;
+  final String status;
   final bool isDark;
-  //! enviar os dados do model
-  const CardHistoricoServico({super.key, required this.isDark});
+  const CardHistoricoServico({
+    super.key,
+    required this.isDark,
+    required this.title,
+    required this.categoria,
+    required this.status,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +34,7 @@ class CardHistoricoServico extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 8, top: 8),
                 child: Text(
-                  "Titulo completo do serviço",
+                  title,
                   style: context.cusotomFontes.black.copyWith(fontSize: 18),
                 ),
               ),
@@ -34,7 +42,7 @@ class CardHistoricoServico extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 8, top: 8),
                 child: Text(
-                  "Categoria • Nome prestador",
+                  categoria,
                   style: context.cusotomFontes.regular.copyWith(fontSize: 14),
                 ),
               ),
@@ -49,7 +57,7 @@ class CardHistoricoServico extends StatelessWidget {
                 ),
 
                 child: Text(
-                  "Em andamento",
+                  status,
                   style: context.cusotomFontes.bold.copyWith(
                     color: ColorsConstants.primaryColor,
                   ),

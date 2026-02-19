@@ -103,7 +103,7 @@ class _ClientPedidosScreenState
                         onPressedAcompanharProgresso: () {
                           Navigator.of(context).pushNamed(
                             Rotas.clientHistoricoServico,
-                            arguments: {"servicoModel": 1},
+                            arguments: {"idPedido": pedido.idPedido},
                           );
                         },
                         onPressedVerDetalhes: () {},

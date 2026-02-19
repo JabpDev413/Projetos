@@ -29,4 +29,5 @@ public interface RepositoryUsuarioPrestador extends JpaRepository<UsuarioPrestad
     List<ResponseUsuarioPrestador> findByCategoria(Long idCategoria);
 
     Optional<UsuarioPrestador> findByUsuario(Usuario idUsuario);
+
 }
