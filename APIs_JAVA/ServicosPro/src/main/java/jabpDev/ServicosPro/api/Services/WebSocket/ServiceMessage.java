@@ -17,6 +17,7 @@ import jabpDev.ServicosPro.api.Repositorys.RepositoryMessage;
 import jabpDev.ServicosPro.api.Repositorys.RepositoryUsuario;
 import jabpDev.ServicosPro.api.Repositorys.RespositoryUserFromToken;
 import jabpDev.ServicosPro.api.Services.Geral.ServicosGeral;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -53,7 +54,7 @@ public class ServiceMessage {
                             message.usuarioTo(),
                             message.message(),
                             message.dateTime(),
-                            servicosGeral.getUrlInterna() + "messages" + "/" + message.id() + "/" + message.foto()
+                            servicosGeral.getUrlServer() + "messages" + "/" + message.id() + "/" + message.foto()
                     );
                 }).collect(Collectors.toList());
 
@@ -85,7 +86,7 @@ public class ServiceMessage {
     private String geraFoto(String foto, Long usuarioFrom, Long usuarioTo)throws IOException{
         try{
             if (foto != null && !foto.isEmpty()) {
-                String pastaUsuario = new File(servicosGeral.getUrlInterna() + usuarioFrom).getAbsolutePath();
+                String pastaUsuario = new File(servicosGeral.getUrlServer() + usuarioFrom).getAbsolutePath();
                 File directorioUsuario = new File(pastaUsuario);
                 if (!directorioUsuario.exists()) {
                     boolean crearDirectorio = directorioUsuario.mkdirs();
@@ -149,15 +150,36 @@ public class ServiceMessage {
         Usuario usuario = servicosGeral.getUsuario();
 
         List<ResponseConversasDto> messages = repositoryMessage.findVisualizadoFalse(usuario.getId());
-        return messages.stream()
-                .map(message -> {
-                    return new ResponseConversasDto(
-                            message.idFrom(),
-                            message.nomeFrom(),
-                            message.qtdeVisualizados()
-                    );
-                }).collect(Collectors.toList());
+        if (messages.isEmpty()){
+            List<ResponseConversasDto> messagesTrue = repositoryMessage.findVisualizadoTrue(usuario.getId());
+            return messagesTrue.stream()
+                    .map(message -> {
+                        return new ResponseConversasDto(
+                                message.idMessage(),
+                                message.idFrom(),
+                                message.nomeFrom(),
+                                0L
+                        );
+                    }).collect(Collectors.toList());
+        }else{
+            return messages.stream()
+                    .map(message -> {
+                        return new ResponseConversasDto(
+                                message.idMessage(),
+                                message.idFrom(),
+                                message.nomeFrom(),
+                                message.qtdeVisualizados()
+                        );
+                    }).collect(Collectors.toList());
+        }
+    }
 
+    @Transactional
+    public void visualizarConversa(Long idMessage){
+        Optional<Message> messageOptional = repositoryMessage.findById(idMessage);
+        Message message = messageOptional.get();
+        message.setVisualizado(true);
+        repositoryMessage.save(message);
     }
 
 }

@@ -3,6 +3,7 @@ package jabpDev.ServicosPro.api.Repositorys;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseClientePedido;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseClienteTimeLine;
 import jabpDev.ServicosPro.api.Dto.Response.ResponsePedidosPrestador;
+import jabpDev.ServicosPro.api.Dto.Response.ResponsePrestadorPedido;
 import jabpDev.ServicosPro.api.Entitys.Pedidos;
 import jabpDev.ServicosPro.api.Entitys.Usuario;
 import jakarta.validation.Valid;
@@ -17,7 +18,13 @@ import java.util.Optional;
 
 @Repository
 public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
-    Long findByClienteAndStatus(Usuario cliente, String status );
+    @Query(value = """
+            select
+            COUNT(p)
+            FROM PedidosSP p
+            WHERE p.cliente = :cliente AND p.status = :status
+            """,nativeQuery = true)
+    Long findByClienteAndStatus(Long cliente, String status );
 
     @Query(value = """
            select
@@ -112,5 +119,37 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
             WHERE p.id = :idPedido
             """,nativeQuery = true)
     ResponseClienteTimeLine findByDates(Long idPedido);
+
+    //********************************************************************************************************
+    @Query(value = """
+           select
+           p.id as idPedido,
+           p.status as status,
+           c.nome as categoria,
+           p.titulo as titulo,
+           p.data_modificacao as data,
+           u.nome as cliente,
+           u.id as idCliente
+           FROM PedidosSP p
+           LEFT JOIN Categorias c ON p.categoria = c.id
+           LEFT JOIN Usuario u ON p.cliente = u.id
+           WHERE p.status = :status AND p.prestador = :cliente
+            """,nativeQuery = true)
+    List<ResponsePrestadorPedido> findByAndamento(String status, Long cliente);
+    @Query(value = """
+           select
+           p.id as idPedido,
+           p.status as status,
+           c.nome as categoria,
+           p.titulo as titulo,
+           p.data_finalizado as data,
+           u.nome as cliente,
+           u.id as idCliente
+           FROM PedidosSP p
+           LEFT JOIN Categorias c ON p.categoria = c.id
+           LEFT JOIN Usuario u ON p.cliente = u.id
+           WHERE p.status = :status AND p.prestador = :cliente
+            """,nativeQuery = true)
+    List<ResponsePrestadorPedido> findByCancelado(String status, Long cliente);
 
 }

@@ -51,4 +51,17 @@ class ChatRepository {
           : throw CreateException.dioException(e);
     }
   }
+
+  Future<void> visualizarConversa(int idMessage) async {
+    try {
+      await restClient.auth.get(
+        '/messages/visualizar/conversas',
+        queryParameters: {'idMessage': idMessage},
+      );
+    } on DioException catch (e) {
+      e.response?.statusCode == 401 || e.response?.statusCode == 403
+          ? {throw RepositoryException(message: "Problemas de conexão")}
+          : throw CreateException.dioException(e);
+    }
+  }
 }

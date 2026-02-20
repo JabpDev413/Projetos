@@ -4,6 +4,7 @@ sealed class ChatState {
   const ChatState();
 
   bool get isInitial => this is ChatInitial;
+  bool get isSuccess => this is ChatSuccess;
   bool get isConnecting => this is ChatConnecting;
   bool get isConnected => this is ChatConnected;
   bool get isDisconnected => this is ChatDisconnected;
@@ -45,6 +46,10 @@ class ChatDisconnected extends ChatState {
 
 class ChatReconnected extends ChatState {
   const ChatReconnected();
+}
+
+class ChatSuccess extends ChatState {
+  const ChatSuccess();
 }
 
 class ChatFailure extends ChatState {

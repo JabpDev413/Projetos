@@ -2,17 +2,25 @@
 import 'dart:convert';
 
 class MessagesChatPorUsuario {
+  int? idMessage;
   int? idFrom;
   String? nomeFrom;
   int? qtdeVisualizados;
-  MessagesChatPorUsuario({this.idFrom, this.nomeFrom, this.qtdeVisualizados});
+  MessagesChatPorUsuario({
+    this.idMessage,
+    this.idFrom,
+    this.nomeFrom,
+    this.qtdeVisualizados,
+  });
 
   MessagesChatPorUsuario copyWith({
+    int? idMessage,
     int? idFrom,
     String? nomeFrom,
     int? qtdeVisualizados,
   }) {
     return MessagesChatPorUsuario(
+      idMessage: idMessage ?? this.idMessage,
       idFrom: idFrom ?? this.idFrom,
       nomeFrom: nomeFrom ?? this.nomeFrom,
       qtdeVisualizados: qtdeVisualizados ?? this.qtdeVisualizados,
@@ -21,6 +29,7 @@ class MessagesChatPorUsuario {
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
+      'idMessage': idMessage,
       'idFrom': idFrom,
       'nomeFrom': nomeFrom,
       'qtdeVisualizados': qtdeVisualizados,
@@ -29,6 +38,7 @@ class MessagesChatPorUsuario {
 
   factory MessagesChatPorUsuario.fromMap(Map<String, dynamic> map) {
     return MessagesChatPorUsuario(
+      idMessage: map['idMessage'] ?? 0,
       idFrom: map['idFrom'] ?? 0,
       nomeFrom: map['nomeFrom'] ?? "",
       qtdeVisualizados: map['qtdeVisualizados'] ?? 0,
@@ -43,19 +53,25 @@ class MessagesChatPorUsuario {
       );
 
   @override
-  String toString() =>
-      'MessagesChatPorUsuario(idFrom: $idFrom, nomeFrom: $nomeFrom, qtdeVisualizados: $qtdeVisualizados)';
+  String toString() {
+    return 'MessagesChatPorUsuario(idMessage: $idMessage, idFrom: $idFrom, nomeFrom: $nomeFrom, qtdeVisualizados: $qtdeVisualizados)';
+  }
 
   @override
   bool operator ==(covariant MessagesChatPorUsuario other) {
     if (identical(this, other)) return true;
 
-    return other.idFrom == idFrom &&
+    return other.idMessage == idMessage &&
+        other.idFrom == idFrom &&
         other.nomeFrom == nomeFrom &&
         other.qtdeVisualizados == qtdeVisualizados;
   }
 
   @override
-  int get hashCode =>
-      idFrom.hashCode ^ nomeFrom.hashCode ^ qtdeVisualizados.hashCode;
+  int get hashCode {
+    return idMessage.hashCode ^
+        idFrom.hashCode ^
+        nomeFrom.hashCode ^
+        qtdeVisualizados.hashCode;
+  }
 }

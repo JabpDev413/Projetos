@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:servicespro/core/router/rotas.dart';
 import 'package:servicespro/core/ui/base/base_state.dart';
 import 'package:servicespro/core/ui/style/custom_colors.dart';
 import 'package:servicespro/core/ui/style/fontes_letras.dart';
@@ -126,10 +125,7 @@ class _FinalizarServicoScreenState
             case FinalizarServicoSuccess():
               hideLoader();
               showSuccess('Sucesso');
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                Rotas.clientHistoricoServico,
-                (route) => false,
-              );
+              Navigator.of(context).pop();
               break;
 
             case FinalizarServicoInitial():

@@ -55,7 +55,7 @@ public class ServiceRegistrarUsuario {
                 throw new CustomException("Não foi possível realizar o cadastro");
             }
             if (requestUsuario.foto() != null && !requestUsuario.foto().isEmpty()){
-                String uploadDir = new File(servicosGeral.getUrlInterna()+ response.getId()).getAbsolutePath();
+                String uploadDir = new File(servicosGeral.getUrlServer()+ response.getId()).getAbsolutePath();
                 File directorio = new File(uploadDir);
                 if (!directorio.exists()){
                     boolean crearDirectorio = directorio.mkdirs();

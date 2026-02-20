@@ -2,19 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:servicespro/core/ui/style/custom_colors.dart';
 import 'package:servicespro/core/ui/style/fontes_letras.dart';
 import 'package:servicespro/core/ui/style/size_extension.dart';
+import 'package:servicespro/core/ui/widgets/formatardata.dart';
+import 'package:servicespro/src/pages/employee_pages/hisotrico/models/employee_pedidos_model.dart';
 import 'package:servicespro/src/widgets/employee/pedidos/employee_bottum_finalizar.dart';
 
 class EmployeeCardPedidos extends StatelessWidget {
   final bool isDark;
   final void Function()? onPressedFinalizar;
+  final void Function()? onPressedCancelar;
   final void Function()? onPressedChat;
-  final String? statusPedido; //!o status vai dentro do model
+  final EmployeePedidosModel pedido;
   const EmployeeCardPedidos({
     super.key,
     required this.isDark,
     this.onPressedFinalizar,
-    this.statusPedido,
     this.onPressedChat,
+    required this.pedido,
+    this.onPressedCancelar,
   });
 
   @override
@@ -40,22 +44,22 @@ class EmployeeCardPedidos extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
-                      color: statusPedido == "ANDAMENTO"
+                      color: pedido.status == "Andamento"
                           ? ColorsConstants.azulColor.withOpacity(0.3)
-                          : statusPedido == "CANCELADO"
+                          : pedido.status == "Cancelado"
                           ? ColorsConstants.iconeErrorColor.withOpacity(0.3)
                           : ServiceColors.mudancaTransporte.withOpacity(0.3),
                     ),
                     child: Text(
-                      statusPedido == "FINALIZADO"
+                      pedido.status == "Finalizado"
                           ? "CONCLUIDO"
-                          : statusPedido == "ANDAMENTO"
+                          : pedido.status == "Andamento"
                           ? "ANDAMENTO"
-                          : "CONCLUÍDO",
+                          : "CANCELADO",
                       style: context.cusotomFontes.bold.copyWith(
-                        color: statusPedido == "ANDAMENTO"
+                        color: pedido.status == "Andamento"
                             ? ColorsConstants.azulColor
-                            : statusPedido == "CANCELADO"
+                            : pedido.status == "Cancelado"
                             ? ColorsConstants.iconeErrorColor
                             : ServiceColors.mudancaTransporte,
                         fontSize: 14,
@@ -65,52 +69,61 @@ class EmployeeCardPedidos extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0, left: 8.0),
                     child: Text(
-                      "Categoria",
-                      style: context.cusotomFontes.light.copyWith(fontSize: 14),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0, left: 8.0),
-                    child: Text(
-                      "Titulo completo do serviço.",
+                      pedido.categoria ?? "",
                       style: context.cusotomFontes.semiBold.copyWith(
-                        fontSize: 15,
+                        fontSize: 14,
                       ),
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0, left: 8.0),
                     child: Text(
-                      "Data de solicitação",
+                      pedido.titulo ?? "",
+                      style: context.cusotomFontes.light.copyWith(fontSize: 15),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0, left: 8.0),
+                    child: Text(
+                      pedido.status == "Andamento"
+                          ? "Aceito em: ${formatarData(pedido.data) ?? ""}"
+                          : pedido.status == "Finalizado"
+                          ? "Finalizado em: ${formatarData(pedido.data) ?? ""}"
+                          : "Cancelado em: ${formatarData(pedido.data) ?? ""}",
                       style: context.cusotomFontes.light.copyWith(fontSize: 14),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0, left: 8.0),
-                    child: Text(
-                      "R\$Valor",
-                      style: context.cusotomFontes.bold.copyWith(
-                        fontSize: 16,
-                        color: statusPedido == "CONCLUIDO"
-                            ? ServiceColors.mudancaTransporte
-                            : ColorsConstants.azulColor,
-                      ),
-                    ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      IconButton(
-                        onPressed: onPressedChat,
-                        icon: Icon(
-                          Icons.chat_rounded,
-                          color: ColorsConstants.azulColor,
+
+                  Visibility(
+                    visible:
+                        pedido.status != "Finalizado" &&
+                        pedido.status != "Cancelado",
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton(
+                          onPressed: onPressedChat,
+                          icon: Icon(
+                            Icons.chat_rounded,
+                            color: ColorsConstants.azulColor,
+                          ),
                         ),
-                      ),
-                      EmployeeBottumFinalizar(
-                        onPressedFinalizar: onPressedFinalizar,
-                      ),
-                    ],
+                        Row(
+                          children: [
+                            EmployeeBottumFinalizar(
+                              onPressedFinalizar: onPressedCancelar,
+                              label: 'Cancelar',
+                              color: ServiceColors.seguranca,
+                            ),
+                            EmployeeBottumFinalizar(
+                              onPressedFinalizar: onPressedFinalizar,
+                              label: 'Finalizar',
+                              color: ColorsConstants.azulColor,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

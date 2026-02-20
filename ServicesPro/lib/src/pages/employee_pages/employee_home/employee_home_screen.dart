@@ -40,13 +40,14 @@ class _EmployeeHomeScreenState
           listen: false,
         ).usuarioModel;
         pedidos = response;
-        pedidosPrioridade = pedidos.any((e) => e.prioridade == true)
-            ? pedidos.where((e) => e.prioridade == true).toList()
-            : pedidos
-                  .where(
-                    (e) => e.idCategoria == usuarioModel.categoriaPrestador,
-                  )
-                  .toList();
+        pedidosPrioridade = pedidos.where((e) => e.prioridade == true).toList();
+        // pedidos.any((e) => e.prioridade == true)
+        //     ? pedidos.where((e) => e.prioridade == true).toList()
+        //     : pedidos
+        //           .where(
+        //             (e) => e.idCategoria == usuarioModel.categoriaPrestador,
+        //           )
+        //           .toList();
       });
     });
   }
@@ -179,62 +180,72 @@ class _EmployeeHomeScreenState
           }
         },
         builder: (context, state) {
-          return Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Text(
-                    "Serviços em destaque",
-                    style: context.cusotomFontes.bold.copyWith(fontSize: 20),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: pedidosPrioridade.isEmpty
-                        ? pedidos.length
-                        : pedidosPrioridade.length,
-                    itemBuilder: (context, index) {
-                      PedidosProPrestadorModel pedido =
-                          pedidosPrioridade.isEmpty
-                          ? pedidos[index]
-                          : pedidosPrioridade[index];
-                      return Column(
-                        children: [
-                          Center(
-                            child: ContainerServicosDisponiveis(
-                              dataPublicacao:
-                                  formatarData(
-                                    pedido.dataPublicacao ?? DateTime.now(),
-                                  ) ??
-                                  "",
-                              prio: pedido.prioridade ?? false,
-                              prioridade: pedido.prioridade == true
-                                  ? "Prioridade Urgente"
-                                  : "Prioridade Normal",
-                              categoria: pedido.categoria ?? "",
-                              servico: pedido.titulo ?? "",
-                              descricaoServico: pedido.descricao ?? "",
-                              onPressedDetalhes: () {
-                                // Navigator.of(
-                                //   context,
-                                // ).pushNamed(Rotas.employeeDetalhesServico);
-
-                                navegarPaginaDetalhePedido(pedido);
-                              },
-                            ),
+          return pedidosPrioridade.isNotEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Column(
+                    children: [
+                      Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          "Serviços em destaque",
+                          style: context.cusotomFontes.bold.copyWith(
+                            fontSize: 20,
                           ),
-                          SizedBox(height: 16),
-                        ],
-                      );
-                    },
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: pedidosPrioridade.length,
+                          itemBuilder: (context, index) {
+                            PedidosProPrestadorModel pedido =
+                                pedidosPrioridade[index];
+                            return Column(
+                              children: [
+                                Center(
+                                  child: ContainerServicosDisponiveis(
+                                    dataPublicacao:
+                                        formatarData(
+                                          pedido.dataPublicacao ??
+                                              DateTime.now(),
+                                        ) ??
+                                        "",
+                                    prio: pedido.prioridade ?? false,
+                                    prioridade: pedido.prioridade == true
+                                        ? "Prioridade Urgente"
+                                        : "Prioridade Normal",
+                                    categoria: pedido.categoria ?? "",
+                                    servico: pedido.titulo ?? "",
+                                    descricaoServico: pedido.descricao ?? "",
+                                    onPressedDetalhes: () {
+                                      // Navigator.of(
+                                      //   context,
+                                      // ).pushNamed(Rotas.employeeDetalhesServico);
+
+                                      navegarPaginaDetalhePedido(pedido);
+                                    },
+                                  ),
+                                ),
+                                SizedBox(height: 16),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
-          );
+                )
+              : Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.cancel_outlined),
+                      Text('Não tem serviços com prioridade para você.'),
+                    ],
+                  ),
+                );
         },
       ),
     );

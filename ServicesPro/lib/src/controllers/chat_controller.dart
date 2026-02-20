@@ -91,4 +91,14 @@ class ChatController extends Cubit<ChatState> {
       return {};
     }
   }
+
+  Future<void> visualizarConversa(int idMessage) async {
+    try {
+      emit(ChatLoading());
+      await _chatRepository.visualizarConversa(idMessage);
+      emit(ChatSuccess());
+    } on RepositoryException catch (e) {
+      emit(ChatFailure(errorMessage: e.message));
+    }
+  }
 }

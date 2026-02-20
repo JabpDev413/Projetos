@@ -3,7 +3,14 @@ import 'package:servicespro/core/ui/style/custom_colors.dart';
 
 class EmployeeBottumFinalizar extends StatelessWidget {
   final void Function()? onPressedFinalizar;
-  const EmployeeBottumFinalizar({super.key, this.onPressedFinalizar});
+  final String label;
+  final Color? color;
+  const EmployeeBottumFinalizar({
+    super.key,
+    this.onPressedFinalizar,
+    required this.label,
+    this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -14,16 +21,19 @@ class EmployeeBottumFinalizar extends StatelessWidget {
         onPressed: onPressedFinalizar,
 
         child: Container(
-          width: 130,
+          width: 100,
           height: 25,
 
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            color: ColorsConstants.azulColor,
+            color: color,
           ),
 
-          child: Text("Finalizar"),
+          child: Text(
+            label,
+            style: TextStyle(color: ColorsConstants.primaryColor),
+          ),
         ),
       ),
     );

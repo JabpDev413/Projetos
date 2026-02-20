@@ -14,8 +14,8 @@ public interface RepositoryAvaliacao extends JpaRepository<Avaliacao,Long> {
 
     @Query(value = """
             select
-            AVG(a.nota)
-            FROM AvaliacaoSP
+            AVG(a.avaliacao)
+            FROM AvaliacaoSP a
             WHERE a.usuario = :idUsuario
             """,nativeQuery = true)
     Double calcularAvaliacao(Long idUsuario);

@@ -57,6 +57,10 @@ class _ChatPrincipalScreenState
               hideLoader();
               break;
 
+            case ChatSuccess():
+              hideLoader();
+              break;
+
             case ChatFailure(:final errorMessage):
               hideLoader();
               showError(
@@ -93,7 +97,13 @@ class _ChatPrincipalScreenState
                       itemBuilder: (context, index) {
                         MessagesChatPorUsuario conversa = conversas[index];
                         return InkWell(
-                          onTap: () {
+                          onTap: () async {
+                            if (conversa.qtdeVisualizados != 0) {
+                              await controller.visualizarConversa(
+                                conversa.idMessage ?? 0,
+                              );
+                            }
+
                             navegarChat(
                               conversa.idFrom ?? 0,
                               conversa.nomeFrom ?? "",
@@ -121,19 +131,22 @@ class _ChatPrincipalScreenState
                                         padding: const EdgeInsets.all(8.0),
                                         child: Text(conversa.nomeFrom ?? ""),
                                       ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: CircleAvatar(
-                                          radius: 13,
-                                          child: Text(
-                                            conversa.qtdeVisualizados
-                                                        .toString() ==
-                                                    '100'
-                                                ? '+99'
-                                                : conversa.qtdeVisualizados
-                                                      .toString(),
-                                            style: context.cusotomFontes.bold
-                                                .copyWith(fontSize: 12),
+                                      Visibility(
+                                        visible: conversa.qtdeVisualizados != 0,
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: CircleAvatar(
+                                            radius: 13,
+                                            child: Text(
+                                              conversa.qtdeVisualizados
+                                                          .toString() ==
+                                                      '100'
+                                                  ? '+99'
+                                                  : conversa.qtdeVisualizados
+                                                        .toString(),
+                                              style: context.cusotomFontes.bold
+                                                  .copyWith(fontSize: 12),
+                                            ),
                                           ),
                                         ),
                                       ),

@@ -34,7 +34,7 @@ public class ControllerUsuario {
         return serviceUsuario.buscarPedidosCliente(status);
     }
 
-    @DeleteMapping("/cliente/cancelar/services")
+    @GetMapping("/cliente/cancelar/services")
     public ResponseEntity<?> cancelarPedidoServico(@RequestParam Long idPedido){
         return serviceUsuario.cancelarPedidoServico(idPedido);
     }

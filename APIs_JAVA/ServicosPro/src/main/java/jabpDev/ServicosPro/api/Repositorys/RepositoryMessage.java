@@ -29,6 +29,7 @@ public interface RepositoryMessage extends JpaRepository<Message,Long> {
 
     @Query(value = """
 SELECT
+    m.id as idMessage,
     uf.id AS idFrom,
     uf.nome AS nomeFrom,
     COUNT(m.id) AS qtdeVisualizados
@@ -36,9 +37,31 @@ FROM message m
 JOIN usuario uf ON uf.id = m.usuario_from
 WHERE m.usuario_to = :usuarioId
 AND m.visualizado = false
-GROUP BY uf.id, uf.nome
+GROUP BY uf.id, uf.nome, m.id
 ORDER BY MAX(m.data_time) DESC
 """, nativeQuery = true)
     List<ResponseConversasDto> findVisualizadoFalse(Long usuarioId);
+
+    @Query(value = """
+            SELECT
+                (
+                    SELECT
+                    m2.id
+                    FROM message m2
+                    WHERE m2.usuario_from = uf.id
+                      AND m2.usuario_to = :usuarioId
+                    ORDER BY m2.data_time DESC
+                    LIMIT 1
+                ) AS idMessage,
+                uf.id AS idFrom,
+                uf.nome AS nomeFrom,
+                COUNT(m.id) AS qtdeVisualizados
+            FROM message m
+            JOIN usuario uf ON uf.id = m.usuario_from
+            WHERE m.usuario_to = :usuarioId
+            GROUP BY uf.id, uf.nome
+            ORDER BY MAX(m.data_time) DESC
+""", nativeQuery = true)
+    List<ResponseConversasDto> findVisualizadoTrue(Long usuarioId);
 
 }

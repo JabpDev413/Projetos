@@ -100,25 +100,25 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     descricao: "Alterar e visualizar meus dados e avaliações.",
                   ),
                 ),
-                const SizedBox(height: 14),
-                InkWell(
-                  onTap: () {
-                    Navigator.of(context).pushNamed(Rotas.suporte);
-                  },
-                  child: CardPerfil(
-                    isDark: isDark,
-                    titulo: "Ajuda e Suporte",
-                    descricao: "Central de atendimento.",
-                    iconeTitulo: Icon(
-                      Icons.help_outline,
-                      size: 25,
-                      color: ServiceColors.fitnessBem,
-                    ),
-                    // ignore: deprecated_member_use
-                    backgroundColor: ServiceColors.mudancaTransporte
-                        .withOpacity(0.15),
-                  ),
-                ),
+                // const SizedBox(height: 14),
+                // InkWell(
+                //   onTap: () {
+                //     Navigator.of(context).pushNamed(Rotas.suporte);
+                //   },
+                //   child: CardPerfil(
+                //     isDark: isDark,
+                //     titulo: "Ajuda e Suporte",
+                //     descricao: "Central de atendimento.",
+                //     iconeTitulo: Icon(
+                //       Icons.help_outline,
+                //       size: 25,
+                //       color: ServiceColors.fitnessBem,
+                //     ),
+                //     // ignore: deprecated_member_use
+                //     backgroundColor: ServiceColors.mudancaTransporte
+                //         .withOpacity(0.15),
+                //   ),
+                // ),
                 const SizedBox(height: 34),
 
                 CustomButton(

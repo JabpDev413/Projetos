@@ -1,15 +1,15 @@
 package jabpDev.ServicosPro.api.Controllers.Prestador;
 
 
+import jabpDev.ServicosPro.api.Dto.Request.RequestFinalizarServico;
+import jabpDev.ServicosPro.api.Dto.Response.ResponseClientePedido;
 import jabpDev.ServicosPro.api.Dto.Response.ResponsePedidosPrestador;
+import jabpDev.ServicosPro.api.Dto.Response.ResponsePrestadorPedido;
 import jabpDev.ServicosPro.api.Dto.Response.ResponseUsuarioPrestador;
 import jabpDev.ServicosPro.api.Services.Prestador.ServicePrestador;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -33,5 +33,20 @@ public class ControllerPrestador {
     @GetMapping("/aceitar/pedido")
     public ResponseEntity<?> aceitarPedido(@RequestParam Long idPedido){
         return servicePrestador.aceitarPedido(idPedido);
+    }
+
+    @GetMapping("/search/services")
+    public List<ResponsePrestadorPedido> buscarPedidosCliente(@RequestParam String status){
+        return servicePrestador.buscarPedidosCliente(status);
+    }
+
+    @GetMapping("/cancelar/services")
+    public ResponseEntity<?> cancelarPedidoServico(@RequestParam Long idPedido){
+        return servicePrestador.cancelarPedidoServico(idPedido);
+    }
+
+    @PostMapping("/finalizar")
+    public void finalizar(@RequestBody RequestFinalizarServico requestFinalizarServico){
+        servicePrestador.finalizar(requestFinalizarServico);
     }
 }

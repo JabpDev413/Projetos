@@ -129,6 +129,10 @@ class _ChatScreenState extends BaseState<ChatScreen, ChatController> {
               showLoader();
               break;
 
+            case ChatSuccess():
+              hideLoader();
+              break;
+
             case ChatConnected():
               hideLoader();
               break;

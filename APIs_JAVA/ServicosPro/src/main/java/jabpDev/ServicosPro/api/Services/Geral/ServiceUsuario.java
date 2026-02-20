@@ -41,10 +41,11 @@ public class ServiceUsuario {
 
     public ResponseUsuario buscarDadosUsuario(){
         Usuario usuario = servicosGeral.getUsuario();
+        Double avaliacao = repositoryAvaliacao.calcularAvaliacao(usuario.getId());
         if (usuario.getTipoUsuario().equals("Cliente")){
             String foto = "";
             if (usuario.getFoto() != null){
-                foto = servicosGeral.getUrlInterna() + usuario.getId() + "/" + usuario.getFoto();
+                foto = servicosGeral.getUrlServer() + usuario.getId() + "/" + usuario.getFoto();
             }
             return new ResponseUsuario(
                     usuario.getId(),
@@ -58,17 +59,17 @@ public class ServiceUsuario {
                     usuario.getEndereco(),
                     0L,
                     "",
-                    4.6,
-                    127L
+                    avaliacao,
+                    0L
 
             );
         }else{
             Optional<Categorias> categorias = repositoryCategorias.findById(usuario.getCategoriaPrestador().getId());
             String foto = "";
             if (usuario.getFoto() != null){
-                foto = servicosGeral.getUrlInterna() + usuario.getId() + "/" + usuario.getFoto();
+                foto = servicosGeral.getUrlServer() + usuario.getId() + "/" + usuario.getFoto();
             }
-            Long qtdeServicos = pedidosRepository.findByPrestador(usuario.getId());
+            Optional<UsuarioPrestador> usuarioPrestador = repositoryUsuarioPrestador.findByUsuario(usuario);
             return new ResponseUsuario(
                     usuario.getId(),
                     usuario.getNome(),
@@ -81,8 +82,8 @@ public class ServiceUsuario {
                     usuario.getEndereco(),
                     categorias.get().getId(),
                     categorias.get().getNome(),
-                    4.6,
-                    qtdeServicos
+                    avaliacao,
+                    usuarioPrestador.get().getQtdeServicos().longValue()
             );
         }
 
@@ -103,7 +104,7 @@ public class ServiceUsuario {
                 throw new CustomException("Endereço não informado.");
             }
             Usuario cliente = servicosGeral.getUsuario();
-            Long qtdePedido = pedidosRepository.findByClienteAndStatus(cliente, "Pendente");
+            Long qtdePedido = pedidosRepository.findByClienteAndStatus(cliente.getId(), "Pendente");
             if (qtdePedido != null && qtdePedido >= 5) {
                 throw new CustomException("Você já possui 1 (um) pedido Pendente.");
             } else {
@@ -211,7 +212,7 @@ public class ServiceUsuario {
                 List<String> files = requestFinalizarServico.files();
                 if (files != null && !files.isEmpty()){
                     int cont = 1;
-                    String upLoadDir = new File(servicosGeral.getUrlInterna() + usuario.getId()).getAbsolutePath();
+                    String upLoadDir = new File(servicosGeral.getUrlServer() + usuario.getId()).getAbsolutePath();
                     File directory = new File(upLoadDir);
                     if (!directory.exists()){
                         boolean created = directory.mkdirs();

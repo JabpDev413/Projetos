@@ -11,6 +11,10 @@ import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_ped
 import 'package:servicespro/src/pages/client_pages/criar_pedido/client_criar_pedido_repository.dart';
 import 'package:servicespro/src/pages/employee_pages/employee_home/employee_home_controller.dart';
 import 'package:servicespro/src/pages/employee_pages/employee_home/employee_home_repository.dart';
+import 'package:servicespro/src/pages/employee_pages/hisotrico/employee_pedidos_controller.dart';
+import 'package:servicespro/src/pages/employee_pages/hisotrico/employee_pedidos_repository.dart';
+import 'package:servicespro/src/pages/employee_pages/servicos/employee_servicos_controller.dart';
+import 'package:servicespro/src/pages/employee_pages/servicos/employee_servicos_repository.dart';
 import 'package:servicespro/src/providers/auth_provider.dart';
 import 'package:servicespro/src/providers/web_socket_provider.dart';
 import 'package:servicespro/src/repository/login_repository.dart';
@@ -79,6 +83,20 @@ class ApplicationBanding extends StatelessWidget {
             BlocProvider(
               create: (context) => EmployeeHomeController(
                 EmployeeHomeRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => EmployeeServicosController(
+                EmployeeServicosRepository(
+                  restClient: context.read<RestClient>(),
+                ),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => EmployeePedidosController(
+                EmployeePedidosRepository(
+                  restClient: context.read<RestClient>(),
+                ),
               ),
             ),
 

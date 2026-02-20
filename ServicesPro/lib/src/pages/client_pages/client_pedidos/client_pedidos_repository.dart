@@ -28,7 +28,7 @@ class ClientPedidosRepository {
 
   Future<void> cancelarPedidoServico(int idPedido) async {
     try {
-      await restClient.auth.delete(
+      await restClient.auth.get(
         '/user/cliente/cancelar/services',
         queryParameters: {'idPedido': idPedido},
       );

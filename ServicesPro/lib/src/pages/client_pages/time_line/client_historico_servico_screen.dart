@@ -188,9 +188,8 @@ class _ClientHistoricoServicoScreenState
                       CustomButton(
                         label: 'Confirmar finalização do serviço',
                         onPressed: () {
-                          Navigator.of(context).pushNamedAndRemoveUntil(
+                          Navigator.of(context).pushNamed(
                             Rotas.clientFinalizarServico,
-                            (route) => false,
                             arguments: {'idPedido': idPedido},
                           );
                         },

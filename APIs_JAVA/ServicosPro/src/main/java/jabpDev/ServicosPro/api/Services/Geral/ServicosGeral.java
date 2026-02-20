@@ -33,9 +33,9 @@ public class ServicosGeral {
     @Getter
     @Value("${jwt.expiration}")
     private Long timeExpirationToken;
-    @Getter
-    @Value("${app.base-url}")
-    private String urlInterna;
+//    @Getter
+//    @Value("${app.base-url}")
+//    private String urlInterna;
     @Getter
     @Value("${app.remote-url}")
     private String urlServer;

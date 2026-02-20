@@ -47,4 +47,9 @@ public class ControllerMessage {
         return serviceMessage.buscarTodasConversas();
     }
 
+    @GetMapping("/visualizar/conversas")
+    public void visualizarConversa(@RequestParam Long idMessage){
+        serviceMessage.visualizarConversa(idMessage);
+    }
+
 }
