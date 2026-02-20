@@ -7,7 +7,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table
+@Table(name = "MessageSP")
 @Getter
 @Setter
 @NoArgsConstructor

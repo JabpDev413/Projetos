@@ -47,7 +47,7 @@ ORDER BY MAX(m.data_time) DESC
                 (
                     SELECT
                     m2.id
-                    FROM message m2
+                    FROM messagesp m2
                     WHERE m2.usuario_from = uf.id
                       AND m2.usuario_to = :usuarioId
                     ORDER BY m2.data_time DESC
@@ -56,8 +56,8 @@ ORDER BY MAX(m.data_time) DESC
                 uf.id AS idFrom,
                 uf.nome AS nomeFrom,
                 COUNT(m.id) AS qtdeVisualizados
-            FROM message m
-            JOIN usuario uf ON uf.id = m.usuario_from
+            FROM messagesp m
+            JOIN usuariosp uf ON uf.id = m.usuario_from
             WHERE m.usuario_to = :usuarioId
             GROUP BY uf.id, uf.nome
             ORDER BY MAX(m.data_time) DESC

@@ -35,10 +35,10 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
            p.data_publicacao as data,
            u.nome as prestador
            FROM PedidosSP p
-           LEFT JOIN Categorias c ON p.categoria = c.id
-           LEFT JOIN Usuario u ON p.prestador = u.id
+           LEFT JOIN CategoriasSP c ON p.categoria = c.id
+           LEFT JOIN UsuarioSP u ON p.prestador = u.id
            WHERE p.status = 'Pendente' AND p.cliente = :cliente
-            """,nativeQuery = true)
+           """,nativeQuery = true)
     List<ResponseClientePedido> findByStatusPendente(String status, Long cliente);
 
 
@@ -51,10 +51,10 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
            p.data_publicacao as data,
            u.nome as prestador
            FROM PedidosSP p
-           LEFT JOIN Categorias c ON p.categoria = c.id
-           LEFT JOIN Usuario u ON p.prestador = u.id
+           LEFT JOIN CategoriasSP c ON p.categoria = c.id
+           LEFT JOIN UsuarioSP u ON p.prestador = u.id
            WHERE p.status = 'Andamento' AND p.cliente = :cliente
-            """,nativeQuery = true)
+           """,nativeQuery = true)
     List<ResponseClientePedido> findByStatusAndamento(String status, Long cliente);
 
     @Query(value = """
@@ -66,10 +66,10 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
            p.data_publicacao as data,
            u.nome as prestador
            FROM PedidosSP p
-           LEFT JOIN Categorias c ON p.categoria = c.id
-           LEFT JOIN Usuario u ON p.prestador = u.id
+           LEFT JOIN CategoriasSP c ON p.categoria = c.id
+           LEFT JOIN UsuarioSP u ON p.prestador = u.id
            WHERE p.status = 'Finalizado' OR p.status = 'Cancelado' AND p.cliente = :cliente
-            """,nativeQuery = true)
+           """,nativeQuery = true)
     List<ResponseClientePedido> findByStatusFinalizado(String status, Long cliente);
 
     @Query(value = """
@@ -96,8 +96,8 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
             u.id as idCliente,
             u.avaliacao as avaliacao
             FROM PedidosSP p
-            LEFT JOIN Categorias c ON p.categoria = c.id
-            LEFT JOIN Usuario u ON p.cliente = u.id
+            LEFT JOIN CategoriasSP c ON p.categoria = c.id
+            LEFT JOIN UsuarioSP u ON p.cliente = u.id
             WHERE p.status = 'Pendente'
             """,nativeQuery = true)
     List<ResponsePedidosPrestador> findByStatus();
@@ -113,9 +113,9 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
             p.data_finalizado as dataFinalizado,
             u.id as idPrestador
             FROM PedidosSP p
-            LEFT JOIN Usuario_Prestador up ON p.prestador = up.id
-            LEFT JOIN Usuario u ON up.usuario = u.id
-            LEFT JOIN Categorias c ON p.categoria = c.id
+            LEFT JOIN UsuarioPrestadorSP up ON p.prestador = up.id
+            LEFT JOIN UsuarioSP u ON up.usuario = u.id
+            LEFT JOIN CategoriasSP c ON p.categoria = c.id
             WHERE p.id = :idPedido
             """,nativeQuery = true)
     ResponseClienteTimeLine findByDates(Long idPedido);
@@ -131,10 +131,10 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
            u.nome as cliente,
            u.id as idCliente
            FROM PedidosSP p
-           LEFT JOIN Categorias c ON p.categoria = c.id
-           LEFT JOIN Usuario u ON p.cliente = u.id
+           LEFT JOIN CategoriasSP c ON p.categoria = c.id
+           LEFT JOIN UsuarioSP u ON p.cliente = u.id
            WHERE p.status = :status AND p.prestador = :cliente
-            """,nativeQuery = true)
+           """,nativeQuery = true)
     List<ResponsePrestadorPedido> findByAndamento(String status, Long cliente);
     @Query(value = """
            select
@@ -146,10 +146,10 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
            u.nome as cliente,
            u.id as idCliente
            FROM PedidosSP p
-           LEFT JOIN Categorias c ON p.categoria = c.id
-           LEFT JOIN Usuario u ON p.cliente = u.id
+           LEFT JOIN CategoriasSP c ON p.categoria = c.id
+           LEFT JOIN UsuarioSP u ON p.cliente = u.id
            WHERE p.status = :status AND p.prestador = :cliente
-            """,nativeQuery = true)
+           """,nativeQuery = true)
     List<ResponsePrestadorPedido> findByCancelado(String status, Long cliente);
 
 }

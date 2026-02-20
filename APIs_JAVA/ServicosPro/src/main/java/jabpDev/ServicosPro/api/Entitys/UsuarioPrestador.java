@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table
+@Table(name = "UsuarioPrestadorSP")
 @Getter
 @Setter
 @NoArgsConstructor
