@@ -25,3 +25,4 @@ localhost:5433
 
 criar pasta no ec2 -> mkdir nome_da_pasta
 criar pasta dentro de outra -> mkdir pastaPai/pastaFilha
+listar arquivos bd -> 
