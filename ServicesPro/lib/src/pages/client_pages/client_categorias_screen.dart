@@ -1,7 +1,9 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:flutter/material.dart';
-import 'package:servicespro/core/router/rotas.dart';
+import 'package:provider/provider.dart';
 import 'package:servicespro/core/ui/style/custom_images.dart';
+import 'package:servicespro/src/controllers/client/cliente_controller.dart';
+import 'package:servicespro/src/pages/client_pages/prestadores_categoria/client_prestadores_categoria_screen.dart';
 import 'package:servicespro/src/widgets/custom_container_categorias.dart';
 
 class ClientCategoriasScreen extends StatefulWidget {
@@ -99,16 +101,30 @@ class _ClientCategoriasScreenState extends State<ClientCategoriasScreen> {
                     image: categoriasModel.icone ?? "",
                     label: categoriasModel.nome ?? "",
                     onTap: () {
-                      Navigator.of(context).pushNamed(
-                        Rotas.clientPrestadoresCategorias,
-                        arguments: {"arguments": categoriasModel.id},
-                      );
+                      // Navigator.of(context).pushNamed(
+                      //   Rotas.clientPrestadoresCategorias,
+                      //   arguments: {"arguments": categoriasModel.id},
+                      // );
+                      navegarEntrePaginas(categoriasModel.id!);
                     },
                   );
                 },
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void navegarEntrePaginas(int? idCategoria) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (ctx) => Provider.value(
+          value: Provider.of<ClienteController>(context, listen: false),
+          child: ClientPrestadoresCategoriaScreen(
+            idCategoria: idCategoria ?? 0,
+          ),
         ),
       ),
     );

@@ -113,7 +113,7 @@ public interface PedidosRepository extends JpaRepository<Pedidos,Long> {
             p.data_finalizado as dataFinalizado,
             u.id as idPrestador
             FROM PedidosSP p
-            LEFT JOIN UsuarioPrestadorSP up ON p.prestador = up.id
+            LEFT JOIN usuario_prestadorsp up ON p.prestador = up.id
             LEFT JOIN UsuarioSP u ON up.usuario = u.id
             LEFT JOIN CategoriasSP c ON p.categoria = c.id
             WHERE p.id = :idPedido

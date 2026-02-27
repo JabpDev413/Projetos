@@ -1,6 +1,6 @@
 import 'package:match/match.dart';
-import 'package:nahora/app/src/models/request/sacola_model_request.dart';
-import 'package:nahora/app/src/models/response/promocoes_model_response.dart';
+import 'package:nahora/app/src/models/sacola_model.dart';
+import 'package:nahora/app/src/page/home/models/home_response.dart';
 
 part 'home_state.g.dart';
 
@@ -18,37 +18,37 @@ enum HomeStatus {
 class HomeState {
   final HomeStatus status;
   final String? errorMessage;
-  final List<SacolaModelRequest>? sacola;
-  final List<PromocoesModelResponse>? promocoesGerais;
+  final List<SacolaModel>? sacola;
+  final HomeResponse? homeResponse;
 
   HomeState.initial()
     : status = HomeStatus.initial,
       errorMessage = null,
-      promocoesGerais = [],
+      homeResponse = null,
       sacola = [];
 
   HomeState({
     required this.status,
     this.errorMessage,
-    this.promocoesGerais,
     this.sacola,
+    this.homeResponse,
   });
 
   HomeState copyWith({
     HomeStatus? status,
     String? errorMessage,
-    List<PromocoesModelResponse>? promocoesGerais,
-    List<SacolaModelRequest>? sacola,
+    List<SacolaModel>? sacola,
+    HomeResponse? homeResponse,
   }) {
     return HomeState(
       status: status ?? this.status,
       errorMessage: errorMessage ?? this.errorMessage,
-      promocoesGerais: promocoesGerais ?? this.promocoesGerais,
       sacola: sacola ?? this.sacola,
+      homeResponse: homeResponse ?? this.homeResponse,
     );
   }
 
   List<Object?> get props {
-    return [status, errorMessage, promocoesGerais, sacola];
+    return [status, errorMessage, sacola, homeResponse];
   }
 }

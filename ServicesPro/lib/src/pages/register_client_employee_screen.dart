@@ -100,145 +100,148 @@ class _RegisterClientEmployeeScreenState
         },
         builder: (context, state) {
           return SafeArea(
-            child: Center(
-              child: Column(
-                children: [
-                  const SizedBox(height: 40),
-                  Row(
-                    children: [
-                      Radio(
-                        value: tiposRegistro[0],
-                        groupValue: tipoUsuarioSelecionado,
-                        onChanged: (value) {
-                          setState(() {
-                            tipoUsuarioSelecionado = value;
-                          });
-                          limparCPFCNPJ();
-                        },
-                        activeColor: ColorsConstants.azulColor,
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Cliente (Contratar serviços)',
-                          style: context.cusotomFontes.regular.copyWith(
-                            color: TemaSistema().temaSistema(context)
-                                ? ColorsConstants.primaryColor
-                                : ColorsConstants.letrasColor,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                      Radio(
-                        value: tiposRegistro[1],
-                        groupValue: tipoUsuarioSelecionado,
-                        onChanged: (value) {
-                          setState(() {
-                            tipoUsuarioSelecionado = value;
-                            categoriaSelecionada = 0;
-                          });
-                          limparCPFCNPJ();
-                        },
-                        activeColor: ColorsConstants.azulColor,
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Funcionário (Prestar serviços)',
-                          style: context.cusotomFontes.regular.copyWith(
-                            color: TemaSistema().temaSistema(context)
-                                ? ColorsConstants.primaryColor
-                                : ColorsConstants.letrasColor,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Form(
-                      key: formKey,
-                      child: tipoUsuarioSelecionado == 'Cliente'
-                          ? CustomClientDados(
-                              dataController: dataController,
-                              cpfController: cpfController,
-                              telefoneController: telefoneController,
-                              enderecoController: enderecoController,
-                              cpfFocus: cpfFocus,
-                              dataFocus: dataFocus,
-                              enderecoFocus: enderecoFocus,
-                              telefoneFocus: telefoneFocus,
-                            )
-                          : CustomEmployeeDados(
-                              dataController: dataController,
-                              cpfController: cpfController,
-                              telefoneController: telefoneController,
-                              pessoaSelecionada: pessaoSelecionada ?? '',
-                              tiposPessoa: tiposPessoa,
-                              enderecoController: enderecoController,
-                              onChangedPF: (value) {
-                                setState(() {
-                                  pessaoSelecionada = value;
-                                });
-                                limparCPFCNPJ();
-                              },
-                              onChangedPJ: (value) {
-                                setState(() {
-                                  pessaoSelecionada = value;
-                                });
-                                limparCPFCNPJ();
-                              },
-                              categorias: categorias,
-                              onChangedSleecionaCategoria: (value) {
-                                setState(() {
-                                  categorias
-                                      .where(
-                                        (categoria) =>
-                                            categoria.nome == value.toString(),
-                                      )
-                                      .forEach((categoria) {
-                                        categoriaSelecionada = categoria.id!;
-                                      });
-                                });
-                              },
-                              cpfFocus: cpfFocus,
-                              dataFocus: dataFocus,
-                              enderecoFocus: enderecoFocus,
-                              telefoneFocus: telefoneFocus,
-                            ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            if (formKey.currentState!.validate()) {
-                              await registrarInfosUsuario();
-                            }
+            child: SingleChildScrollView(
+              child: Center(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 40),
+                    Row(
+                      children: [
+                        Radio(
+                          value: tiposRegistro[0],
+                          groupValue: tipoUsuarioSelecionado,
+                          onChanged: (value) {
+                            setState(() {
+                              tipoUsuarioSelecionado = value;
+                            });
+                            limparCPFCNPJ();
                           },
-
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: ColorsConstants.secundaryColor,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                          activeColor: ColorsConstants.azulColor,
+                        ),
+                        Expanded(
+                          child: Text(
+                            'Cliente (Contratar serviços)',
+                            style: context.cusotomFontes.regular.copyWith(
+                              color: TemaSistema().temaSistema(context)
+                                  ? ColorsConstants.primaryColor
+                                  : ColorsConstants.letrasColor,
+                              fontSize: 12,
                             ),
                           ),
+                        ),
+                        Radio(
+                          value: tiposRegistro[1],
+                          groupValue: tipoUsuarioSelecionado,
+                          onChanged: (value) {
+                            setState(() {
+                              tipoUsuarioSelecionado = value;
+                              categoriaSelecionada = 0;
+                            });
+                            limparCPFCNPJ();
+                          },
+                          activeColor: ColorsConstants.azulColor,
+                        ),
+                        Expanded(
                           child: Text(
-                            'Continuar',
-                            style: context.cusotomFontes.bold.copyWith(
-                              color: ColorsConstants.primaryColor,
-                              fontSize: 16,
+                            'Funcionário (Prestar serviços)',
+                            style: context.cusotomFontes.regular.copyWith(
+                              color: TemaSistema().temaSistema(context)
+                                  ? ColorsConstants.primaryColor
+                                  : ColorsConstants.letrasColor,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Form(
+                        key: formKey,
+                        child: tipoUsuarioSelecionado == 'Cliente'
+                            ? CustomClientDados(
+                                dataController: dataController,
+                                cpfController: cpfController,
+                                telefoneController: telefoneController,
+                                enderecoController: enderecoController,
+                                cpfFocus: cpfFocus,
+                                dataFocus: dataFocus,
+                                enderecoFocus: enderecoFocus,
+                                telefoneFocus: telefoneFocus,
+                              )
+                            : CustomEmployeeDados(
+                                dataController: dataController,
+                                cpfController: cpfController,
+                                telefoneController: telefoneController,
+                                pessoaSelecionada: pessaoSelecionada ?? '',
+                                tiposPessoa: tiposPessoa,
+                                enderecoController: enderecoController,
+                                onChangedPF: (value) {
+                                  setState(() {
+                                    pessaoSelecionada = value;
+                                  });
+                                  limparCPFCNPJ();
+                                },
+                                onChangedPJ: (value) {
+                                  setState(() {
+                                    pessaoSelecionada = value;
+                                  });
+                                  limparCPFCNPJ();
+                                },
+                                categorias: categorias,
+                                onChangedSleecionaCategoria: (value) {
+                                  setState(() {
+                                    categorias
+                                        .where(
+                                          (categoria) =>
+                                              categoria.nome ==
+                                              value.toString(),
+                                        )
+                                        .forEach((categoria) {
+                                          categoriaSelecionada = categoria.id!;
+                                        });
+                                  });
+                                },
+                                cpfFocus: cpfFocus,
+                                dataFocus: dataFocus,
+                                enderecoFocus: enderecoFocus,
+                                telefoneFocus: telefoneFocus,
+                              ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 50,
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              if (formKey.currentState!.validate()) {
+                                await registrarInfosUsuario();
+                              }
+                            },
+
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: ColorsConstants.secundaryColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Continuar',
+                              style: context.cusotomFontes.bold.copyWith(
+                                color: ColorsConstants.primaryColor,
+                                fontSize: 16,
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );

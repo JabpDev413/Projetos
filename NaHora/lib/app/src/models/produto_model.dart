@@ -1,43 +1,55 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 class ProdutoModel {
-  int? produtoId;
-  int? promocaoId;
-  String? produtoNome;
-  double? preco;
-  ProdutoModel({this.produtoId, this.promocaoId, this.produtoNome, this.preco});
+  final int id;
+  final String nome;
+  final String descricao;
+  final double preco;
+  final String foto;
+
+  ProdutoModel({
+    required this.id,
+    required this.nome,
+    required this.descricao,
+    required this.preco,
+    required this.foto,
+  });
+
+  factory ProdutoModel.fromMap(Map<String, dynamic> map) {
+    return ProdutoModel(
+      id: map['id'] as int,
+      nome: map['nome'] as String,
+      descricao: map['descricao'] as String,
+      preco: map['preco'] as double,
+      foto: map['foto'] as String,
+    );
+  }
 
   ProdutoModel copyWith({
-    int? produtoId,
-    int? promocaoId,
-    String? produtoNome,
+    int? id,
+    String? nome,
+    String? descricao,
     double? preco,
+    String? foto,
   }) {
     return ProdutoModel(
-      produtoId: produtoId ?? this.produtoId,
-      promocaoId: promocaoId ?? this.promocaoId,
-      produtoNome: produtoNome ?? this.produtoNome,
+      id: id ?? this.id,
+      nome: nome ?? this.nome,
+      descricao: descricao ?? this.descricao,
       preco: preco ?? this.preco,
+      foto: foto ?? this.foto,
     );
   }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
-      'produtoId': produtoId,
-      'promocaoId': promocaoId,
-      'produtoNome': produtoNome,
+      'id': id,
+      'nome': nome,
+      'descricao': descricao,
       'preco': preco,
+      'foto': foto,
     };
-  }
-
-  factory ProdutoModel.fromMap(Map<String, dynamic> map) {
-    return ProdutoModel(
-      produtoId: map['produtoId'] ?? 0,
-      promocaoId: map['promocaoId'] ?? 0,
-      produtoNome: map['produtoNome'] ?? '',
-      preco: map['preco'] ?? 0,
-    );
   }
 
   String toJson() => json.encode(toMap());
@@ -47,24 +59,26 @@ class ProdutoModel {
 
   @override
   String toString() {
-    return 'ProdutoModel(produtoId: $produtoId, promocaoId: $promocaoId, produtoNome: $produtoNome, preco: $preco)';
+    return 'ProdutoModel(id: $id, nome: $nome, descricao: $descricao, preco: $preco, foto: $foto)';
   }
 
   @override
   bool operator ==(covariant ProdutoModel other) {
     if (identical(this, other)) return true;
 
-    return other.produtoId == produtoId &&
-        other.promocaoId == promocaoId &&
-        other.produtoNome == produtoNome &&
-        other.preco == preco;
+    return other.id == id &&
+        other.nome == nome &&
+        other.descricao == descricao &&
+        other.preco == preco &&
+        other.foto == foto;
   }
 
   @override
   int get hashCode {
-    return produtoId.hashCode ^
-        promocaoId.hashCode ^
-        produtoNome.hashCode ^
-        preco.hashCode;
+    return id.hashCode ^
+        nome.hashCode ^
+        descricao.hashCode ^
+        preco.hashCode ^
+        foto.hashCode;
   }
 }

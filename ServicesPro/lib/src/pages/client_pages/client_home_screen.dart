@@ -6,7 +6,7 @@ import 'package:servicespro/core/ui/style/custom_images.dart';
 import 'package:servicespro/core/ui/style/fontes_letras.dart';
 import 'package:servicespro/core/ui/style/size_extension.dart';
 import 'package:servicespro/src/controllers/client/cliente_controller.dart';
-import 'package:servicespro/src/pages/client_pages/client_prestadores_categoria_screen.dart';
+import 'package:servicespro/src/pages/client_pages/prestadores_categoria/client_prestadores_categoria_screen.dart';
 
 class ClientHomeScreen extends StatefulWidget {
   const ClientHomeScreen({super.key});

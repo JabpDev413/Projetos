@@ -1,0 +1,25 @@
+import 'dart:developer';
+
+import 'package:dio/dio.dart';
+import 'package:nahora/app/core/exceptions/create_exception.dart';
+import 'package:nahora/app/core/rest_client/rest_client.dart';
+
+class LoginRepository {
+  final RestClient restClient;
+  LoginRepository({required this.restClient});
+
+  String path = "/auth";
+
+  Future<Map<String, dynamic>> login(String email, String password) async {
+    try {
+      Response response = await restClient.unauth.get(
+        "$path/login",
+        queryParameters: {"email": email, "password": password},
+      );
+      return response.data;
+    } catch (e, s) {
+      log("login: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+}

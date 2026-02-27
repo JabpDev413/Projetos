@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/custom_images.dart';
+import 'package:nahora/app/core/ui/style/size_extension.dart';
 import 'package:nahora/app/src/page/home/home_page.dart';
 
 class SplashPage extends StatefulWidget {
@@ -46,6 +47,7 @@ class _SplashPageState extends State<SplashPage> {
       body: Container(
         alignment: Alignment.center,
         child: CircleAvatar(
+          radius: context.percentWidth(0.1),
           backgroundColor: Colors.transparent,
           child: AnimatedOpacity(
             opacity: _opacity,

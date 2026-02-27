@@ -4,4 +4,7 @@ mixin Rotas {
   static const String login = "/login";
   static const String register = "/register";
   static const String menu = "/menu";
+  static const String localizacao = "/localizacao";
+  static const String sacola = "/sacola";
+  static const String pagamento = "/pagamento";
 }

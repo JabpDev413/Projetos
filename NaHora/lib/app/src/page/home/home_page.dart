@@ -9,16 +9,20 @@ import 'package:nahora/app/core/ui/style/custom_images.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
 import 'package:nahora/app/src/models/produto_model.dart';
-import 'package:nahora/app/src/models/request/sacola_model_request.dart';
-import 'package:nahora/app/src/models/response/promocoes_model_response.dart';
+import 'package:nahora/app/src/models/sacola_model.dart';
+import 'package:nahora/app/src/page/favorito/favorito_page.dart';
 import 'package:nahora/app/src/page/home/home_controller.dart';
 import 'package:nahora/app/src/page/home/home_state.dart';
+import 'package:nahora/app/src/page/home/models/home_response.dart';
+import 'package:nahora/app/src/page/home/models/promocoes_model.dart';
 import 'package:nahora/app/src/page/home/widgets/custom_stack_home.dart';
+import 'package:nahora/app/src/page/menu/menu_page.dart';
+import 'package:nahora/app/src/page/pedidos/pedidos_page.dart';
+import 'package:nahora/app/src/page/perfil/perfil_page.dart';
+import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:nahora/app/src/widgets/custom_buttom_carrinho.dart';
-import 'package:nahora/app/src/widgets/custom_buttons_add_remove.dart';
-import 'package:nahora/app/src/widgets/custom_campo_item.dart';
-import 'package:nahora/app/src/widgets/custom_item.dart';
 import 'package:nahora/app/src/widgets/custom_rectangle.dart';
+import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -28,10 +32,30 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends BaseState<HomePage, HomeController> {
+  List<SacolaModel> sacola = [];
+  bool isAuth = false;
+  int _currentIndex = 0;
+
   @override
-  void onReady() {
+  void onReady() async {
     super.onReady();
-    controller.buscaPromocoesGerais();
+    await controller.listarProdutoAtivosEPromocoes();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      isAuth = Provider.of<AuthProvider>(context, listen: false).isAuth;
+      final route = ModalRoute.of(context);
+      final arguments =
+          (route!.settings.arguments ?? <String, dynamic>{}) as Map;
+      setState(() {
+        sacola = arguments['sacola'];
+      });
+
+      controller.setSacola(sacola);
+    });
   }
 
   @override
@@ -49,356 +73,702 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
               child: InkWell(
                 borderRadius: BorderRadius.circular(8),
                 splashColor: ColorsConstants.buttonColor,
-                onTap: () {},
+                onTap: () {
+                  if (isAuth) {
+                  } else {
+                    Navigator.of(context).pushNamed(
+                      Rotas.login,
+                      arguments: {
+                        "sacola": controller.state.sacola,
+                        'valorTotal': controller.valorTotal,
+                      },
+                    );
+                  }
+                },
                 child: Image.asset(
-                  ImageConstants.user,
+                  !isAuth ? ImageConstants.user : ImageConstants.notification,
                   width: 30,
                   height: 30,
                   fit: BoxFit.cover,
+                  color: brightness == Brightness.light
+                      ? ColorsConstants.letrasColor
+                      : ColorsConstants.primaryColor,
                 ),
               ),
             ),
           ),
         ],
       ),
-      body: BlocConsumer<HomeController, HomeState>(
-        listener: (context, state) {
-          state.status.matchAny(
-            any: hideLoader,
-            loading: showLoader,
-            loaded: hideLoader,
-            refresh: hideLoader,
-            // atualizaSacola: hideLoader,
-            // removerProduto: hideLoader,
-            failure: () {
-              showError(state.errorMessage ?? 'INTERNAL_ERROR');
-              hideLoader();
-            },
-          );
-        },
-        builder: (context, state) {
-          List<PromocoesModelResponse>? promocoesGerais = state.promocoesGerais;
+      bottomNavigationBar: SafeArea(
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: onTap,
 
-          return SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8, left: 8, right: 8),
-                  child: SizedBox(
-                    width: context.percentWidth(1),
-                    height: 120,
-                    child: Wrap(
-                      spacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+          destinations: [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined, size: 20),
+              selectedIcon: Icon(Icons.home, size: 20),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.favorite_border_outlined, size: 20),
+              selectedIcon: Icon(Icons.favorite_outlined, size: 20),
+              label: 'Favoritos',
+            ),
 
-                      alignment: WrapAlignment.spaceAround,
+            NavigationDestination(
+              icon: Icon(Icons.receipt_outlined, size: 20),
+              selectedIcon: Icon(Icons.receipt, size: 20),
+              label: 'Pedidos',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline, size: 20),
+              selectedIcon: Icon(Icons.person, size: 20),
+              label: 'Perfil',
+            ),
+          ],
+        ),
+      ),
+      body: isAuth
+          ? <Widget>[
+              BlocConsumer<HomeController, HomeState>(
+                listener: (context, state) {
+                  state.status.matchAny(
+                    any: hideLoader,
+                    loading: showLoader,
+                    loaded: hideLoader,
+                    refresh: hideLoader,
+                    // atualizaSacola: hideLoader,
+                    // removerProduto: hideLoader,
+                    failure: () {
+                      showError(state.errorMessage ?? 'INTERNAL_ERROR');
+                      hideLoader();
+                    },
+                  );
+                },
+                builder: (context, state) {
+                  return SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        CustomRectangle(
-                          width: 120,
-                          height: 120,
-                          child: CustomStackHome(
-                            labelText: 'Carnes',
-                            image: Image.asset(
-                              ImageConstants.meat,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          onTap: () async {
-                            await Navigator.of(context).pushNamed(
-                              Rotas.menu,
-                              arguments: {'menu': 2, 'sacola': state.sacola},
-                            );
-                          },
-                        ),
-                        CustomRectangle(
-                          width: 120,
-                          height: 120,
-                          child: CustomStackHome(
-                            labelText: 'Vegano',
-                            image: Image.asset(
-                              ImageConstants.salad,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          onTap: () async {
-                            await Navigator.of(context).pushNamed(
-                              Rotas.menu,
-                              arguments: {'menu': 1, 'sacola': state.sacola},
-                            );
-                          },
-                        ),
-                        CustomRectangle(
-                          width: 120,
-                          height: 120,
-                          child: CustomStackHome(
-                            labelText: 'Sushi',
-                            image: Image.asset(
-                              ImageConstants.sushi,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          onTap: () async {
-                            await Navigator.of(context).pushNamed(
-                              Rotas.menu,
-                              arguments: {'menu': 4, 'sacola': state.sacola},
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Padding(
-                  padding: const EdgeInsets.only(top: 8, left: 8, right: 8),
-                  child: SizedBox(
-                    width: context.percentWidth(1),
-                    height: 120,
-                    child: Wrap(
-                      spacing: 8,
-                      alignment: WrapAlignment.spaceAround,
-                      children: [
-                        CustomRectangle(
-                          width: 120,
-                          height: 120,
-                          child: CustomStackHome(
-                            labelText: 'Refrigerantes',
-                            image: Image.asset(
-                              ImageConstants.refri,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          onTap: () async {
-                            await Navigator.of(context).pushNamed(
-                              Rotas.menu,
-                              arguments: {'menu': 5, 'sacola': state.sacola},
-                            );
-                          },
-                        ),
-                        CustomRectangle(
-                          width: 120,
-                          height: 120,
-                          child: CustomStackHome(
-                            labelText: 'Hamburguer',
-                            image: Image.asset(
-                              ImageConstants.hamburguer,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          onTap: () async {
-                            await Navigator.of(context).pushNamed(
-                              Rotas.menu,
-                              arguments: {'menu': 6, 'sacola': state.sacola},
-                            );
-                          },
-                        ),
-                        CustomRectangle(
-                          width: 120,
-                          height: 120,
-                          child: CustomStackHome(
-                            labelText: 'Pizzas',
-                            image: Image.asset(
-                              ImageConstants.pizza,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          onTap: () async {
-                            await Navigator.of(context).pushNamed(
-                              Rotas.menu,
-                              arguments: {'menu': 3, 'sacola': state.sacola},
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: EdgeInsets.all(8),
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Promoções do dia.",
-                    style: context.cusotomFontes.textExtraBold.copyWith(
-                      fontSize: 20,
-                      color: ColorsConstants.buttonColor,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Padding(
-                  padding: const EdgeInsets.all(10.0),
-                  child: SizedBox(
-                    height: context.percentHeight(0.38),
-                    child: ListView.builder(
-                      itemCount: promocoesGerais!.length,
-                      itemBuilder: (context, index) {
-                        PromocoesModelResponse promocaoGeral =
-                            promocoesGerais[index];
-                        return Padding(
-                          padding: const EdgeInsets.all(3.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              CustomItem(
-                                heightImage: 50,
-                                widthImage: 50,
-                                childImage: Image.network(
-                                  promocaoGeral.produtoImage,
-                                  fit: BoxFit.cover,
+                        SizedBox(
+                          width: context.percentWidth(0.9),
+                          height: context.percentHeight(0.13),
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount:
+                                state.homeResponse?.produtosCategoria.length ??
+                                0,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 1),
+                            itemBuilder: (context, index) {
+                              final cat =
+                                  state.homeResponse!.produtosCategoria[index];
+
+                              return Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: CustomRectangle(
+                                  width: 120,
+                                  height: 100,
+
+                                  child: CustomStackHome(
+                                    labelText: cat.categoria,
+                                    image: Image.asset(
+                                      cat.categoria == 'Refrigerantes'
+                                          ? ImageConstants.refri
+                                          : cat.categoria == 'Veganos'
+                                          ? ImageConstants.salad
+                                          : cat.categoria == 'Sushi'
+                                          ? ImageConstants.sushi
+                                          : cat.categoria == 'Carnes'
+                                          ? ImageConstants.meat
+                                          : cat.categoria == 'Pizzas'
+                                          ? ImageConstants.pizza
+                                          : ImageConstants.hamburguer,
+                                      height: 50,
+                                    ),
+                                  ),
+                                  onTap: () {
+                                    navegarParaPaginas(cat.categoria);
+                                  },
                                 ),
-                                children: [
-                                  CustomCampoItem(
-                                    labelText: promocaoGeral.produtoNome,
-                                    paddingText: EdgeInsets.only(
-                                      top: 5,
-                                      left: 8,
-                                      right: 8,
-                                    ),
-                                  ),
-                                  CustomCampoItem(
-                                    labelText: promocaoGeral.produtoDescricao,
-                                    paddingText: EdgeInsets.only(
-                                      top: 5,
-                                      left: 8,
-                                      right: 8,
-                                    ),
-                                    widthText: context.percentWidth(0.5),
-                                    style: context.cusotomFontes.textBold
-                                        .copyWith(
-                                          fontSize: 13,
-                                          color: brightness == Brightness.light
-                                              ? ColorsConstants.letrasColor
-                                              : ColorsConstants.primaryColor,
-                                          height: 1,
-                                        ),
-                                  ),
-                                  Row(
-                                    children: [
-                                      CustomCampoItem(
-                                        labelText:
-                                            'R\$${promocaoGeral.precoVariacao}',
-                                        style: context.cusotomFontes.textBold
-                                            .copyWith(
-                                              fontSize: 13,
-                                              color:
-                                                  brightness == Brightness.light
-                                                  ? ColorsConstants.letrasColor
-                                                  : ColorsConstants
-                                                        .primaryColor,
-                                              height: 1,
-                                              decoration:
-                                                  TextDecoration.lineThrough,
-                                            ),
-                                        paddingText: EdgeInsets.only(
-                                          top: 5,
-                                          left: 8,
-                                          right: 8,
-                                        ),
-                                        widthText: 70,
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        state.homeResponse?.produtosPromocoes != null
+                            ? Container(
+                                padding: EdgeInsets.all(8),
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  "Promoções do dia.",
+                                  style: context.cusotomFontes.textExtraBold
+                                      .copyWith(
+                                        fontSize: 20,
+                                        color: ColorsConstants.primaryColor,
                                       ),
-                                      CustomCampoItem(
-                                        labelText:
-                                            'R\$${promocaoGeral.precoPromocao}',
-                                        style: context.cusotomFontes.textBold
-                                            .copyWith(
-                                              fontSize: 13,
-                                              color:
-                                                  brightness == Brightness.light
-                                                  ? ColorsConstants.letrasColor
-                                                  : ColorsConstants
-                                                        .primaryColor,
-                                              height: 1,
-                                            ),
-                                        paddingText: EdgeInsets.only(
-                                          top: 5,
-                                          left: 8,
-                                          right: 8,
+                                ),
+                              )
+                            : SizedBox.shrink(),
+                        SizedBox(
+                          width: context.percentWidth(0.9),
+                          height: context.percentHeight(0.48),
+                          child: ListView.builder(
+                            itemCount:
+                                state.homeResponse?.produtosPromocoes.length ??
+                                0,
+                            itemBuilder: (context, index) {
+                              PromocoesModel promo =
+                                  state.homeResponse!.produtosPromocoes[index];
+                              return Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  SizedBox(
+                                    width: context.percentWidth(0.6),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 25,
+
+                                          backgroundColor: Colors.transparent,
+                                          backgroundImage: Image.network(
+                                            promo.foto,
+                                            width: 30,
+                                            height: 30,
+                                            fit: BoxFit.scaleDown,
+                                          ).image,
                                         ),
-                                        widthText: 70,
+                                        const SizedBox(width: 8),
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              promo.nome,
+
+                                              style: context
+                                                  .cusotomFontes
+                                                  .textExtraBold
+                                                  .copyWith(
+                                                    fontSize: 18,
+                                                    color: ColorsConstants
+                                                        .promocoesColor,
+                                                  ),
+                                            ),
+                                            SizedBox(
+                                              width: context.percentWidth(0.45),
+                                              child: Text(
+                                                promo.descricao,
+                                                style: context
+                                                    .cusotomFontes
+                                                    .textExtraBold
+                                                    .copyWith(fontSize: 12),
+                                                // maxLines: 2,
+                                                overflow: TextOverflow.visible,
+                                              ),
+                                            ),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  "R\$ ${promo.precoOriginal}",
+                                                  style: TextStyle(
+                                                    decoration: TextDecoration
+                                                        .lineThrough,
+                                                    decorationColor:
+                                                        ColorsConstants
+                                                            .cardColor,
+                                                    decorationThickness: 2,
+                                                    decorationStyle:
+                                                        TextDecorationStyle
+                                                            .solid,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 15),
+                                                Text(
+                                                  "R\$ ${promo.precoPromocional}",
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  SizedBox(
+                                    width: context.percentWidth(0.3),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        IconButton(
+                                          onPressed: () {
+                                            controller.removeProdutoSacola(
+                                              promo.id,
+                                            );
+                                          },
+                                          icon: Image.asset(
+                                            ImageConstants.remove,
+                                            width: 20,
+                                            height: 20,
+                                            color:
+                                                brightness == Brightness.light
+                                                ? ColorsConstants.letrasColor
+                                                : ColorsConstants.primaryColor,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: 5,
+                                          child: Text(
+                                            controller.state.sacola
+                                                    ?.firstWhere(
+                                                      (item) =>
+                                                          item.produtoId ==
+                                                          promo.id,
+                                                      orElse: () => SacolaModel(
+                                                        produtoId: promo.id,
+                                                        quantidade: 0,
+                                                        preco: promo
+                                                            .precoPromocional,
+                                                      ),
+                                                    )
+                                                    .quantidade
+                                                    .toString() ??
+                                                '0',
+                                            style: context
+                                                .cusotomFontes
+                                                .textExtraBold
+                                                .copyWith(fontSize: 18),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          onPressed: () {
+                                            ProdutoModel produtoModel =
+                                                ProdutoModel(
+                                                  id: promo.id,
+                                                  nome: promo.nome,
+                                                  preco: promo.precoPromocional,
+                                                  foto: '',
+                                                  descricao: '',
+                                                );
+                                            controller.adicionaProdutoSacola(
+                                              produtoModel,
+                                            );
+                                          },
+                                          icon: Image.asset(
+                                            ImageConstants.addGeral,
+                                            width: 20,
+                                            height: 20,
+
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+
+                        if (state.sacola!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 8,
+                                  right: 8,
+                                  bottom: 15,
+                                ),
+                                child: CustomButtomCarrinho(
+                                  total:
+                                      "R\$ ${controller.valorTotal.toStringAsFixed(2)}",
+                                  onPressed: () async {
+                                    bool isAuth = Provider.of<AuthProvider>(
+                                      context,
+                                      listen: false,
+                                    ).isAuth;
+                                    if (isAuth) {
+                                      final resultado =
+                                          await Navigator.of(context).pushNamed(
+                                            Rotas.sacola,
+                                            arguments: {
+                                              "sacola": controller.state.sacola,
+                                              'valorTotal':
+                                                  controller.valorTotal,
+                                              "produtos": montarProdutosSacola(
+                                                sacola:
+                                                    controller.state.sacola!,
+                                                home: controller
+                                                    .state
+                                                    .homeResponse!,
+                                              ),
+                                            },
+                                          );
+                                      if (resultado != null &&
+                                          resultado is List<SacolaModel>) {
+                                        controller.setSacola(resultado);
+                                        log(
+                                          "Sacola atualizada: ${controller.state.sacola?.length}",
+                                        );
+                                      }
+                                    } else {
+                                      showError(
+                                        "Faça login para acessar o carrinho.",
+                                      );
+                                      Navigator.of(context).pushNamed(
+                                        Rotas.login,
+                                        arguments: {
+                                          "sacola": controller.state.sacola,
+                                          'valorTotal': controller.valorTotal,
+                                        },
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              FavoritoPage(),
+              PedidosPage(),
+              PerfilPage(),
+            ][_currentIndex]
+          : BlocConsumer<HomeController, HomeState>(
+              listener: (context, state) {
+                state.status.matchAny(
+                  any: hideLoader,
+                  loading: showLoader,
+                  loaded: hideLoader,
+                  refresh: hideLoader,
+                  // atualizaSacola: hideLoader,
+                  // removerProduto: hideLoader,
+                  failure: () {
+                    showError(state.errorMessage ?? 'INTERNAL_ERROR');
+                    hideLoader();
+                  },
+                );
+              },
+              builder: (context, state) {
+                return SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: context.percentWidth(0.9),
+                        height: context.percentHeight(0.2),
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount:
+                              state.homeResponse?.produtosCategoria.length ?? 0,
+                          separatorBuilder: (_, __) => const SizedBox(width: 1),
+                          itemBuilder: (context, index) {
+                            final cat =
+                                state.homeResponse!.produtosCategoria[index];
+
+                            return Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: CustomRectangle(
+                                width: 120,
+                                height: 100,
+                                child: CustomStackHome(
+                                  labelText: cat.categoria,
+                                  image: Image.asset(
+                                    cat.categoria == 'Refrigerantes'
+                                        ? ImageConstants.refri
+                                        : cat.categoria == 'Veganos'
+                                        ? ImageConstants.salad
+                                        : cat.categoria == 'Sushi'
+                                        ? ImageConstants.sushi
+                                        : cat.categoria == 'Carnes'
+                                        ? ImageConstants.meat
+                                        : cat.categoria == 'Pizzas'
+                                        ? ImageConstants.pizza
+                                        : ImageConstants.hamburguer,
+                                  ),
+                                ),
+                                onTap: () {
+                                  navegarParaPaginas(cat.categoria);
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      state.homeResponse?.produtosPromocoes != null
+                          ? Container(
+                              padding: EdgeInsets.all(8),
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "Promoções do dia.",
+                                style: context.cusotomFontes.textExtraBold
+                                    .copyWith(
+                                      fontSize: 20,
+                                      color: ColorsConstants.primaryColor,
+                                    ),
+                              ),
+                            )
+                          : SizedBox.shrink(),
+                      SizedBox(
+                        width: context.percentWidth(0.9),
+                        height: context.percentHeight(0.5),
+                        child: ListView.builder(
+                          itemCount:
+                              state.homeResponse?.produtosPromocoes.length ?? 0,
+                          itemBuilder: (context, index) {
+                            PromocoesModel promo =
+                                state.homeResponse!.produtosPromocoes[index];
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(
+                                  width: context.percentWidth(0.6),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 25,
+
+                                        backgroundColor: Colors.transparent,
+                                        backgroundImage: Image.network(
+                                          promo.foto,
+                                          width: 30,
+                                          height: 30,
+                                          fit: BoxFit.scaleDown,
+                                        ).image,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            promo.nome,
+
+                                            style: context
+                                                .cusotomFontes
+                                                .textExtraBold
+                                                .copyWith(
+                                                  fontSize: 18,
+                                                  color: ColorsConstants
+                                                      .promocoesColor,
+                                                ),
+                                          ),
+                                          SizedBox(
+                                            width: context.percentWidth(0.45),
+                                            child: Text(
+                                              promo.descricao,
+                                              style: context
+                                                  .cusotomFontes
+                                                  .textExtraBold
+                                                  .copyWith(fontSize: 12),
+                                              // maxLines: 2,
+                                              overflow: TextOverflow.visible,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
-                                ],
-                              ),
-                              CustomButtonsAddRemove(
-                                childAdd: Image.asset(
-                                  ImageConstants.addGeral,
-                                  width: 23,
-                                  height: 23,
-                                  fit: BoxFit.cover,
                                 ),
-                                onTapAdd: () {
-                                  ProdutoModel produto = ProdutoModel(
-                                    produtoId: promocaoGeral.produtoId,
-                                    promocaoId: promocaoGeral.promocaoId,
-                                    preco: promocaoGeral.precoPromocao
-                                        .toDouble(),
-                                    produtoNome: promocaoGeral.produtoNome,
-                                  );
-                                  controller.adicionaProdutoSacola(
-                                    produto,
-                                    index,
-                                  );
-                                },
-                                onTapRemove: () {
-                                  ProdutoModel produto = ProdutoModel(
-                                    produtoId: promocaoGeral.produtoId,
-                                    promocaoId: promocaoGeral.promocaoId,
-                                    preco: promocaoGeral.precoPromocao
-                                        .toDouble(),
-                                    produtoNome: promocaoGeral.produtoNome,
-                                  );
-                                  controller.removeProdutoSacola(
-                                    produto,
-                                    index,
-                                  );
-                                },
-                                labelCount: state.sacola
-                                    ?.firstWhere(
-                                      (item) =>
-                                          item.produtoModel!.produtoId ==
-                                          promocaoGeral.produtoId,
-                                      orElse: () => SacolaModelRequest(
-                                        cont: 0,
-                                        produtoModel: null,
+
+                                SizedBox(
+                                  width: context.percentWidth(0.3),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      IconButton(
+                                        onPressed: () {
+                                          controller.removeProdutoSacola(
+                                            promo.id,
+                                          );
+                                        },
+                                        icon: Image.asset(
+                                          ImageConstants.remove,
+                                          width: 20,
+                                          height: 20,
+                                          color: brightness == Brightness.light
+                                              ? ColorsConstants.letrasColor
+                                              : ColorsConstants.primaryColor,
+                                          fit: BoxFit.cover,
+                                        ),
                                       ),
-                                    )
-                                    .cont
-                                    .toString(),
+                                      SizedBox(
+                                        width: 5,
+                                        child: Text(
+                                          controller.state.sacola
+                                                  ?.firstWhere(
+                                                    (item) =>
+                                                        item.produtoId ==
+                                                        promo.id,
+                                                    orElse: () => SacolaModel(
+                                                      produtoId: promo.id,
+                                                      quantidade: 0,
+                                                      preco: promo
+                                                          .precoPromocional,
+                                                    ),
+                                                  )
+                                                  .quantidade
+                                                  .toString() ??
+                                              '0',
+                                          style: context
+                                              .cusotomFontes
+                                              .textExtraBold
+                                              .copyWith(fontSize: 18),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed: () {
+                                          ProdutoModel produtoModel =
+                                              ProdutoModel(
+                                                id: promo.id,
+                                                nome: promo.nome,
+                                                preco: promo.precoPromocional,
+                                                foto: '',
+                                                descricao: '',
+                                              );
+                                          controller.adicionaProdutoSacola(
+                                            produtoModel,
+                                          );
+                                        },
+                                        icon: Image.asset(
+                                          ImageConstants.addGeral,
+                                          width: 20,
+                                          height: 20,
+
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+
+                      if (state.sacola!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                left: 8,
+                                right: 8,
+                                bottom: 15,
                               ),
-                            ],
+                              child: CustomButtomCarrinho(
+                                total:
+                                    "R\$ ${controller.valorTotal.toStringAsFixed(2)}",
+                                onPressed: () {
+                                  bool isAuth = Provider.of<AuthProvider>(
+                                    context,
+                                    listen: false,
+                                  ).isAuth;
+                                  if (isAuth) {
+                                    //   Navigator.of(context).pushNamed(
+                                    //   Rotas.carrinho,
+                                    //   arguments: {
+                                    //     "sacola": controller.getSacola(),
+                                    //     'valorTotal': controller.valorTotal,
+                                    //   },
+                                    // );
+                                  } else {
+                                    showError(
+                                      "Faça login para acessar o carrinho.",
+                                    );
+                                    Navigator.of(context).pushNamed(
+                                      Rotas.login,
+                                      arguments: {
+                                        "sacola": controller.state.sacola,
+                                        'valorTotal': controller.valorTotal,
+                                      },
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                    ],
                   ),
-                ),
-                if (state.sacola!.isNotEmpty)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        left: 8,
-                        right: 8,
-                        bottom: 15,
-                      ),
-                      child: CustomButtomCarrinho(
-                        total: state.sacola
-                            ?.fold(
-                              0.0,
-                              (total, item) => total + item.totalPreco,
-                            )
-                            .toStringAsFixed(2),
-                      ),
-                    ),
-                  ),
-              ],
+                );
+              },
             ),
-          );
-        },
-      ),
     );
+  }
+
+  void navegarParaPaginas(String categoria) async {
+    final resultado = await Navigator.of(context).pushNamed(
+      Rotas.menu,
+      arguments: {
+        "sacola": controller.state.sacola,
+        'categoria': categoria,
+        'produtos':
+            controller.state.homeResponse?.produtosCategoria
+                .firstWhere((cat) => cat.categoria == categoria)
+                .produtos ??
+            [],
+      },
+    );
+    if (resultado != null && resultado is List<SacolaModel>) {
+      controller.setSacola(resultado);
+      log("Sacola atualizada: ${controller.state.sacola?.length}");
+    }
+  }
+
+  void onTap(int index) {
+    if (_currentIndex == index) return;
+    setState(() {
+      _currentIndex = index;
+    });
+  }
+
+  List<ProdutoModel> montarProdutosSacola({
+    required List<SacolaModel> sacola,
+    required HomeResponse home,
+  }) {
+    final Map<int, ProdutoModel> mapa = {};
+    final idsSacola = sacola.map((e) => e.produtoId).toSet();
+
+    /// produtos das categorias
+    for (var categoria in home.produtosCategoria) {
+      for (var produto in categoria.produtos) {
+        if (idsSacola.contains(produto.id)) {
+          mapa[produto.id] = produto;
+        }
+      }
+    }
+
+    /// produtos das promoções
+    for (var promo in home.produtosPromocoes) {
+      if (idsSacola.contains(promo.id)) {
+        mapa[promo.id] = ProdutoModel(
+          id: promo.id,
+          nome: promo.nome,
+          descricao: promo.descricao,
+          preco: promo.precoPromocional, // usa preço promo
+          foto: promo.foto,
+        );
+      }
+    }
+
+    return mapa.values.toList();
   }
 }

@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nahora/app/core/rest_client/rest_client.dart';
 import 'package:nahora/app/src/page/home/home_controller.dart';
+import 'package:nahora/app/src/page/login/login_controller.dart';
+import 'package:nahora/app/src/page/login/login_repository.dart';
 import 'package:nahora/app/src/page/menu/menu_controllers.dart';
-import 'package:nahora/app/src/repositorio/home_repository.dart';
-import 'package:nahora/app/src/repositorio/menu_repository.dart';
+import 'package:nahora/app/src/page/home/home_repository.dart';
+import 'package:nahora/app/src/page/menu/menu_repository.dart';
+import 'package:nahora/app/src/page/pagamento/pagamento_controller.dart';
+import 'package:nahora/app/src/page/pagamento/pagamento_repository.dart';
+import 'package:nahora/app/src/page/registrar/registrar_controller.dart';
+import 'package:nahora/app/src/page/registrar/registrar_repository.dart';
+import 'package:nahora/app/src/page/sacola/sacola_controller.dart';
+import 'package:nahora/app/src/page/sacola/sacola_repository.dart';
+import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,25 +31,67 @@ class ApplicationBanding extends StatelessWidget {
         }
         return MultiProvider(
           providers: [
-            // Provider<SharedPreferences>(create: (context) => snapshot.data!),
+            Provider<SharedPreferences>(create: (context) => snapshot.data!),
             Provider(create: (context) => RestClient()),
-            // Provider<AuthRepository>(
-            //   create: (context) => AuthRepository(restClient: RestClient()),
-            // ),
-            // ChangeNotifierProvider(
-            //   create: (context) => AuthProvider(
-            //     prefs: snapshot.data!,
-            //     loginRepository: context.read<AuthRepository>(),
-            //   ),
-            // ),
+            ChangeNotifierProvider(
+              create: (context) =>
+                  AuthProvider(sharedPreferences: snapshot.data!),
+            ),
+            Provider(
+              create: (context) =>
+                  LoginRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  RegistrarRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  HomeRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  MenuRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  SacolaRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  PagamentoRepository(restClient: context.read<RestClient>()),
+            ),
+            //!------------------------------------------------------------------
+            BlocProvider(
+              create: (context) => LoginController(
+                LoginRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => RegistrarController(
+                RegistrarRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+
             BlocProvider(
               create: (context) => HomeController(
                 HomeRepository(restClient: context.read<RestClient>()),
               ),
             ),
+
             BlocProvider(
               create: (context) => MenuControllers(
                 MenuRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => SacolaController(
+                SacolaRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => PagamentoController(
+                PagamentoRepository(restClient: context.read<RestClient>()),
               ),
             ),
           ],

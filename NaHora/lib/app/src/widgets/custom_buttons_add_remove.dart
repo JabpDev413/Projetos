@@ -19,52 +19,59 @@ class CustomButtonsAddRemove extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = MediaQuery.of(context).platformBrightness;
-    return Row(
-      children: [
-        Container(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-          child: CircleAvatar(
-            backgroundColor: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              splashColor: ColorsConstants.buttonColor,
+    return SizedBox(
+      width: 40,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+            width: 40,
+            child: CircleAvatar(
+              backgroundColor: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                splashColor: ColorsConstants.buttonColor,
 
-              onTap: onTapRemove,
-              child: Image.asset(
-                ImageConstants.remove,
-                width: 23,
-                height: 23,
-                color: brightness == Brightness.light
-                    ? ColorsConstants.letrasColor
-                    : ColorsConstants.primaryColor,
-                fit: BoxFit.cover,
+                onTap: onTapRemove,
+                child: Image.asset(
+                  ImageConstants.remove,
+                  width: 23,
+                  height: 23,
+                  color: brightness == Brightness.light
+                      ? ColorsConstants.letrasColor
+                      : ColorsConstants.primaryColor,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
           ),
-        ),
-        Container(
-          width: 23,
-          height: 23,
-          alignment: Alignment.center,
-          child: Text(
-            labelCount ?? '0',
-            style: context.cusotomFontes.textExtraBold.copyWith(fontSize: 16),
-          ),
-        ),
-        Container(
-          // padding: EdgeInsets.only(right: 3),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-          child: CircleAvatar(
-            backgroundColor: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              splashColor: ColorsConstants.buttonColor,
-              onTap: onTapAdd,
-              child: childAdd,
+          Container(
+            width: 23,
+            height: 23,
+            alignment: Alignment.center,
+            child: Text(
+              labelCount ?? '0',
+              style: context.cusotomFontes.textExtraBold.copyWith(fontSize: 16),
             ),
           ),
-        ),
-      ],
+          Container(
+            // padding: EdgeInsets.only(right: 3),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+            width: 40,
+            child: CircleAvatar(
+              backgroundColor: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                splashColor: ColorsConstants.buttonColor,
+                onTap: onTapAdd,
+                child: childAdd,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

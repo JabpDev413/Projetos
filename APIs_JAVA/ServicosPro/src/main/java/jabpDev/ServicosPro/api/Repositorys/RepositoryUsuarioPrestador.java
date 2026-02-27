@@ -19,12 +19,19 @@ public interface RepositoryUsuarioPrestador extends JpaRepository<UsuarioPrestad
                                               u.nome AS usuarioNome,
                                               c.id AS categoriaId,
                                               c.nome AS categoriaNome,
-                                              up.avaliacao,
+                                              AVG(a.avaliacao) as avaliacao,
                                               u.foto
-                                          FROM usuarioprestadorsp up
-                                          JOIN usuariosp u ON u.id = up.usuario
-                                          JOIN categoriassp c ON c.id = up.categoria
+                                          FROM usuario_prestadorsp up
+                                          LEFT JOIN usuariosp u ON u.id = up.usuario
+                                          LEFT JOIN categoriassp c ON c.id = up.categoria
+                                          LEFT JOIN avaliacaosp a ON up.usuario = a.usuario
                                           WHERE c.id = :idCategoria
+                                          GROUP BY
+                                              u.id,
+                                              u.nome,
+                                              c.id,
+                                              c.nome,
+                                              u.foto;
             """, nativeQuery = true)
     List<ResponseUsuarioPrestador> findByCategoria(Long idCategoria);
 

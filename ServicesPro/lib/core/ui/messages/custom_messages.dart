@@ -28,7 +28,7 @@ mixin CustomMessages<T extends StatefulWidget> on State<T> {
         //   ),
         // ),
       ),
-      snackBarPosition: SnackBarPosition.bottom,
+      snackBarPosition: SnackBarPosition.top,
 
       /// ⏱️ tempo que o erro fica visível
       displayDuration: const Duration(milliseconds: 300),

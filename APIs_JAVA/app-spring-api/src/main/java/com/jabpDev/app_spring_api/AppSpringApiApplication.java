@@ -9,6 +9,7 @@ public class AppSpringApiApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(AppSpringApiApplication.class, args);
+		System.out.println("RODANDO");
 	}
 
 }
