@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:nahora/app/core/exceptions/repository_exception.dart';
 import 'package:nahora/app/src/models/pagamento_model.dart';
 import 'package:nahora/app/src/models/sacola_model.dart';
+import 'package:nahora/app/src/page/pagamento/models/gerar_pix_request.dart';
 import 'package:nahora/app/src/page/pagamento/pagamento_repository.dart';
 import 'package:nahora/app/src/page/pagamento/pagamento_state.dart';
 
@@ -28,11 +29,34 @@ class PagamentoController extends Cubit<PagamentoState> {
     }
   }
 
-  void setSacola(List<SacolaModel> novaSacola) {
-    emit(state.copyWith(sacola: List<SacolaModel>.from(novaSacola)));
-  }
-
   List<SacolaModel> getSacola() {
     return List<SacolaModel>.from(state.sacola ?? []);
+  }
+
+  Future<void> gerarPix(double valor) async {
+    try {
+      emit(state.copyWith(status: PagamentoStatus.loading));
+
+      GerarPixRequest request = GerarPixRequest(
+        descricao: "Pedido",
+        valor: valor,
+      );
+
+      final response = await _repository.gerarPix(request);
+
+      emit(
+        state.copyWith(
+          status: PagamentoStatus.loaded,
+          gerarPixResponse: response,
+        ),
+      );
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: PagamentoStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+    }
   }
 }

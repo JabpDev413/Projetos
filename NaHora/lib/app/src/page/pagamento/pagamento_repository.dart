@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:nahora/app/core/exceptions/create_exception.dart';
 import 'package:nahora/app/core/rest_client/rest_client.dart';
 import 'package:nahora/app/src/models/pagamento_model.dart';
+import 'package:nahora/app/src/page/pagamento/models/gerar_pix_request.dart';
+import 'package:nahora/app/src/page/pagamento/models/gerar_pix_response.dart';
 
 class PagamentoRepository {
   final RestClient restClient;
@@ -15,12 +17,24 @@ class PagamentoRepository {
       Response response = await restClient.auth.get(
         "$path/listarMetodosPagamento",
       );
-      log(response.data);
       return response.data
           .map<PagamentoModel>((e) => PagamentoModel.fromMap(e))
           .toList();
     } catch (e, s) {
       log("ExceptionErrorListarMetodosPagamentos: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+
+  Future<GerarPixResponse> gerarPix(GerarPixRequest request) async {
+    try {
+      final response = await restClient.auth.post(
+        "$path/gerarPix",
+        data: request.toJson(),
+      );
+      return GerarPixResponse.fromMap(response.data);
+    } catch (e, s) {
+      log("ExceptionErrorGerarPix: StrackTrace: $s");
       throw CreateException.dioException(e);
     }
   }

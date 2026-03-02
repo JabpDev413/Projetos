@@ -16,7 +16,6 @@ public class AuthController {
 
     @GetMapping("/login")
     public UsuarioResponse login(@RequestParam String email, @RequestParam String password){
-        System.out.println("----p---> "+password);
         return authServices.login(email,password);
     }
 

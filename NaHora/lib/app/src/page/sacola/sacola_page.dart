@@ -261,8 +261,9 @@ class _SacolaPageState extends BaseState<SacolaPage, SacolaController> {
                         Navigator.of(context).pushNamed(
                           Rotas.pagamento,
                           arguments: {
-                            "sacola": controller.state.sacola,
+                            "produtos": produtos,
                             'valorTotal': controller.valorTotal,
+                            "sacola": controller.state.sacola,
                           },
                         );
                       },

@@ -3,7 +3,9 @@ package jabp_dev.Delivery.api.service;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarCategoriasRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarProdutoRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarPromocaoRequest;
+import jabp_dev.Delivery.api.dto.request.MetodosPagamentoRequest;
 import jabp_dev.Delivery.api.entity.Categoria;
+import jabp_dev.Delivery.api.entity.MetodosPagamento;
 import jabp_dev.Delivery.api.entity.Produto;
 import jabp_dev.Delivery.api.entity.Promocoes;
 import jabp_dev.Delivery.api.exception.ErrorException;
@@ -75,6 +77,21 @@ public class ADMService {
 //        Promocoes response = promocoesRepository.save(promocoes);
 //        if (response.getId() < 0 ){
 //            throw new ErrorException("Não foi possível incluir a promoção.");
+//        }
+//    }
+
+//    @Transactional
+//    public void incluirMetodosPagamento(MetodosPagamentoRequest request){
+//        Optional<MetodosPagamento> metodosPagamentoOptional = metodosPagamentoRepository.findByMetodo(request.nome());
+//        if (metodosPagamentoOptional.isPresent()){
+//            throw new ErrorException("Metodo de pagamento já cadastrado");
+//        }
+//        MetodosPagamento metodosPagamento = MetodosPagamento.builder()
+//                .metodo(request.nome())
+//                .build();
+//        MetodosPagamento response = metodosPagamentoRepository.save(metodosPagamento);
+//        if (response.getId() < 0){
+//            throw new ErrorException("Não foi possível incluir esse método de pagamento");
 //        }
 //    }
 }

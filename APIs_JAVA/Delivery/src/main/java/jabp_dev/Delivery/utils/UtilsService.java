@@ -1,29 +1,39 @@
 package jabp_dev.Delivery.utils;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import jabp_dev.Delivery.api.entity.Logs;
 import jabp_dev.Delivery.api.entity.LogsError;
 import jabp_dev.Delivery.api.entity.Usuario;
+import jabp_dev.Delivery.api.exception.ErrorException;
 import jabp_dev.Delivery.api.repositorios.LogsErrorRepository;
 import jabp_dev.Delivery.api.repositorios.LogsRepository;
+import jabp_dev.Delivery.api.repositorios.PedidoRepository;
+import jabp_dev.Delivery.api.repositorios.UsuarioRepository;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lombok.Getter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class UtilsService {
 
     private final LogsErrorRepository logsErrorRepository;
     private final LogsRepository logsRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final PedidoRepository pedidoRepository;
+
+
 
     @Getter
     @Value("${app.remote-url}")
@@ -33,9 +43,15 @@ public class UtilsService {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    public UtilsService(LogsErrorRepository logsErrorRepository,LogsRepository logsRepository){
+    @Getter
+    @Value(("{mercadopago.access.token}"))
+    private String mpToken;
+
+    public UtilsService(LogsErrorRepository logsErrorRepository, LogsRepository logsRepository, UsuarioRepository usuarioRepository, PedidoRepository pedidoRepository){
         this.logsErrorRepository = logsErrorRepository;
         this.logsRepository = logsRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.pedidoRepository = pedidoRepository;
     }
 
     @Transactional
@@ -71,6 +87,47 @@ public class UtilsService {
                 .setExpiration(Date.from(LocalDateTime.now().plusDays(30).atZone(ZoneId.systemDefault()).toInstant()))
                 .signWith(Keys.hmacShaKeyFor(secretKey.getBytes()), SignatureAlgorithm.HS256)
                 .compact();
+    }
+
+    public Claims validarToken(String token){
+        try {
+            return Jwts.parserBuilder()
+                    .setSigningKey(Keys.hmacShaKeyFor(secretKey.getBytes()))
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+        }catch (RuntimeException ignored){
+            return Jwts.claims();
+        }
+    }
+
+    public String accessTokenMp(){
+        return mpToken;
+    }
+
+    public Usuario getUsuario(){
+        String email =  SecurityContextHolder.getContext().getAuthentication().getName();
+        System.out.println("Email: "+email);
+        Optional<Usuario> usuario = usuarioRepository.findByEmail(email);
+        if (usuario.isEmpty()){
+            throw new ErrorException("Realizar cadastro.");
+        }
+        return usuario.get();
+    }
+
+    public Long gerarCodigoUnico() {
+        Long codigo;
+        do {
+            codigo = gerarCodigoPedido();
+        } while (pedidoRepository.existsByCodigo(codigo));
+
+        return codigo;
+    }
+
+    public Long gerarCodigoPedido() {
+        Random random = new Random();
+        Long numero = (long) (random.nextInt((90000000) + 10000000));
+        return numero;
     }
 
 

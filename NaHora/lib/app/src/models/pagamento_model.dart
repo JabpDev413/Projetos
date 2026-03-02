@@ -21,9 +21,9 @@ class PagamentoModel {
 
   factory PagamentoModel.fromMap(Map<String, dynamic> map) {
     return PagamentoModel(
-      id: map['id'] != null ? map['id'] as int : null,
-      metodo: map['metodo'] != null ? map['metodo'] as String : null,
-      sigla: map['sigla'] != null ? map['sigla'] as String : null,
+      id: map['id'] ?? 0,
+      metodo: map['metodo'] ?? "",
+      sigla: map['sigla'] ?? "",
     );
   }
 
