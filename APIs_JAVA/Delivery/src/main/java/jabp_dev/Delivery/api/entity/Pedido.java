@@ -73,7 +73,7 @@ public class Pedido {
     private MetodosPagamento metodoPagamento;
 
     @Column(name = "tempoEstimado")
-    private LocalTime tempoEstimado;
+    private String tempoEstimado;
 
     @ManyToOne
     @JoinColumn(name = "entregador")

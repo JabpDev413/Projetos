@@ -2,13 +2,11 @@ package jabp_dev.Delivery.api.controller;
 
 import jabp_dev.Delivery.api.dto.request.ClienteCriarPedidoRequest;
 import jabp_dev.Delivery.api.dto.request.ClientePedidoRequest;
+import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
 import jabp_dev.Delivery.api.service.ClienteService;
 import jabp_dev.Delivery.utils.UtilsService;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,5 +30,15 @@ public class ClienteController {
         map.put("usuario", utilsService.getUsuario());
         utilsService.gravarLogs(map);
         clienteService.criarPedido(request);
+    }
+
+    @GetMapping("/listarPedidos")
+    public List<ClientePedidosResponse> listarPedidosPorCliente(){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/criarPedido");
+        map.put("fileName", "homeController");
+        map.put("parametros", "");
+        map.put("usuario", utilsService.getUsuario());
+        return clienteService.listarPedidosPorCliente();
     }
 }

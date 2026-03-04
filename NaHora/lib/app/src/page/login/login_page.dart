@@ -5,6 +5,7 @@ import 'package:nahora/app/core/ui/base/base_state.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/custom_images.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
+import 'package:nahora/app/core/ui/theme/theme_sistema.dart';
 import 'package:nahora/app/src/models/sacola_model.dart';
 import 'package:nahora/app/src/models/usuario_model.dart';
 import 'package:nahora/app/src/page/login/login_controller.dart';
@@ -131,8 +132,17 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             .textRegular
                                             .copyWith(
                                               color:
-                                                  ColorsConstants.letrasColor,
+                                                  ThemeSistema().temaSistema(
+                                                    context,
+                                                  )
+                                                  ? ColorsConstants.letrasColor
+                                                  : ColorsConstants
+                                                        .primaryColor,
                                             ),
+                                        fillColor:
+                                            ThemeSistema().temaSistema(context)
+                                            ? ColorsConstants.primaryColor
+                                            : ColorsConstants.letrasColor,
                                         border: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             12,
@@ -211,8 +221,17 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             .textRegular
                                             .copyWith(
                                               color:
-                                                  ColorsConstants.letrasColor,
+                                                  ThemeSistema().temaSistema(
+                                                    context,
+                                                  )
+                                                  ? ColorsConstants.letrasColor
+                                                  : ColorsConstants
+                                                        .primaryColor,
                                             ),
+                                        fillColor:
+                                            ThemeSistema().temaSistema(context)
+                                            ? ColorsConstants.primaryColor
+                                            : ColorsConstants.letrasColor,
                                         border: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             12,
@@ -317,7 +336,6 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             listen: false,
                                           ).isAuth) {
                                             Navigator.of(
-                                              // ignore: use_build_context_synchronously
                                               context,
                                             ).pushNamedAndRemoveUntil(
                                               Rotas.home,

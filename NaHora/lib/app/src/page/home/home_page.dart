@@ -8,6 +8,7 @@ import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/custom_images.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
+import 'package:nahora/app/core/ui/theme/theme_sistema.dart';
 import 'package:nahora/app/src/models/produto_model.dart';
 import 'package:nahora/app/src/models/sacola_model.dart';
 import 'package:nahora/app/src/page/favorito/favorito_page.dart';
@@ -90,8 +91,12 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                   width: 30,
                   height: 30,
                   fit: BoxFit.cover,
-                  color: brightness == Brightness.light
+                  color: brightness == Brightness.light && isAuth
                       ? ColorsConstants.letrasColor
+                      : brightness == Brightness.light && !isAuth
+                      ? Colors.transparent
+                      : brightness != Brightness.light && !isAuth
+                      ? null
                       : ColorsConstants.primaryColor,
                 ),
               ),
@@ -206,7 +211,10 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                   style: context.cusotomFontes.textExtraBold
                                       .copyWith(
                                         fontSize: 20,
-                                        color: ColorsConstants.primaryColor,
+                                        color:
+                                            ThemeSistema().temaSistema(context)
+                                            ? ColorsConstants.cardColor
+                                            : ColorsConstants.letrasColor,
                                       ),
                                 ),
                               )
@@ -316,9 +324,11 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                             width: 20,
                                             height: 20,
                                             color:
-                                                brightness == Brightness.light
-                                                ? ColorsConstants.letrasColor
-                                                : ColorsConstants.primaryColor,
+                                                ThemeSistema().temaSistema(
+                                                  context,
+                                                )
+                                                ? ColorsConstants.cardColor
+                                                : ColorsConstants.letrasColor,
                                             fit: BoxFit.cover,
                                           ),
                                         ),
@@ -517,14 +527,16 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                 style: context.cusotomFontes.textExtraBold
                                     .copyWith(
                                       fontSize: 20,
-                                      color: ColorsConstants.primaryColor,
+                                      color: ThemeSistema().temaSistema(context)
+                                          ? ColorsConstants.cardColor
+                                          : ColorsConstants.letrasColor,
                                     ),
                               ),
                             )
                           : SizedBox.shrink(),
                       SizedBox(
                         width: context.percentWidth(0.9),
-                        height: context.percentHeight(0.5),
+                        height: context.percentHeight(0.45),
                         child: ListView.builder(
                           itemCount:
                               state.homeResponse?.produtosPromocoes.length ?? 0,
@@ -601,9 +613,12 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                           ImageConstants.remove,
                                           width: 20,
                                           height: 20,
-                                          color: brightness == Brightness.light
-                                              ? ColorsConstants.letrasColor
-                                              : ColorsConstants.primaryColor,
+                                          color:
+                                              ThemeSistema().temaSistema(
+                                                context,
+                                              )
+                                              ? ColorsConstants.appBarMeatColor
+                                              : ColorsConstants.letrasColor,
                                           fit: BoxFit.cover,
                                         ),
                                       ),

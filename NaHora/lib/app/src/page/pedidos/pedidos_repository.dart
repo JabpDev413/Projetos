@@ -1,0 +1,24 @@
+import 'dart:developer';
+
+import 'package:dio/dio.dart';
+import 'package:nahora/app/core/exceptions/create_exception.dart';
+import 'package:nahora/app/core/rest_client/rest_client.dart';
+import 'package:nahora/app/src/page/pedidos/models/pedidos_model.dart';
+
+class PedidosRepository {
+  final RestClient restClient;
+  PedidosRepository({required this.restClient});
+  String path = "/cliente";
+
+  Future<List<PedidosModel>> listarPedidos() async {
+    try {
+      Response response = await restClient.auth.get("$path/listarPedidos");
+      return response.data
+          .map<PedidosModel>((e) => PedidosModel.fromMap(e))
+          .toList();
+    } catch (e, s) {
+      log("ExceptionErrorListarPedidos: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+}

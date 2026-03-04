@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:nahora/app/core/exceptions/create_exception.dart';
 import 'package:nahora/app/core/rest_client/rest_client.dart';
 import 'package:nahora/app/src/models/pagamento_model.dart';
+import 'package:nahora/app/src/page/pagamento/models/cliente_pedido_request.dart';
 import 'package:nahora/app/src/page/pagamento/models/gerar_pix_request.dart';
 import 'package:nahora/app/src/page/pagamento/models/gerar_pix_response.dart';
 
@@ -35,6 +36,31 @@ class PagamentoRepository {
       return GerarPixResponse.fromMap(response.data);
     } catch (e, s) {
       log("ExceptionErrorGerarPix: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+
+  Future<bool> statusPix(int paymentId) async {
+    try {
+      final response = await restClient.auth.get(
+        "$path/statusPix",
+        queryParameters: {'paymentId': paymentId},
+      );
+      return response.data['aprovado'];
+    } catch (e, s) {
+      log("ExceptionErrorStatusPix: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+
+  Future<void> realizarPedido(ClientePedidoRequest request) async {
+    try {
+      await restClient.auth.post(
+        "/cliente/criarPedido",
+        data: request.toJson(),
+      );
+    } catch (e, s) {
+      log("ExceptionErrorCriarPedido: StrackTrace: $s");
       throw CreateException.dioException(e);
     }
   }

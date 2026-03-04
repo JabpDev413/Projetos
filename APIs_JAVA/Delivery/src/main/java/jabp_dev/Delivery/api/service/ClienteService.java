@@ -2,6 +2,7 @@ package jabp_dev.Delivery.api.service;
 
 import jabp_dev.Delivery.api.dto.request.ClienteCriarPedidoRequest;
 import jabp_dev.Delivery.api.dto.request.ClientePedidoRequest;
+import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
 import jabp_dev.Delivery.api.entity.*;
 import jabp_dev.Delivery.api.exception.ErrorException;
 import jabp_dev.Delivery.api.repositorios.*;
@@ -42,8 +43,9 @@ public class ClienteService {
         Pedido pedido = Pedido.builder()
                 .codigo(utilsService.gerarCodigoUnico())
                 .status("Pendente")
-                .statusPagamento("Pendente")
+                .statusPagamento(metodosPagamentoOptional.get().getMetodo().equals("Pix") ? "Aprovado" : "Pendente")
                 .dataCriacao(LocalDateTime.now())
+                .cliente(utilsService.getUsuario())
                 .subTotal(request.subtotal())
                 .taxaEntrega(request.entregar() ? request.taxaEntrega() : 0.0)
                 .troco(metodosPagamentoOptional.get().getMetodo().equals("Dinheiro") ? request.troco() : 0.0)
@@ -67,9 +69,16 @@ public class ClienteService {
                     PedidoProduto responsePedidoProduto = pedidoProdutoRepository.save(pedidoProduto);
                     if (responsePedidoProduto.getId() < 0){
                         throw new ErrorException("Não foi possível realizar seu pedido.\nProblemas de conexão.");
+                    }else{
+                        System.out.println("gravou pp");
                     }
                 }
             }
         }
+    }
+
+    public List<ClientePedidosResponse> listarPedidosPorCliente(){
+        Usuario usuario = utilsService.getUsuario();
+        return pedidoRepository.buscarPedidos(usuario.getId());
     }
 }

@@ -57,7 +57,7 @@ public class AuthorizationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request,response);
         }catch (Exception e){
             System.out.println(e.getMessage());
-            throw new RemoteException("Você não esta logado");
+            throw new RuntimeException("Você não esta logado");
         }
     }
 

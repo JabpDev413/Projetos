@@ -57,7 +57,7 @@ class ConfigTheme {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(
-            color: ColorsConstants.primaryColor.withValues(alpha: 0.3),
+            color: ColorsConstants.focusColor.withValues(alpha: 0.3),
           ),
         ),
         focusedBorder: OutlineInputBorder(
@@ -173,6 +173,39 @@ class ConfigTheme {
           fontSize: 14,
           color: ColorsConstants.primaryColor,
         ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: ColorsConstants.letrasColor,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: ColorsConstants.cardColor.withValues(alpha: 0.3),
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: ColorsConstants.cardColor.withValues(alpha: 0.3),
+            width: 2,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: ColorsConstants.cardColor, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: ColorsConstants.appBarMeatColor,
+            width: 2,
+          ),
+        ),
+        labelStyle: TextStyle(
+          color: ColorsConstants.cardColor.withValues(alpha: 0.8),
+        ),
+        hintStyle: TextStyle(color: ColorsConstants.cardColor),
+        iconColor: ColorsConstants.cardColor,
       ),
     );
   }

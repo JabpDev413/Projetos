@@ -4,11 +4,9 @@ import jabp_dev.Delivery.api.dto.request.HomeSalvarCategoriasRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarProdutoRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarPromocaoRequest;
 import jabp_dev.Delivery.api.dto.request.MetodosPagamentoRequest;
+import jabp_dev.Delivery.api.service.ADMService;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -18,7 +16,7 @@ import java.util.Map;
 @RequestMapping("/adm")
 public class ADMController {
 
-
+    private ADMService admService;
 
 //    @PostMapping("/incluirProduto")
 //    public void salvarProduto(@RequestBody HomeSalvarProdutoRequest request){
@@ -57,4 +55,9 @@ public class ADMController {
 //    public void incluirMetodosPagamento(@RequestBody MetodosPagamentoRequest request){
 //        homeService.incluirMetodosPagamento(request);
 //    }
+
+    @GetMapping("/aceitarPedido")
+    public void aceitarPedido(@RequestParam Long pedidoId){
+        admService.aceitarPedido(pedidoId);
+    }
 }

@@ -4,21 +4,22 @@ import jabp_dev.Delivery.api.dto.request.HomeSalvarCategoriasRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarProdutoRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarPromocaoRequest;
 import jabp_dev.Delivery.api.dto.request.MetodosPagamentoRequest;
-import jabp_dev.Delivery.api.entity.Categoria;
-import jabp_dev.Delivery.api.entity.MetodosPagamento;
-import jabp_dev.Delivery.api.entity.Produto;
-import jabp_dev.Delivery.api.entity.Promocoes;
+import jabp_dev.Delivery.api.entity.*;
 import jabp_dev.Delivery.api.exception.ErrorException;
+import jabp_dev.Delivery.api.repositorios.PedidoRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Service
 @AllArgsConstructor
 public class ADMService {
 
+    private PedidoRepository pedidoRepository;
 
 //    @Transactional
 //    public void salvarProduto(HomeSalvarProdutoRequest request) {
@@ -94,4 +95,15 @@ public class ADMService {
 //            throw new ErrorException("Não foi possível incluir esse método de pagamento");
 //        }
 //    }
+
+    @Transactional
+    public void aceitarPedido(Long pedidoId){
+        Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
+        Pedido pedido = pedidoOptional.get();
+        pedido.setDataCofirmacao(LocalDateTime.now());
+        pedido.setStatus("Preparo");
+        pedido.setTempoEstimado("00:45");
+        pedido.setDateSaida(LocalDateTime.now().plusMinutes(45));
+        pedidoRepository.save(pedido);
+    }
 }

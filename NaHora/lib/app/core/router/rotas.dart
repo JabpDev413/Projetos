@@ -7,4 +7,5 @@ mixin Rotas {
   static const String localizacao = "/localizacao";
   static const String sacola = "/sacola";
   static const String pagamento = "/pagamento";
+  static const String pedidos = "/pedidos";
 }

@@ -9,6 +9,8 @@ import 'package:nahora/app/src/page/home/home_repository.dart';
 import 'package:nahora/app/src/page/menu/menu_repository.dart';
 import 'package:nahora/app/src/page/pagamento/pagamento_controller.dart';
 import 'package:nahora/app/src/page/pagamento/pagamento_repository.dart';
+import 'package:nahora/app/src/page/pedidos/pedidos_controller.dart';
+import 'package:nahora/app/src/page/pedidos/pedidos_repository.dart';
 import 'package:nahora/app/src/page/registrar/registrar_controller.dart';
 import 'package:nahora/app/src/page/registrar/registrar_repository.dart';
 import 'package:nahora/app/src/page/sacola/sacola_controller.dart';
@@ -61,6 +63,10 @@ class ApplicationBanding extends StatelessWidget {
               create: (context) =>
                   PagamentoRepository(restClient: context.read<RestClient>()),
             ),
+            Provider(
+              create: (context) =>
+                  PedidosRepository(restClient: context.read<RestClient>()),
+            ),
             //!------------------------------------------------------------------
             BlocProvider(
               create: (context) => LoginController(
@@ -92,6 +98,11 @@ class ApplicationBanding extends StatelessWidget {
             BlocProvider(
               create: (context) => PagamentoController(
                 PagamentoRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => PedidosController(
+                PedidosRepository(restClient: context.read<RestClient>()),
               ),
             ),
           ],

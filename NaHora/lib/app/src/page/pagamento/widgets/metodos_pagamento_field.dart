@@ -3,6 +3,7 @@ import 'package:flutter_awesome_select/flutter_awesome_select.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
+import 'package:nahora/app/core/ui/theme/theme_sistema.dart';
 import 'package:nahora/app/src/models/pagamento_model.dart';
 
 class MetodosPagamentoField extends StatelessWidget {
@@ -22,7 +23,6 @@ class MetodosPagamentoField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = MediaQuery.of(context).platformBrightness;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -30,9 +30,9 @@ class MetodosPagamentoField extends StatelessWidget {
           title,
           style: context.cusotomFontes.textRegular.copyWith(
             fontSize: 16,
-            color: brightness != Brightness.light
-                ? ColorsConstants.primaryColor
-                : ColorsConstants.letrasColor,
+            color: ThemeSistema().temaSistema(context)
+                ? ColorsConstants.cardColor
+                : ColorsConstants.focusColor,
           ),
         ),
         const SizedBox(height: 14),
@@ -54,9 +54,9 @@ class MetodosPagamentoField extends StatelessWidget {
                     width: context.percentWidth(1),
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: brightness != Brightness.light
+                        color: ThemeSistema().temaSistema(context)
                             ? ColorsConstants.cardColor
-                            : ColorsConstants.letrasColor,
+                            : ColorsConstants.focusColor,
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -67,7 +67,12 @@ class MetodosPagamentoField extends StatelessWidget {
                           state.selected.title ?? '',
                           style: context.cusotomFontes.textRegular,
                         ),
-                        const Icon(Icons.arrow_forward_ios_rounded),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          color: ThemeSistema().temaSistema(context)
+                              ? ColorsConstants.cardColor
+                              : ColorsConstants.focusColor,
+                        ),
                       ],
                     ),
                   ),

@@ -32,6 +32,9 @@ dependencies:
   geocoding: ^4.0.0
   geolocator: ^14.0.2
   flutter_awesome_select: ^6.5.0
+  intl: ^0.20.2
+  google_maps_flutter: ^2.14.2
+  stomp_dart_client: ^3.0.1
 
 dev_dependencies:
   flutter_test:

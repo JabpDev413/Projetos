@@ -22,8 +22,8 @@ class ClientePedidoRequest {
     this.entregar,
     this.endereco,
     this.observacoes,
-    required this.sacola,
-  });
+    List<SacolaModel>? sacola,
+  }) : sacola = sacola ?? [];
 
   ClientePedidoRequest copyWith({
     num? subtotal,
@@ -75,11 +75,11 @@ class ClientePedidoRequest {
       observacoes: map['observacoes'] != null
           ? map['observacoes'] as String
           : null,
-      sacola: map['sacola'] != null
-          ? List<SacolaModel>.from(
-              (map['sacola'] as List).map((x) => SacolaModel.fromMap(x)),
-            )
-          : [],
+      sacola: List<SacolaModel>.from(
+        (map['sacola'] as List<dynamic>).map<SacolaModel>(
+          (x) => SacolaModel.fromMap(x as Map<String, dynamic>),
+        ),
+      ),
     );
   }
 

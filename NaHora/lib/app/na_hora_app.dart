@@ -7,6 +7,7 @@ import 'package:nahora/app/src/page/localizacao/localizacao_page.dart';
 import 'package:nahora/app/src/page/login/login_router.dart';
 import 'package:nahora/app/src/page/menu/menu_router.dart';
 import 'package:nahora/app/src/page/pagamento/pagamento_router.dart';
+import 'package:nahora/app/src/page/pedidos/pedidos_router.dart';
 import 'package:nahora/app/src/page/registrar/registrar_router.dart';
 import 'package:nahora/app/src/page/sacola/sacola_router.dart';
 import 'package:nahora/app/src/page/splash/splash_page.dart';
@@ -21,7 +22,8 @@ class NaHoraApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ConfigTheme.lighTheme,
         darkTheme: ConfigTheme.darkTheme,
-        themeMode: ThemeMode.system,
+        themeMode: ThemeMode.dark,
+        initialRoute: Rotas.splash,
         routes: {
           Rotas.splash: (context) => const SplashPage(),
           Rotas.home: (context) => HomeRouter.page(),
@@ -31,6 +33,7 @@ class NaHoraApp extends StatelessWidget {
           Rotas.localizacao: (context) => const LocalizacaoPage(),
           Rotas.sacola: (context) => SacolaRouter.page(),
           Rotas.pagamento: (context) => PagamentoRouter.page(),
+          Rotas.pedidos: (context) => PedidosRouter.page(),
         },
       ),
     );
