@@ -376,7 +376,6 @@ class _PagamentoPageState
                             child: SizedBox(
                               width: context.percentWidth(0.95),
                               child: TextField(
-                                enabled: false,
                                 decoration: InputDecoration(
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -395,7 +394,6 @@ class _PagamentoPageState
                           SizedBox(
                             width: context.percentWidth(0.95),
                             child: TextField(
-                              enabled: false,
                               decoration: InputDecoration(
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),

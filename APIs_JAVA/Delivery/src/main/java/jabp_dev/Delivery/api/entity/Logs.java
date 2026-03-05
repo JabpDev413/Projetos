@@ -2,6 +2,7 @@ package jabp_dev.Delivery.api.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.w3c.dom.Text;
 
 import java.time.LocalDateTime;
 
@@ -27,7 +28,7 @@ public class Logs {
     @Column(name = "fileName")
     private String fileName;
 
-    @Column(name = "parametros")
+    @Column(name = "parametros",length = 500)
     private String parametros;
 
     @ManyToOne

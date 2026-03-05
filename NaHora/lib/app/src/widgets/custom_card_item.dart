@@ -15,6 +15,7 @@ class CustomCardItem extends StatelessWidget {
   final String? status;
   final String? descricao;
   final String? horaEntrega;
+  final String? titleButtom;
   const CustomCardItem({
     super.key,
     this.onPressedFavorito,
@@ -27,6 +28,7 @@ class CustomCardItem extends StatelessWidget {
     this.descricao,
     this.horaEntrega,
     this.onPressedAcompanharPedido,
+    this.titleButtom,
   });
 
   @override
@@ -79,7 +81,7 @@ class CustomCardItem extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          "Pedido $numeroPedido",
+                          numeroPedido.toString(),
                           style: context.cusotomFontes.textRegular.copyWith(
                             color: ThemeSistema().temaSistema(context)
                                 ? ColorsConstants.primaryColor
@@ -89,7 +91,9 @@ class CustomCardItem extends StatelessWidget {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          "Hoje $horaEntrega",
+                          status != "Finalizado" && status != "Cancelado"
+                              ? horaEntrega.toString()
+                              : "",
                           style: context.cusotomFontes.textRegular.copyWith(
                             color: ThemeSistema().temaSistema(context)
                                 ? ColorsConstants.primaryColor
@@ -100,7 +104,9 @@ class CustomCardItem extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      "~$tempoEstimado min",
+                      status != "Finalizado" && status != "Cancelado"
+                          ? tempoEstimado.toString()
+                          : "",
                       style: context.cusotomFontes.textRegular.copyWith(
                         color: ColorsConstants.appBarMeatColor,
                         fontSize: 12,
@@ -118,12 +124,16 @@ class CustomCardItem extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
                         color: status == "Pendente"
-                            ? ColorsConstants.appBarColor.withOpacity(0.4)
+                            ? ColorsConstants.cardColor.withOpacity(0.1)
                             : status == "Preparo"
-                            ? ColorsConstants.buttonColor.withOpacity(0.4)
+                            ? ColorsConstants.buttonColor.withOpacity(0.1)
                             : status == "Caminho"
-                            ? ColorsConstants.cardColor.withOpacity(0.4)
-                            : ColorsConstants.appBarMeatColor.withOpacity(0.4),
+                            ? ColorsConstants.promocoesColor.withOpacity(0.1)
+                            : status == "Finalizado"
+                            ? ColorsConstants.appBarVeganColor.withOpacity(0.1)
+                            : status == "Cancelado"
+                            ? ColorsConstants.appBarMeatColor.withOpacity(0.1)
+                            : null,
                       ),
                       child: Row(
                         children: [
@@ -135,35 +145,49 @@ class CustomCardItem extends StatelessWidget {
                                 ? Icons.timer_sharp
                                 : status == "Caminho"
                                 ? Icons.location_on
-                                : Icons.local_shipping_rounded,
+                                : status == "Finalizado"
+                                ? Icons.inventory_2_outlined
+                                : status == "Cancelado"
+                                ? Icons.local_shipping_rounded
+                                : null,
                             size: 20,
                             color: status == "Pendente"
-                                ? ColorsConstants.appBarColor
+                                ? ColorsConstants.cardColor
                                 : status == "Preparo"
                                 ? ColorsConstants.buttonColor
                                 : status == "Caminho"
-                                ? ColorsConstants.cardColor
-                                : ColorsConstants.appBarMeatColor,
+                                ? ColorsConstants.promocoesColor
+                                : status == "Finalizado"
+                                ? ColorsConstants.appBarVeganColor
+                                : status == "Cancelado"
+                                ? ColorsConstants.appBarMeatColor
+                                : null,
                           ),
                           const SizedBox(width: 5),
                           Text(
                             status == "Pendente"
                                 ? "Pendente de aprovação"
                                 : status == "Preparo"
-                                ? "Sendo preparado"
+                                ? "Em preparo"
                                 : status == "Caminho"
                                 ? "A caminho"
                                 : status == "Finalizado"
                                 ? "Entregue"
-                                : "Cancelado",
+                                : status == "Cancelado"
+                                ? "Cancelado"
+                                : "",
                             style: context.cusotomFontes.textRegular.copyWith(
                               color: status == "Pendente"
-                                  ? ColorsConstants.appBarColor
+                                  ? ColorsConstants.cardColor
                                   : status == "Preparo"
                                   ? ColorsConstants.buttonColor
                                   : status == "Caminho"
-                                  ? ColorsConstants.cardColor
-                                  : ColorsConstants.appBarMeatColor,
+                                  ? ColorsConstants.promocoesColor
+                                  : status == "Finalizado"
+                                  ? ColorsConstants.appBarVeganColor
+                                  : status == "Cancelado"
+                                  ? ColorsConstants.appBarMeatColor
+                                  : null,
                               fontSize: 12,
                             ),
                           ),
@@ -204,7 +228,7 @@ class CustomCardItem extends StatelessWidget {
                 ),
                 const SizedBox(height: 15),
                 Visibility(
-                  visible: status != "finalizado" || status != "cancelado",
+                  visible: status != "Finalizado" && status != "Cancelado",
                   child: ElevatedButton(
                     style: ButtonStyle(
                       backgroundColor: MaterialStateProperty.all(
@@ -218,7 +242,7 @@ class CustomCardItem extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          "Acompanhar pedido",
+                          titleButtom ?? "",
                           style: TextStyle(
                             color: ThemeSistema().temaSistema(context)
                                 ? ColorsConstants.primaryColor

@@ -2,6 +2,7 @@ package jabp_dev.Delivery.api.controller;
 
 import jabp_dev.Delivery.api.dto.request.ClienteCriarPedidoRequest;
 import jabp_dev.Delivery.api.dto.request.ClientePedidoRequest;
+import jabp_dev.Delivery.api.dto.response.ClientePedidoProdutoResponse;
 import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
 import jabp_dev.Delivery.api.service.ClienteService;
 import jabp_dev.Delivery.utils.UtilsService;
@@ -25,20 +26,50 @@ public class ClienteController {
     public void criarPedido(@RequestBody ClientePedidoRequest request){
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("methodName", "/criarPedido");
-        map.put("fileName", "homeController");
-        map.put("parametros", "");
+        map.put("fileName", "clienteController");
+        map.put("parametros", request.toString());
         map.put("usuario", utilsService.getUsuario());
         utilsService.gravarLogs(map);
         clienteService.criarPedido(request);
     }
 
     @GetMapping("/listarPedidos")
-    public List<ClientePedidosResponse> listarPedidosPorCliente(){
+    public List<ClientePedidoProdutoResponse> listarPedidosPorCliente(){
         Map<String, Object> map = new LinkedHashMap<>();
-        map.put("methodName", "/criarPedido");
-        map.put("fileName", "homeController");
+        map.put("methodName", "/listarPedido");
+        map.put("fileName", "clienteController");
         map.put("parametros", "");
         map.put("usuario", utilsService.getUsuario());
         return clienteService.listarPedidosPorCliente();
+    }
+
+    @GetMapping("/marcarFavorito")
+    public void marcarFavorito(@RequestParam Long pedidoId){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/marcarFavorito");
+        map.put("fileName", "clienteController");
+        map.put("parametros", pedidoId);
+        map.put("usuario", utilsService.getUsuario());
+        clienteService.marcarFavorito(pedidoId);
+    }
+
+    @GetMapping("/listarFavoritos")
+    public List<ClientePedidoProdutoResponse> listarFavoritos(){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/listarFavoritos");
+        map.put("fileName", "clienteController");
+        map.put("parametros", "");
+        map.put("usuario", utilsService.getUsuario());
+        return clienteService.listarFavoritos();
+    }
+
+    @GetMapping("/refazerPedido")
+    public void refazerPedido(@RequestParam Long pedidoId){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/refazerPedido");
+        map.put("fileName", "clienteController");
+        map.put("parametros", pedidoId);
+        map.put("usuario", utilsService.getUsuario());
+        clienteService.refazerPedido(pedidoId);
     }
 }

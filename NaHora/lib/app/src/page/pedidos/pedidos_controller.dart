@@ -20,4 +20,18 @@ class PedidosController extends Cubit<PedidosState> {
       );
     }
   }
+
+  Future<void> marcarFavorito(int pedidoId) async {
+    try {
+      emit(state.copyWith(status: PedidosStatus.loading));
+
+      await _repository.marcarFavorito(pedidoId);
+
+      emit(state.copyWith(status: PedidosStatus.loaded));
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(status: PedidosStatus.failure, errorMessage: e.message),
+      );
+    }
+  }
 }

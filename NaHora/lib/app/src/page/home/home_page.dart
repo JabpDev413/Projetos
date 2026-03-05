@@ -17,7 +17,6 @@ import 'package:nahora/app/src/page/home/home_state.dart';
 import 'package:nahora/app/src/page/home/models/home_response.dart';
 import 'package:nahora/app/src/page/home/models/promocoes_model.dart';
 import 'package:nahora/app/src/page/home/widgets/custom_stack_home.dart';
-import 'package:nahora/app/src/page/menu/menu_page.dart';
 import 'package:nahora/app/src/page/pedidos/pedidos_page.dart';
 import 'package:nahora/app/src/page/perfil/perfil_page.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';

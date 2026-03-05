@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:nahora/app/core/ui/base/base_state.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/src/page/pedidos/acompanhar_pedido_page.dart';
+import 'package:nahora/app/src/page/pedidos/models/pedido_produto_response.dart';
 import 'package:nahora/app/src/page/pedidos/models/pedidos_model.dart';
 import 'package:nahora/app/src/page/pedidos/pedidos_controller.dart';
 import 'package:nahora/app/src/page/pedidos/pedidos_state.dart';
@@ -96,36 +95,43 @@ class _PedidosPageState extends BaseState<PedidosPage, PedidosController> {
           body: RefreshIndicator(
             onRefresh: () async {
               await controller.listarPedidos();
-              setState(() {
-                pedidosModel = controller.state.pedidos;
-              });
+              filtrarPedidos();
             },
             child: Center(
               child: ListView.builder(
                 itemCount: pedidosModel?.length,
                 itemBuilder: (context, index) {
                   PedidosModel pedido = pedidosModel![index];
+                  List<PedidoProdutoResponse>? produtos = pedido.produto;
                   return CustomCardItem(
-                    favorite: favorite,
-                    onPressedFavorito: () {
+                    onPressedFavorito: () async {
+                      await controller.marcarFavorito(pedido.pedidoId ?? 0);
+                      if (!mounted) return;
+                      await controller.listarPedidos();
                       setState(() {
-                        favorite = !favorite;
+                        pedidosModel = controller.state.pedidos;
                       });
-                      log(pedido.tempoEstimado.toString());
                     },
-                    nomeProduto: pedido.produtoNome,
+                    favorite: pedido.favorito,
                     preco: "R\$ ${pedido.produtoPreco}",
-                    numeroPedido: numeroMascarado(pedido.pedidoNumero),
-                    tempoEstimado: pedido.tempoEstimado ?? "25",
-                    descricao:
-                        "${pedido.quantidade}x ${pedido.produtosDescricao}",
+                    nomeProduto: produtos!
+                        .map((e) => "- ${e.produtoNome}")
+                        .join("\n"),
+                    numeroPedido:
+                        "Pedido ${numeroMascarado(pedido.pedidoNumero)}",
+                    tempoEstimado: pedido.tempoEstimado != null
+                        ? "~ ${pedido.tempoEstimado} min"
+                        : "~",
+                    descricao: produtos
+                        .map((e) => "- ${e.quantidade}x ${e.produtosDescricao}")
+                        .join("\n"),
                     status: pedido.pedidoStatus,
-                    horaEntrega: DateFormat(
-                      'HH:mm',
-                    ).format(pedido.horaEntrega ?? DateTime.now()),
+                    horaEntrega:
+                        "Hoje ${DateFormat('HH:mm').format(pedido.horaEntrega ?? DateTime.now())}",
                     onPressedAcompanharPedido: () {
                       navegarAcompanharPedidoPage(pedido.pedidoId ?? 0);
                     },
+                    titleButtom: "Acompanhar pedido",
                   );
                 },
               ),
@@ -151,7 +157,6 @@ class _PedidosPageState extends BaseState<PedidosPage, PedidosController> {
                   pedido.pedidoStatus == "Pendente",
             )
             .toList();
-        log(pedidosModel!.length.toString());
       });
     } else if (_value == "finalizados") {
       setState(() {

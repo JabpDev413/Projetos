@@ -1,61 +1,53 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
+import 'package:nahora/app/src/page/pedidos/models/pedido_produto_response.dart';
+
 class PedidosModel {
   int? pedidoId;
   int? pedidoNumero;
-  int? produtoId;
-  String? produtoNome;
-  String? produtosDescricao;
   String? pedidoStatus;
-  num? produtoPreco;
   String? tempoEstimado;
   DateTime? horaEntrega;
   String? nomeMotorista;
   bool? favorito;
-  int? quantidade;
+  List<PedidoProdutoResponse>? produto;
+  double? produtoPreco;
   PedidosModel({
     this.pedidoId,
     this.pedidoNumero,
-    this.produtoId,
-    this.produtoNome,
-    this.produtosDescricao,
     this.pedidoStatus,
-    this.produtoPreco,
     this.tempoEstimado,
     this.horaEntrega,
     this.nomeMotorista,
     this.favorito,
-    this.quantidade,
+    this.produto,
+    this.produtoPreco,
   });
 
   PedidosModel copyWith({
     int? pedidoId,
     int? pedidoNumero,
-    int? produtoId,
-    String? produtoNome,
-    String? produtosDescricao,
     String? pedidoStatus,
-    num? produtoPreco,
     String? tempoEstimado,
     DateTime? horaEntrega,
     String? nomeMotorista,
     bool? favorito,
-    int? quantidade,
+    List<PedidoProdutoResponse>? produto,
+    double? produtoPreco,
   }) {
     return PedidosModel(
       pedidoId: pedidoId ?? this.pedidoId,
       pedidoNumero: pedidoNumero ?? this.pedidoNumero,
-      produtoId: produtoId ?? this.produtoId,
-      produtoNome: produtoNome ?? this.produtoNome,
-      produtosDescricao: produtosDescricao ?? this.produtosDescricao,
       pedidoStatus: pedidoStatus ?? this.pedidoStatus,
-      produtoPreco: produtoPreco ?? this.produtoPreco,
       tempoEstimado: tempoEstimado ?? this.tempoEstimado,
       horaEntrega: horaEntrega ?? this.horaEntrega,
       nomeMotorista: nomeMotorista ?? this.nomeMotorista,
       favorito: favorito ?? this.favorito,
-      quantidade: quantidade ?? this.quantidade,
+      produto: produto ?? this.produto,
+      produtoPreco: produtoPreco ?? this.produtoPreco,
     );
   }
 
@@ -63,11 +55,7 @@ class PedidosModel {
     return <String, dynamic>{
       'pedidoId': pedidoId,
       'pedidoNumero': pedidoNumero,
-      'produtoId': produtoId,
-      'produtoNome': produtoNome,
-      'produtosDescricao': produtosDescricao,
       'pedidoStatus': pedidoStatus,
-      'produtoPreco': produtoPreco,
       'tempoEstimado': tempoEstimado,
       'horaEntrega': horaEntrega != null
           ? "${horaEntrega!.year.toString().padLeft(4, '0')}-"
@@ -76,7 +64,8 @@ class PedidosModel {
           : null,
       'nomeMotorista': nomeMotorista,
       'favorito': favorito,
-      'quantidade': quantidade,
+      'produto': produto?.map((x) => x.toMap()).toList(),
+      'produtoPreco': produtoPreco,
     };
   }
 
@@ -86,20 +75,12 @@ class PedidosModel {
       pedidoNumero: map['pedidoNumero'] != null
           ? map['pedidoNumero'] as int
           : null,
-      produtoId: map['produtoId'] != null ? map['produtoId'] as int : null,
-      produtoNome: map['produtoNome'] != null
-          ? map['produtoNome'] as String
-          : null,
-      produtosDescricao: map['produtosDescricao'] != null
-          ? map['produtosDescricao'] as String
-          : null,
       pedidoStatus: map['pedidoStatus'] != null
           ? map['pedidoStatus'] as String
           : null,
-      produtoPreco: map['produtoPreco'] != null
-          ? map['produtoPreco'] as num
+      tempoEstimado: map['tempoEstimado'] != null
+          ? map['tempoEstimado'] as String
           : null,
-      tempoEstimado: map['tempoEstimado'] ?? "",
       horaEntrega: map['horaEntrega'] != null
           ? DateTime.parse(map['horaEntrega'])
           : null,
@@ -107,7 +88,12 @@ class PedidosModel {
           ? map['nomeMotorista'] as String
           : null,
       favorito: map['favorito'] != null ? map['favorito'] as bool : null,
-      quantidade: map['quantidade'] ?? 0,
+      produto: map['produtos'] != null
+          ? List<PedidoProdutoResponse>.from(
+              map['produtos'].map((x) => PedidoProdutoResponse.fromMap(x)),
+            )
+          : [],
+      produtoPreco: map['produtoPreco'] ?? 0.0,
     );
   }
 
@@ -118,7 +104,7 @@ class PedidosModel {
 
   @override
   String toString() {
-    return 'PedidosModel(pedidoId: $pedidoId, pedidoNumero: $pedidoNumero, produtoId: $produtoId, produtoNome: $produtoNome, produtosDescricao: $produtosDescricao, pedidoStatus: $pedidoStatus, produtoPreco: $produtoPreco, tempoEstimado: $tempoEstimado, horaEntrega: $horaEntrega, nomeMotorista: $nomeMotorista, favorito: $favorito, quantidade: $quantidade)';
+    return 'PedidosModel(pedidoId: $pedidoId, pedidoNumero: $pedidoNumero, pedidoStatus: $pedidoStatus, tempoEstimado: $tempoEstimado, horaEntrega: $horaEntrega, nomeMotorista: $nomeMotorista, favorito: $favorito, produto: $produto, produtoPreco: $produtoPreco)';
   }
 
   @override
@@ -127,31 +113,25 @@ class PedidosModel {
 
     return other.pedidoId == pedidoId &&
         other.pedidoNumero == pedidoNumero &&
-        other.produtoId == produtoId &&
-        other.produtoNome == produtoNome &&
-        other.produtosDescricao == produtosDescricao &&
         other.pedidoStatus == pedidoStatus &&
-        other.produtoPreco == produtoPreco &&
         other.tempoEstimado == tempoEstimado &&
         other.horaEntrega == horaEntrega &&
         other.nomeMotorista == nomeMotorista &&
         other.favorito == favorito &&
-        other.quantidade == quantidade;
+        listEquals(other.produto, produto) &&
+        other.produtoPreco == produtoPreco;
   }
 
   @override
   int get hashCode {
     return pedidoId.hashCode ^
         pedidoNumero.hashCode ^
-        produtoId.hashCode ^
-        produtoNome.hashCode ^
-        produtosDescricao.hashCode ^
         pedidoStatus.hashCode ^
-        produtoPreco.hashCode ^
         tempoEstimado.hashCode ^
         horaEntrega.hashCode ^
         nomeMotorista.hashCode ^
         favorito.hashCode ^
-        quantidade.hashCode;
+        produto.hashCode ^
+        produtoPreco.hashCode;
   }
 }

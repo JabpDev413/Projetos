@@ -21,4 +21,16 @@ class PedidosRepository {
       throw CreateException.dioException(e);
     }
   }
+
+  Future<void> marcarFavorito(int pedidoId) async {
+    try {
+      await restClient.auth.get(
+        "$path/marcarFavorito",
+        queryParameters: {'pedidoId': pedidoId},
+      );
+    } catch (e, s) {
+      log("ExceptionErrorMarcarFavorito: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
 }

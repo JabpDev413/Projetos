@@ -2,12 +2,14 @@ package jabp_dev.Delivery.api.repositorios;
 
 import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
 import jabp_dev.Delivery.api.entity.Pedido;
+import jabp_dev.Delivery.api.entity.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PedidoRepository extends JpaRepository<Pedido,Long> {
@@ -37,4 +39,30 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
             WHERE p.cliente = :clienteId
             """,nativeQuery = true)
     List<ClientePedidosResponse> buscarPedidos(Long clienteId);
+
+    @Query(value = """
+            select
+            p.id as pedidoId,
+            p.codigo as pedidoNumero,
+            pd.id as produtoId,
+            pd.nome as produtoNome,
+            pd.descricao as produtoDescricao,
+            p.status as pedidoStatus,
+            p.total as produtoPreco,
+            p.tempo_Estimado as tempoEstimado,
+            p.data_saida as horaEntrega,
+            pr.nome as nomeMotorista,
+            f.favorito as favorito,
+            pp.quantidade as quantidade
+            FROM Pedido_na p
+            LEFT JOIN Pedido_Produto_na pp ON p.id = pp.pedido
+            LEFT JOIN Usuario_na u ON p.cliente = u.id
+            LEFT JOIN Usuario_na pr ON p.entregador = pr.id
+            LEFT JOIN Favorito_na f ON p.id = f.pedido AND f.cliente = u.id
+            LEFT JOIN Produto_na pd ON pp.produto = pd.id
+            WHERE p.cliente = :clienteId AND f.favorito = TRUE
+            """,nativeQuery = true)
+    List<ClientePedidosResponse> buscarFavoritos(Long clienteId);
+
+    Optional<Pedido> findByIdAndCliente(Long pedidoId, Usuario cliente);
 }

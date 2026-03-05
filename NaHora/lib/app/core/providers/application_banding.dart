@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nahora/app/core/rest_client/rest_client.dart';
+import 'package:nahora/app/src/page/favorito/favorito_controller.dart';
+import 'package:nahora/app/src/page/favorito/favorito_repository.dart';
 import 'package:nahora/app/src/page/home/home_controller.dart';
 import 'package:nahora/app/src/page/login/login_controller.dart';
 import 'package:nahora/app/src/page/login/login_repository.dart';
@@ -11,6 +13,8 @@ import 'package:nahora/app/src/page/pagamento/pagamento_controller.dart';
 import 'package:nahora/app/src/page/pagamento/pagamento_repository.dart';
 import 'package:nahora/app/src/page/pedidos/pedidos_controller.dart';
 import 'package:nahora/app/src/page/pedidos/pedidos_repository.dart';
+import 'package:nahora/app/src/page/perfil/perfil_controller.dart';
+import 'package:nahora/app/src/page/perfil/perfil_repository.dart';
 import 'package:nahora/app/src/page/registrar/registrar_controller.dart';
 import 'package:nahora/app/src/page/registrar/registrar_repository.dart';
 import 'package:nahora/app/src/page/sacola/sacola_controller.dart';
@@ -67,6 +71,14 @@ class ApplicationBanding extends StatelessWidget {
               create: (context) =>
                   PedidosRepository(restClient: context.read<RestClient>()),
             ),
+            Provider(
+              create: (context) =>
+                  FavoritoRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  PerfilRepository(restClient: context.read<RestClient>()),
+            ),
             //!------------------------------------------------------------------
             BlocProvider(
               create: (context) => LoginController(
@@ -103,6 +115,16 @@ class ApplicationBanding extends StatelessWidget {
             BlocProvider(
               create: (context) => PedidosController(
                 PedidosRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => FavoritoController(
+                FavoritoRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => PerfilController(
+                PerfilRepository(restClient: context.read<RestClient>()),
               ),
             ),
           ],

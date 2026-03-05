@@ -8,4 +8,6 @@ mixin Rotas {
   static const String sacola = "/sacola";
   static const String pagamento = "/pagamento";
   static const String pedidos = "/pedidos";
+  static const String favoritos = "/favoritos";
+  static const String perfil = "/perfil";
 }

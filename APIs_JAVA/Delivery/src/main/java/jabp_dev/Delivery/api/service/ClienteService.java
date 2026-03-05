@@ -2,7 +2,9 @@ package jabp_dev.Delivery.api.service;
 
 import jabp_dev.Delivery.api.dto.request.ClienteCriarPedidoRequest;
 import jabp_dev.Delivery.api.dto.request.ClientePedidoRequest;
+import jabp_dev.Delivery.api.dto.response.ClientePedidoProdutoResponse;
 import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
+import jabp_dev.Delivery.api.dto.response.PedidoProdutoResponse;
 import jabp_dev.Delivery.api.entity.*;
 import jabp_dev.Delivery.api.exception.ErrorException;
 import jabp_dev.Delivery.api.repositorios.*;
@@ -13,8 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @AllArgsConstructor
@@ -26,6 +27,7 @@ public class ClienteService {
     private UtilsService utilsService;
     private MetodosPagamentoRepository metodosPagamentoRepository;
     private ProdutoRepository produtoRepository;
+    private FavoritoRepository favoritoRepository;
 
 
     @Transactional
@@ -77,8 +79,152 @@ public class ClienteService {
         }
     }
 
-    public List<ClientePedidosResponse> listarPedidosPorCliente(){
+    public List<ClientePedidoProdutoResponse> listarPedidosPorCliente() {
+
         Usuario usuario = utilsService.getUsuario();
-        return pedidoRepository.buscarPedidos(usuario.getId());
+
+        List<ClientePedidosResponse> lista = pedidoRepository.buscarPedidos(usuario.getId());
+
+        Map<Long, ClientePedidoProdutoResponse> pedidosMap = new LinkedHashMap<>();
+
+        for (ClientePedidosResponse item : lista) {
+
+            ClientePedidoProdutoResponse pedido = pedidosMap.get(item.pedidoId());
+
+            if (pedido == null) {
+
+                pedido = new ClientePedidoProdutoResponse(
+                        item.pedidoId(),
+                        item.pedidoNumero(),
+                        item.pedidoStatus(),
+                        item.tempoEstimado(),
+                        item.horaEntrega(),
+                        item.nomeMotorista(),
+                        item.favorito(),
+                        item.produtoPreco(),
+                        new ArrayList<>()
+                );
+
+                pedidosMap.put(item.pedidoId(), pedido);
+            }
+
+            PedidoProdutoResponse produto = new PedidoProdutoResponse(
+                    item.produtoId(),
+                    item.produtoNome(),
+                    item.produtosDescricao(),
+                    item.quantidade()
+            );
+
+            pedido.produtos().add(produto);
+        }
+
+        return new ArrayList<>(pedidosMap.values());
+    }
+
+    public void marcarFavorito(Long pedidoId){
+        Optional<Pedido> pedido = pedidoRepository.findById(pedidoId);
+        if (pedido.isEmpty()){
+            throw new ErrorException("Não foi possível adicionar ao favoritos");
+        }
+        Usuario usuario = utilsService.getUsuario();
+        Optional<Favorito> favoritoOptional = favoritoRepository.findByPedidoAndCliente(pedido.get(), usuario);
+        if (favoritoOptional.isEmpty()){
+            Favorito favorito = Favorito.builder()
+                    .favorito(true)
+                    .pedido(pedido.get())
+                    .cliente(usuario)
+                    .build();
+            Favorito response = favoritoRepository.save(favorito);
+            if (response.getId() < 0){
+                throw new ErrorException("Não foi possível adicionar ao favoritos");
+            }
+        }else{
+            favoritoRepository.delete(favoritoOptional.get());
+        }
+    }
+
+    public List<ClientePedidoProdutoResponse> listarFavoritos(){
+        Usuario usuario = utilsService.getUsuario();
+
+        List<ClientePedidosResponse> lista = pedidoRepository.buscarFavoritos(usuario.getId());
+
+        Map<Long, ClientePedidoProdutoResponse> pedidosMap = new LinkedHashMap<>();
+
+        for (ClientePedidosResponse item : lista) {
+
+            ClientePedidoProdutoResponse pedido = pedidosMap.get(item.pedidoId());
+
+            if (pedido == null) {
+
+                pedido = new ClientePedidoProdutoResponse(
+                        item.pedidoId(),
+                        item.pedidoNumero(),
+                        item.pedidoStatus(),
+                        item.tempoEstimado(),
+                        item.horaEntrega(),
+                        item.nomeMotorista(),
+                        item.favorito(),
+                        item.produtoPreco(),
+                        new ArrayList<>()
+                );
+
+                pedidosMap.put(item.pedidoId(), pedido);
+            }
+
+            PedidoProdutoResponse produto = new PedidoProdutoResponse(
+                    item.produtoId(),
+                    item.produtoNome(),
+                    item.produtosDescricao(),
+                    item.quantidade()
+            );
+
+            pedido.produtos().add(produto);
+        }
+
+        return new ArrayList<>(pedidosMap.values());
+    }
+
+
+    public void refazerPedido(Long pedidoId){
+        Usuario usuario = utilsService.getUsuario();
+        Optional<Pedido> pedidoOptional = pedidoRepository.findByIdAndCliente(pedidoId,usuario);
+        if(pedidoOptional.isPresent()){
+            Pedido pedido = Pedido.builder()
+                    .codigo(utilsService.gerarCodigoUnico())
+                    .status("Pendente")
+                    .statusPagamento("Pendente")
+                    .dataCriacao(LocalDateTime.now())
+                    .cliente(utilsService.getUsuario())
+                    .subTotal(pedidoOptional.get().getSubTotal())
+                    .taxaEntrega(pedidoOptional.get().getEntregar() ? pedidoOptional.get().getTaxaEntrega() : 0.0)
+                    .troco(0.0)
+                    .total(pedidoOptional.get().getTotal())
+                    .metodoPagamento(pedidoOptional.get().getMetodoPagamento())
+                    .entregar(pedidoOptional.get().getEntregar())
+                    .enderecoEntrega(pedidoOptional.get().getEnderecoEntrega())
+                    .observacoes(pedidoOptional.get().getObservacoes())
+                    .build();
+            Pedido response = pedidoRepository.save(pedido);
+            if (response.getId() > 0){
+                List<PedidoProduto> pedidoProdutosList = pedidoProdutoRepository.findByPedido(pedidoOptional.get());
+                for (PedidoProduto item  : pedidoProdutosList){
+                    Optional<Produto> produto = produtoRepository.findById(item.getProduto().getId());
+                    if (produto.isPresent()){
+                        PedidoProduto pedidoProduto = PedidoProduto.builder()
+                                .produto(produto.get())
+                                .pedido(response)
+                                .quantidade(item.getQuantidade())
+                                .preco(item.getPreco())
+                                .build();
+                        PedidoProduto responsePedidoProduto = pedidoProdutoRepository.save(pedidoProduto);
+                        if (responsePedidoProduto.getId() < 0){
+                            throw new ErrorException("Não foi possível realizar seu pedido.\nProblemas de conexão.");
+                        }else{
+                            System.out.println("gravou pp");
+                        }
+                    }
+                }
+            }
+        }
     }
 }
