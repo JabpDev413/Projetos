@@ -6,6 +6,7 @@ import jabp_dev.Delivery.api.entity.Usuario;
 import jabp_dev.Delivery.api.exception.ErrorException;
 import jabp_dev.Delivery.api.repositorios.UsuarioRepository;
 import jabp_dev.Delivery.utils.UtilsService;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -48,6 +49,7 @@ public class AuthServices {
         );
     }
 
+    @Transactional
     public UsuarioResponse register(UsuarioRequest usuario){
         if (usuario.nome().isEmpty()){
             throw new ErrorException("Nome não informado");

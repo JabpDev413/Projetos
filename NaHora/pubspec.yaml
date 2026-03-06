@@ -35,6 +35,9 @@ dependencies:
   intl: ^0.20.2
   google_maps_flutter: ^2.14.2
   stomp_dart_client: ^3.0.1
+  web_socket_channel: ^3.0.3
+  flutter_local_notifications: ^19.5.0
+  overlay_support: ^2.1.0
 
 dev_dependencies:
   flutter_test:

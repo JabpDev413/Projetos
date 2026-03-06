@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/custom_images.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
 import 'package:nahora/app/src/page/home/home_page.dart';
+import 'package:nahora/app/src/provider/web_socket_provider.dart';
+import 'package:provider/provider.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});

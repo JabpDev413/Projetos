@@ -20,6 +20,7 @@ import 'package:nahora/app/src/page/registrar/registrar_repository.dart';
 import 'package:nahora/app/src/page/sacola/sacola_controller.dart';
 import 'package:nahora/app/src/page/sacola/sacola_repository.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
+import 'package:nahora/app/src/provider/web_socket_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -42,6 +43,11 @@ class ApplicationBanding extends StatelessWidget {
             ChangeNotifierProvider(
               create: (context) =>
                   AuthProvider(sharedPreferences: snapshot.data!),
+            ),
+            ChangeNotifierProvider(
+              create: (context) => WebSocketProvider(
+                authProvider: AuthProvider(sharedPreferences: snapshot.data!),
+              ),
             ),
             Provider(
               create: (context) =>

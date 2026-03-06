@@ -5,6 +5,7 @@ import jabp_dev.Delivery.api.dto.request.ClientePedidoRequest;
 import jabp_dev.Delivery.api.dto.response.ClientePedidoProdutoResponse;
 import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
 import jabp_dev.Delivery.api.dto.response.PedidoProdutoResponse;
+import jabp_dev.Delivery.api.dto.response.UsuarioResponse;
 import jabp_dev.Delivery.api.entity.*;
 import jabp_dev.Delivery.api.exception.ErrorException;
 import jabp_dev.Delivery.api.repositorios.*;
@@ -121,6 +122,7 @@ public class ClienteService {
         return new ArrayList<>(pedidosMap.values());
     }
 
+    @Transactional
     public void marcarFavorito(Long pedidoId){
         Optional<Pedido> pedido = pedidoRepository.findById(pedidoId);
         if (pedido.isEmpty()){
@@ -184,7 +186,7 @@ public class ClienteService {
         return new ArrayList<>(pedidosMap.values());
     }
 
-
+    @Transactional
     public void refazerPedido(Long pedidoId){
         Usuario usuario = utilsService.getUsuario();
         Optional<Pedido> pedidoOptional = pedidoRepository.findByIdAndCliente(pedidoId,usuario);
@@ -226,5 +228,29 @@ public class ClienteService {
                 }
             }
         }
+    }
+
+    @Transactional
+    public UsuarioResponse editarInformacoes(String nome, String endereco, String telefone){
+        if (nome.isEmpty()){
+            throw new ErrorException("Informe seu nome");
+        }
+        if (endereco.isEmpty()){
+            throw new ErrorException("Informe o endereço");
+        }
+        if (telefone.isEmpty()){
+            throw new ErrorException("Informe o telefone");
+        }
+        Usuario usuario = utilsService.getUsuario();
+        usuario.setNome(nome);
+        usuario.setEndereco(endereco);
+        usuario.setTelefone(telefone);
+        Usuario response = usuarioRepository.save(usuario);
+        return new UsuarioResponse(
+                response.getId(),
+                response.getNome(),
+                response.getEndereco(),
+                response.getEmail(),
+                "");
     }
 }

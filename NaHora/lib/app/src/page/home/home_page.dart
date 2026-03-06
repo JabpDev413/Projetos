@@ -20,6 +20,7 @@ import 'package:nahora/app/src/page/home/widgets/custom_stack_home.dart';
 import 'package:nahora/app/src/page/pedidos/pedidos_page.dart';
 import 'package:nahora/app/src/page/perfil/perfil_page.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
+import 'package:nahora/app/src/provider/web_socket_provider.dart';
 import 'package:nahora/app/src/widgets/custom_buttom_carrinho.dart';
 import 'package:nahora/app/src/widgets/custom_rectangle.dart';
 import 'package:provider/provider.dart';
@@ -39,6 +40,9 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
   @override
   void onReady() async {
     super.onReady();
+    if (Provider.of<AuthProvider>(context, listen: false).isAuth) {
+      Provider.of<WebSocketProvider>(context, listen: false).conectar();
+    }
     await controller.listarProdutoAtivosEPromocoes();
   }
 

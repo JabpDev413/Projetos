@@ -11,6 +11,7 @@ class UsuarioModel {
   final String? coordenadas;
   final String? senha;
   final bool? whatsapp;
+  final String? rool;
   UsuarioModel({
     this.id,
     this.nome,
@@ -21,6 +22,7 @@ class UsuarioModel {
     this.coordenadas,
     this.senha,
     this.whatsapp,
+    this.rool,
   });
 
   UsuarioModel copyWith({
@@ -33,6 +35,7 @@ class UsuarioModel {
     String? coordenadas,
     String? senha,
     bool? whatsapp,
+    String? rool,
   }) {
     return UsuarioModel(
       id: id ?? this.id,
@@ -44,6 +47,7 @@ class UsuarioModel {
       coordenadas: coordenadas ?? this.coordenadas,
       senha: senha ?? this.senha,
       whatsapp: whatsapp ?? this.whatsapp,
+      rool: rool ?? this.rool,
     );
   }
 
@@ -58,22 +62,22 @@ class UsuarioModel {
       'coordenadas': coordenadas,
       'senha': senha,
       'whatsapp': whatsapp,
+      'rool': rool,
     };
   }
 
   factory UsuarioModel.fromMap(Map<String, dynamic> map) {
     return UsuarioModel(
-      id: map['id'] != null ? map['id'] as int : null,
-      nome: map['nome'] != null ? map['nome'] as String : null,
-      email: map['email'] != null ? map['email'] as String : null,
-      foto: map['foto'] != null ? map['foto'] as String : null,
-      endereco: map['endereco'] != null ? map['endereco'] as String : null,
-      telefone: map['telefone'] != null ? map['telefone'] as String : null,
-      coordenadas: map['coordenadas'] != null
-          ? map['coordenadas'] as String
-          : null,
-      senha: map['senha'] != null ? map['senha'] as String : null,
-      whatsapp: map['whatsapp'] != null ? map['whatsapp'] as bool : null,
+      id: map['id'] ?? 0,
+      nome: map['nome'] ?? "",
+      email: map['email'] ?? "",
+      foto: map['foto'] ?? "",
+      endereco: map['endereco'] ?? "",
+      telefone: map['telefone'] ?? "",
+      coordenadas: map['coordenadas'] ?? "",
+      senha: map['senha'] ?? "",
+      whatsapp: map['whatsapp'] ?? false,
+      rool: map['rool'] ?? "",
     );
   }
 
@@ -84,7 +88,7 @@ class UsuarioModel {
 
   @override
   String toString() {
-    return 'UsuarioModel(id: $id, nome: $nome, email: $email, foto: $foto, endereco: $endereco, telefone: $telefone, coordenadas: $coordenadas, senha: $senha, whatsapp: $whatsapp)';
+    return 'UsuarioModel(id: $id, nome: $nome, email: $email, foto: $foto, endereco: $endereco, telefone: $telefone, coordenadas: $coordenadas, senha: $senha, whatsapp: $whatsapp, rool: $rool)';
   }
 
   @override
@@ -99,7 +103,8 @@ class UsuarioModel {
         other.telefone == telefone &&
         other.coordenadas == coordenadas &&
         other.senha == senha &&
-        other.whatsapp == whatsapp;
+        other.whatsapp == whatsapp &&
+        other.rool == rool;
   }
 
   @override
@@ -112,6 +117,7 @@ class UsuarioModel {
         telefone.hashCode ^
         coordenadas.hashCode ^
         senha.hashCode ^
-        whatsapp.hashCode;
+        whatsapp.hashCode ^
+        rool.hashCode;
   }
 }

@@ -21,6 +21,26 @@ class PerfilPage extends StatefulWidget {
 
 class _PerfilPageState extends BaseState<PerfilPage, PerfilController> {
   UsuarioModel usuarioModel = UsuarioModel();
+  bool isEdit = false;
+  final nomeController = TextEditingController();
+  final enderecoController = TextEditingController();
+  final telefoneController = TextEditingController();
+
+  final nomeFocus = FocusNode();
+  final enderecoFocus = FocusNode();
+  final telefoneFocus = FocusNode();
+
+  @override
+  void dispose() {
+    nomeController.dispose();
+    enderecoController.dispose();
+    telefoneController.dispose();
+    nomeFocus.dispose();
+    enderecoFocus.dispose();
+    telefoneFocus.dispose();
+    super.dispose();
+  }
+
   @override
   void onReady() {
     super.onReady();
@@ -45,28 +65,102 @@ class _PerfilPageState extends BaseState<PerfilPage, PerfilController> {
               emailUsuario: usuarioModel.email,
               enderecoUsuario: usuarioModel.endereco,
               nomeUsuario: usuarioModel.nome,
-              onPressedEditar: () {},
+              onPressedEditar: () {
+                setState(() {
+                  isEdit = true;
+                  nomeController.text = usuarioModel.nome ?? "";
+                  enderecoController.text = usuarioModel.endereco ?? "";
+                  telefoneController.text = usuarioModel.telefone ?? "";
+                });
+              },
               telefoneUsuario: usuarioModel.telefone,
               child: Text(getNome()),
             ),
-            SizedBox(
-              width: context.percentWidth(1),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorsConstants.appBarMeatColor.withOpacity(
-                    0.4,
+            Visibility(
+              visible: isEdit,
+              child: Column(
+                children: [
+                  TextField(
+                    decoration: InputDecoration(labelText: "Nome"),
+                    controller: nomeController,
+                    focusNode: nomeFocus,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.next,
+                    onSubmitted: (value) {
+                      if (value.isNotEmpty) {
+                        enderecoFocus.requestFocus();
+                      }
+                    },
                   ),
-                ),
-                onPressed: () {
-                  Provider.of<AuthProvider>(context, listen: false).logout();
-                  Navigator.of(
-                    context,
-                  ).pushNamedAndRemoveUntil(Rotas.login, (route) => false);
-                },
-                child: Text(
-                  "Sair",
-                  style: context.cusotomFontes.textBoldItalic.copyWith(
-                    fontSize: 16,
+                  const SizedBox(height: 14),
+                  TextField(
+                    decoration: InputDecoration(labelText: "Endereço"),
+                    controller: enderecoController,
+                    focusNode: enderecoFocus,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.next,
+                    onSubmitted: (value) {
+                      if (value.isNotEmpty) {
+                        telefoneFocus.requestFocus();
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    decoration: InputDecoration(labelText: "Telefone"),
+                    controller: telefoneController,
+                    focusNode: telefoneFocus,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.none,
+                    onSubmitted: (value) {
+                      if (value.isEmpty) {
+                        telefoneFocus.requestFocus();
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: context.percentWidth(1),
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: ColorsConstants.buttonColor
+                            .withOpacity(0.4),
+                      ),
+                      onPressed: () async {
+                        await editarInformacoesUsuario();
+                      },
+                      child: Text(
+                        "Salvar",
+                        style: context.cusotomFontes.textBoldItalic.copyWith(
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Visibility(
+              visible: isEdit == false,
+              child: SizedBox(
+                width: context.percentWidth(1),
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ColorsConstants.appBarMeatColor
+                        .withOpacity(0.4),
+                  ),
+                  onPressed: () {
+                    Provider.of<AuthProvider>(context, listen: false).logout();
+                    Navigator.of(
+                      context,
+                    ).pushNamedAndRemoveUntil(Rotas.login, (route) => false);
+                  },
+                  child: Text(
+                    "Sair",
+                    style: context.cusotomFontes.textBoldItalic.copyWith(
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               ),
@@ -93,5 +187,34 @@ class _PerfilPageState extends BaseState<PerfilPage, PerfilController> {
       }
     }
     return nomefinal;
+  }
+
+  Future<void> editarInformacoesUsuario() async {
+    final response = await controller.editarInformacoesUsuario(
+      nomeController.text,
+      enderecoController.text,
+      telefoneController.text,
+    );
+    if (response.isNotEmpty) {
+      UsuarioModel usuarioModel = UsuarioModel(
+        id: response['id'],
+        nome: response['nome'],
+        endereco: response['endereco'],
+        email: response['email'],
+      );
+      // ignore: use_build_context_synchronously
+      String token = Provider.of<AuthProvider>(context, listen: false).token;
+      await Provider.of<AuthProvider>(
+        // ignore: use_build_context_synchronously
+        context,
+        listen: false,
+      ).salvarToken(token, usuarioModel);
+      setState(() {
+        isEdit = false;
+      });
+    } else {
+      showError('Falha ao editar informações');
+      return;
+    }
   }
 }

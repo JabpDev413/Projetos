@@ -4,6 +4,7 @@ import jabp_dev.Delivery.api.dto.request.ClienteCriarPedidoRequest;
 import jabp_dev.Delivery.api.dto.request.ClientePedidoRequest;
 import jabp_dev.Delivery.api.dto.response.ClientePedidoProdutoResponse;
 import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
+import jabp_dev.Delivery.api.dto.response.UsuarioResponse;
 import jabp_dev.Delivery.api.service.ClienteService;
 import jabp_dev.Delivery.utils.UtilsService;
 import lombok.AllArgsConstructor;
@@ -71,5 +72,15 @@ public class ClienteController {
         map.put("parametros", pedidoId);
         map.put("usuario", utilsService.getUsuario());
         clienteService.refazerPedido(pedidoId);
+    }
+
+    @GetMapping("/editarInformacoes")
+    public UsuarioResponse editarInformacoes(@RequestParam String nome, String endereco, String telefone){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/editarInformacoes");
+        map.put("fileName", "clienteController");
+        map.put("parametros", "nome: " + nome + "endereco: " + endereco + "telefone: " + telefone);
+        map.put("usuario", utilsService.getUsuario());
+        return clienteService.editarInformacoes(nome,endereco,telefone);
     }
 }

@@ -1,8 +1,6 @@
 package jabp_dev.Delivery.utils;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import jabp_dev.Delivery.api.entity.Logs;
 import jabp_dev.Delivery.api.entity.LogsError;
@@ -19,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.socket.WebSocketSession;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -128,6 +127,31 @@ public class UtilsService {
         Random random = new Random();
         Long numero = (long) (random.nextInt((90000000) + 10000000));
         return numero;
+    }
+
+    public String getTokenForHeaders(WebSocketSession socketSession){
+        System.out.println("entrou token");
+        String header = socketSession.getHandshakeHeaders().getFirst("Authorization");
+        System.out.println("pegou token");
+        if (header == null || !header.startsWith("Bearer ")){
+            System.out.println("if token");
+            throw new ErrorException("Sem conexão");
+        }
+        String token = header.substring(7);
+        if (token.isEmpty()){
+            throw new ErrorException("Sem permissão para enviar notficações");
+        }
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(Keys.hmacShaKeyFor(secretKey.getBytes()))
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+        if (claims.isEmpty()){
+            throw new ErrorException("Realizar login");
+        }else{
+            return claims.get("email", String.class);
+        }
+
     }
 
 
