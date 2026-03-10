@@ -2,10 +2,7 @@ package jabp_dev.Delivery.api.service;
 
 import jabp_dev.Delivery.api.dto.request.ClienteCriarPedidoRequest;
 import jabp_dev.Delivery.api.dto.request.ClientePedidoRequest;
-import jabp_dev.Delivery.api.dto.response.ClientePedidoProdutoResponse;
-import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
-import jabp_dev.Delivery.api.dto.response.PedidoProdutoResponse;
-import jabp_dev.Delivery.api.dto.response.UsuarioResponse;
+import jabp_dev.Delivery.api.dto.response.*;
 import jabp_dev.Delivery.api.entity.*;
 import jabp_dev.Delivery.api.exception.ErrorException;
 import jabp_dev.Delivery.api.repositorios.*;
@@ -29,6 +26,7 @@ public class ClienteService {
     private MetodosPagamentoRepository metodosPagamentoRepository;
     private ProdutoRepository produtoRepository;
     private FavoritoRepository favoritoRepository;
+    private NotificacaoRepository notificacaoRepository;
 
 
     @Transactional
@@ -252,5 +250,23 @@ public class ClienteService {
                 response.getEndereco(),
                 response.getEmail(),
                 "");
+    }
+
+    public List<NotificacoesClienteResponse> buscarNotificacoes(){
+        Usuario usuario = utilsService.getUsuario();
+        return notificacaoRepository.buscarNotificacoes(usuario.getId());
+    }
+
+    public void visualizarNotificacoes(){
+            Usuario usuario = utilsService.getUsuario();
+            List<Notificacao> notificacaoOptional = notificacaoRepository.findByUsuarioToAndVisualizadoFalse(usuario);
+            List<Notificacao> notificacaoList = new ArrayList<>();
+            if (!notificacaoOptional.isEmpty()) {
+                for (Notificacao notificacao : notificacaoOptional) {
+                    notificacao.setVisualizado(true);
+                    notificacaoList.add(notificacao);
+                }
+                notificacaoRepository.saveAll(notificacaoList);
+            }
     }
 }

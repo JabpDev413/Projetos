@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nahora/app/core/keys/keys.dart';
-import 'package:nahora/app/src/models/usuario_model.dart';
+import 'package:nahora/app/src/client/models/usuario_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProvider extends ChangeNotifier {

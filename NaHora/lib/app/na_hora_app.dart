@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:nahora/app/core/providers/application_banding.dart';
 import 'package:nahora/app/core/router/rotas.dart';
 import 'package:nahora/app/core/ui/theme/config_theme.dart';
-import 'package:nahora/app/src/page/favorito/favorito_router.dart';
-import 'package:nahora/app/src/page/home/home_router.dart';
-import 'package:nahora/app/src/page/localizacao/localizacao_page.dart';
-import 'package:nahora/app/src/page/login/login_router.dart';
-import 'package:nahora/app/src/page/menu/menu_router.dart';
-import 'package:nahora/app/src/page/pagamento/pagamento_router.dart';
-import 'package:nahora/app/src/page/pedidos/pedidos_router.dart';
-import 'package:nahora/app/src/page/perfil/perfil_router.dart';
-import 'package:nahora/app/src/page/registrar/registrar_router.dart';
-import 'package:nahora/app/src/page/sacola/sacola_router.dart';
-import 'package:nahora/app/src/page/splash/splash_page.dart';
+import 'package:nahora/app/src/admin/home/home_adm_page.dart';
+import 'package:nahora/app/src/client/page/favorito/favorito_router.dart';
+import 'package:nahora/app/src/client/page/home/home_router.dart';
+import 'package:nahora/app/src/client/page/localizacao/localizacao_page.dart';
+import 'package:nahora/app/src/client/page/login/login_router.dart';
+import 'package:nahora/app/src/client/page/menu/menu_router.dart';
+import 'package:nahora/app/src/client/page/notificacao/notificacao_router.dart';
+import 'package:nahora/app/src/client/page/pagamento/pagamento_router.dart';
+import 'package:nahora/app/src/client/page/pedidos/pedidos_router.dart';
+import 'package:nahora/app/src/client/page/perfil/perfil_router.dart';
+import 'package:nahora/app/src/client/page/registrar/registrar_router.dart';
+import 'package:nahora/app/src/client/page/sacola/sacola_router.dart';
+import 'package:nahora/app/src/client/page/splash/splash_page.dart';
 
 class NaHoraApp extends StatelessWidget {
   const NaHoraApp({super.key});
@@ -38,6 +40,9 @@ class NaHoraApp extends StatelessWidget {
           Rotas.pedidos: (context) => PedidosRouter.page(),
           Rotas.favoritos: (context) => FavoritoRouter.page(),
           Rotas.perfil: (context) => PerfilRouter.page(),
+          Rotas.notificacao: (context) => NotificacaoRouter.page(),
+          //!-------------------------------------------------------------------
+          Rotas.homeAdm: (context) => HomeAdmPage(),
         },
       ),
     );

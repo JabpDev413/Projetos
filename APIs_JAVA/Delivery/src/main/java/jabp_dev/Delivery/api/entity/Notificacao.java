@@ -34,4 +34,8 @@ public class Notificacao {
 
     @Column(name = "visualizado")
     private Boolean visualizado;
+
+    @ManyToOne
+    @JoinColumn(name = "pedido")
+    private Pedido pedido;
 }

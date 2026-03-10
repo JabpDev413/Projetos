@@ -4,6 +4,7 @@ import jabp_dev.Delivery.api.dto.request.ClienteCriarPedidoRequest;
 import jabp_dev.Delivery.api.dto.request.ClientePedidoRequest;
 import jabp_dev.Delivery.api.dto.response.ClientePedidoProdutoResponse;
 import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
+import jabp_dev.Delivery.api.dto.response.NotificacoesClienteResponse;
 import jabp_dev.Delivery.api.dto.response.UsuarioResponse;
 import jabp_dev.Delivery.api.service.ClienteService;
 import jabp_dev.Delivery.utils.UtilsService;
@@ -82,5 +83,25 @@ public class ClienteController {
         map.put("parametros", "nome: " + nome + "endereco: " + endereco + "telefone: " + telefone);
         map.put("usuario", utilsService.getUsuario());
         return clienteService.editarInformacoes(nome,endereco,telefone);
+    }
+
+    @GetMapping("/buscarNotificacoes")
+    public List<NotificacoesClienteResponse> buscarNotificacoes(){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/editarInformacoes");
+        map.put("fileName", "clienteController");
+        map.put("parametros", "");
+        map.put("usuario", utilsService.getUsuario());
+        return clienteService.buscarNotificacoes();
+    }
+
+    @PostMapping("/visualizarNotificacoes")
+    public void visualizarNotificacoes(){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/visualizarNotificacoes");
+        map.put("fileName", "clienteController");
+        map.put("parametros", "");
+        map.put("usuario", utilsService.getUsuario());
+        clienteService.visualizarNotificacoes();
     }
 }

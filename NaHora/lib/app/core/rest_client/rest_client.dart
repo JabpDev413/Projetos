@@ -4,10 +4,11 @@ import 'package:dio/io.dart';
 import 'package:nahora/app/core/env/env.dart';
 import 'package:nahora/app/core/interceptor/interceptor.dart';
 
-class RestClient extends DioForNative {
+class RestClient {
+  final Dio dio;
   late AuthInterceptor _authInterceptor;
   RestClient()
-    : super(
+    : dio = Dio(
         BaseOptions(
           baseUrl: Env.env["backend_base_url"] ?? "",
           connectTimeout: const Duration(seconds: 10),
@@ -16,19 +17,20 @@ class RestClient extends DioForNative {
           responseType: ResponseType.json,
         ),
       ) {
-    interceptors.addAll([
+    _authInterceptor = AuthInterceptor();
+    dio.interceptors.addAll([
       LogInterceptor(requestBody: true, responseBody: true),
       _authInterceptor = AuthInterceptor(),
     ]);
   }
 
   RestClient get auth {
-    interceptors.add(_authInterceptor);
+    dio.interceptors.add(_authInterceptor);
     return this;
   }
 
   RestClient get unauth {
-    interceptors.remove(_authInterceptor);
+    dio.interceptors.remove(_authInterceptor);
     return this;
   }
 }

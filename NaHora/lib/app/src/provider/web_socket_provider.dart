@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nahora/app/core/env/env.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
-import 'package:nahora/app/src/models/notificacao_request.dart';
+import 'package:nahora/app/src/client/models/notificacao_request.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:nahora/app/src/provider/local_notificacao_provider.dart';
 import 'package:overlay_support/overlay_support.dart';
@@ -16,14 +16,14 @@ class WebSocketProvider extends ChangeNotifier {
 
   bool _connected = false;
   final AuthProvider authProvider;
-  bool _notificacaoNew = false;
+  int _notificacoesSemVisualizar = 0;
 
   WebSocketProvider({required this.authProvider});
   bool get conectado => false;
 
   Future<void> conectar() async {
     _channel = IOWebSocketChannel.connect(
-      Env.env["backend_ws_url"] ?? "",
+      "${Env.env["backend_ws_url"] ?? ""}?token=${authProvider.token}",
       headers: {"Authorization": "Bearer ${authProvider.token}"},
     );
 
@@ -67,7 +67,7 @@ class WebSocketProvider extends ChangeNotifier {
       background: ColorsConstants.appBarColor,
     );
     SystemSound.play(SystemSoundType.alert);
-    _notificacaoNew = true;
+    _notificacoesSemVisualizar = _notificacoesSemVisualizar + 1;
     await LocalNotificacaoProvider.show(
       title: json["notificacao"],
       body: "",
@@ -87,6 +87,13 @@ class WebSocketProvider extends ChangeNotifier {
     }
   }
 
-  bool get notificacaoNova => _notificacaoNew;
-  set notificacaoFalse(bool ntf) => _notificacaoNew = ntf;
+  void desconectar() {
+    _channel?.sink.close();
+    _connected = false;
+    _channel = null; // <- evita LateInitializationError depois
+    notifyListeners();
+  }
+
+  int get notificacoesSemVisualizar => _notificacoesSemVisualizar;
+  set notificacao(int ntf) => _notificacoesSemVisualizar = ntf;
 }

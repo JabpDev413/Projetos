@@ -10,4 +10,7 @@ mixin Rotas {
   static const String pedidos = "/pedidos";
   static const String favoritos = "/favoritos";
   static const String perfil = "/perfil";
+  static const String notificacao = "/notificacao";
+  //!---------------------------------------------------------------------------
+  static const String homeAdm = "/homeAdm";
 }

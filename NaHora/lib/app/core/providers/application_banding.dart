@@ -1,24 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nahora/app/core/rest_client/rest_client.dart';
-import 'package:nahora/app/src/page/favorito/favorito_controller.dart';
-import 'package:nahora/app/src/page/favorito/favorito_repository.dart';
-import 'package:nahora/app/src/page/home/home_controller.dart';
-import 'package:nahora/app/src/page/login/login_controller.dart';
-import 'package:nahora/app/src/page/login/login_repository.dart';
-import 'package:nahora/app/src/page/menu/menu_controllers.dart';
-import 'package:nahora/app/src/page/home/home_repository.dart';
-import 'package:nahora/app/src/page/menu/menu_repository.dart';
-import 'package:nahora/app/src/page/pagamento/pagamento_controller.dart';
-import 'package:nahora/app/src/page/pagamento/pagamento_repository.dart';
-import 'package:nahora/app/src/page/pedidos/pedidos_controller.dart';
-import 'package:nahora/app/src/page/pedidos/pedidos_repository.dart';
-import 'package:nahora/app/src/page/perfil/perfil_controller.dart';
-import 'package:nahora/app/src/page/perfil/perfil_repository.dart';
-import 'package:nahora/app/src/page/registrar/registrar_controller.dart';
-import 'package:nahora/app/src/page/registrar/registrar_repository.dart';
-import 'package:nahora/app/src/page/sacola/sacola_controller.dart';
-import 'package:nahora/app/src/page/sacola/sacola_repository.dart';
+import 'package:nahora/app/src/client/page/favorito/favorito_controller.dart';
+import 'package:nahora/app/src/client/page/favorito/favorito_repository.dart';
+import 'package:nahora/app/src/client/page/home/home_controller.dart';
+import 'package:nahora/app/src/client/page/login/login_controller.dart';
+import 'package:nahora/app/src/client/page/login/login_repository.dart';
+import 'package:nahora/app/src/client/page/menu/menu_controllers.dart';
+import 'package:nahora/app/src/client/page/home/home_repository.dart';
+import 'package:nahora/app/src/client/page/menu/menu_repository.dart';
+import 'package:nahora/app/src/client/page/notificacao/notificacao_controller.dart';
+import 'package:nahora/app/src/client/page/notificacao/notificacao_repository.dart';
+import 'package:nahora/app/src/client/page/pagamento/pagamento_controller.dart';
+import 'package:nahora/app/src/client/page/pagamento/pagamento_repository.dart';
+import 'package:nahora/app/src/client/page/pedidos/pedidos_controller.dart';
+import 'package:nahora/app/src/client/page/pedidos/pedidos_repository.dart';
+import 'package:nahora/app/src/client/page/perfil/perfil_controller.dart';
+import 'package:nahora/app/src/client/page/perfil/perfil_repository.dart';
+import 'package:nahora/app/src/client/page/registrar/registrar_controller.dart';
+import 'package:nahora/app/src/client/page/registrar/registrar_repository.dart';
+import 'package:nahora/app/src/client/page/sacola/sacola_controller.dart';
+import 'package:nahora/app/src/client/page/sacola/sacola_repository.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:nahora/app/src/provider/web_socket_provider.dart';
 import 'package:provider/provider.dart';
@@ -85,6 +87,10 @@ class ApplicationBanding extends StatelessWidget {
               create: (context) =>
                   PerfilRepository(restClient: context.read<RestClient>()),
             ),
+            Provider(
+              create: (context) =>
+                  NotificacaoRepository(restClient: context.read<RestClient>()),
+            ),
             //!------------------------------------------------------------------
             BlocProvider(
               create: (context) => LoginController(
@@ -131,6 +137,11 @@ class ApplicationBanding extends StatelessWidget {
             BlocProvider(
               create: (context) => PerfilController(
                 PerfilRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => NotificacaoController(
+                NotificacaoRepository(restClient: context.read<RestClient>()),
               ),
             ),
           ],

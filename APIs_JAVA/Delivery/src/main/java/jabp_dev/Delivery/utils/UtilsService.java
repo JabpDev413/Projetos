@@ -13,16 +13,15 @@ import jabp_dev.Delivery.api.repositorios.UsuarioRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
 import lombok.Getter;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.socket.WebSocketSession;
 
-import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class UtilsService {
@@ -130,21 +129,22 @@ public class UtilsService {
     }
 
     public String getTokenForHeaders(WebSocketSession socketSession){
-        System.out.println("entrou token");
-        String header = socketSession.getHandshakeHeaders().getFirst("Authorization");
-        System.out.println("pegou token");
-        if (header == null || !header.startsWith("Bearer ")){
-            System.out.println("if token");
-            throw new ErrorException("Sem conexão");
-        }
-        String token = header.substring(7);
-        if (token.isEmpty()){
+        System.out.println("entrou token: ");
+        String query = socketSession.getUri().getQuery();
+        System.out.println("pegou query: " + query);
+        Map<String, String> param =   Arrays.stream(query.split("&"))
+                .map(p -> p.split("="))
+                .collect(Collectors.toMap(p -> p[0], p -> p[1]));
+        System.out.println("pegou param: " + param);
+        String header = param.get("token");
+        System.out.println("pegou token: " + header);
+        if (header.isEmpty()){
             throw new ErrorException("Sem permissão para enviar notficações");
         }
         Claims claims = Jwts.parserBuilder()
                 .setSigningKey(Keys.hmacShaKeyFor(secretKey.getBytes()))
                 .build()
-                .parseClaimsJws(token)
+                .parseClaimsJws(header)
                 .getBody();
         if (claims.isEmpty()){
             throw new ErrorException("Realizar login");

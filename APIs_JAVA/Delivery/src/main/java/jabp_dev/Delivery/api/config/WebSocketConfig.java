@@ -16,6 +16,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry webSocketHandlerRegistry){
-        webSocketHandlerRegistry.addHandler(webSocketController,"/notificacao").setAllowedOrigins("*");
+        webSocketHandlerRegistry.addHandler(webSocketController,"/notificacao")
+                .setAllowedOrigins("*");
     }
 }
