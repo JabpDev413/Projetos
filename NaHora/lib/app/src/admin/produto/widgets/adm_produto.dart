@@ -5,14 +5,16 @@ import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 
 class AdmProduto extends StatelessWidget {
-  final bool isMobile;
+  final bool ativo;
   final Function()? onPressedEdit;
   final Function()? onPressedDelete;
+  final Function(bool)? onChangedAtivo;
   const AdmProduto({
     super.key,
-    required this.isMobile,
+    required this.ativo,
     this.onPressedEdit,
     this.onPressedDelete,
+    this.onChangedAtivo,
   });
 
   @override
@@ -33,7 +35,7 @@ class AdmProduto extends StatelessWidget {
             1: FlexColumnWidth(2), // Categoria
             2: FlexColumnWidth(1), // Preço
             3: FlexColumnWidth(1), // Tamanho
-            4: FlexColumnWidth(0.7), // Status (menor)
+            4: FlexColumnWidth(0.9), // Status (menor)
             5: FlexColumnWidth(1.5), // Ações
           },
           children: [
@@ -41,6 +43,10 @@ class AdmProduto extends StatelessWidget {
             TableRow(
               decoration: BoxDecoration(
                 color: ColorsConstants.black.withOpacity(0.4),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  topRight: Radius.circular(12),
+                ),
               ),
               children: const [
                 Padding(
@@ -139,55 +145,54 @@ class AdmProduto extends StatelessWidget {
 
                 /// Status
                 Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   child: Container(
                     alignment: Alignment.center,
                     height: 22,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      color: ColorsConstants.appBarVeganColor.withOpacity(0.3),
+                      color: ativo
+                          ? ColorsConstants.appBarVeganColor.withOpacity(0.3)
+                          : ColorsConstants.appBarMeatColor.withOpacity(0.3),
                     ),
-                    child: const Text("Ativo"),
+                    child: Text(ativo ? "Ativo" : "Inativo"),
                   ),
                 ),
 
                 /// Ações
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        onPressed: onPressedEdit,
-                        icon: Icon(
-                          Icons.edit,
-                          size: 20,
-                          color: ColorsConstants.primaryColor,
-                        ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      padding: EdgeInsets.all(0),
+                      onPressed: onPressedEdit,
+                      icon: Icon(
+                        Icons.edit,
+                        size: 20,
+                        color: ColorsConstants.primaryColor,
                       ),
-                      Transform.scale(
-                        scale: 0.6,
-                        child: Switch(
-                          // activeColor: ColorsConstants.laranja,
-                          activeThumbColor: ColorsConstants.black,
-                          activeTrackColor: ColorsConstants.laranja,
-                          value: true,
-                          onChanged: (value) {},
-                        ),
+                    ),
+                    Transform.scale(
+                      scale: 0.5,
+                      child: Switch(
+                        // activeColor: ColorsConstants.laranja,
+                        activeThumbColor: ColorsConstants.black,
+                        activeTrackColor: ColorsConstants.laranja,
+                        value: ativo,
+                        onChanged: onChangedAtivo,
                       ),
-                      IconButton(
-                        onPressed: onPressedDelete,
-                        icon: Icon(
-                          Icons.delete_forever_outlined,
-                          size: 20,
-                          color: ColorsConstants.appBarMeatColor.withOpacity(
-                            0.8,
-                          ),
-                        ),
+                    ),
+                    IconButton(
+                      padding: EdgeInsets.all(0),
+                      onPressed: onPressedDelete,
+                      icon: Icon(
+                        Icons.delete_forever_outlined,
+                        size: 20,
+                        color: ColorsConstants.appBarMeatColor.withOpacity(0.8),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -13,4 +13,6 @@ mixin Rotas {
   static const String notificacao = "/notificacao";
   //!---------------------------------------------------------------------------
   static const String homeAdm = "/homeAdm";
+  static const String loginAdm = "/loginAdm";
+  static const String dashboardPedidos = "/dashboard/pedidos";
 }

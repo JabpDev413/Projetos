@@ -3,11 +3,13 @@
 import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
+import 'package:nahora/app/src/admin/dashboard/models/adm_pedidos_model.dart';
 import 'package:nahora/app/src/admin/dashboard/widgets/adm_pedidos_card.dart';
 import 'package:nahora/app/src/admin/dashboard/widgets/adm_pedidos_column.dart';
 
 class AdmMobile extends StatelessWidget {
-  const AdmMobile({super.key});
+  final AdmPedidos pedidos;
+  const AdmMobile({super.key, required this.pedidos});
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +39,7 @@ class AdmMobile extends StatelessWidget {
                   titleButton: "Aprovar",
                   iconButton: Icons.check,
                   motorista: false,
+                  pedidos: AdmPedidos(),
                 );
               },
             ),
@@ -69,6 +72,7 @@ class AdmMobile extends StatelessWidget {
                       .restaurant_menu_sharp, // se o status for pronto muda o icone para o camião
                   isVisible: false,
                   motorista: false,
+                  pedidos: AdmPedidos(),
                 );
               },
             ),
@@ -103,6 +107,7 @@ class AdmMobile extends StatelessWidget {
                       .check, // se o status for pronto muda o icone para o camião
                   isVisible: false,
                   motorista: true,
+                  pedidos: AdmPedidos(),
                 );
               },
             ),

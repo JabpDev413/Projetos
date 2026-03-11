@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:nahora/app/core/providers/application_banding.dart';
 import 'package:nahora/app/core/router/rotas.dart';
 import 'package:nahora/app/core/ui/theme/config_theme.dart';
+import 'package:nahora/app/src/admin/dashboard/dashboard_router.dart';
 import 'package:nahora/app/src/admin/home/home_adm_page.dart';
+import 'package:nahora/app/src/admin/login/login_adm_router.dart';
 import 'package:nahora/app/src/client/page/favorito/favorito_router.dart';
 import 'package:nahora/app/src/client/page/home/home_router.dart';
 import 'package:nahora/app/src/client/page/localizacao/localizacao_page.dart';
@@ -43,6 +45,8 @@ class NaHoraApp extends StatelessWidget {
           Rotas.notificacao: (context) => NotificacaoRouter.page(),
           //!-------------------------------------------------------------------
           Rotas.homeAdm: (context) => HomeAdmPage(),
+          Rotas.loginAdm: (context) => LoginAdmRouter.page(),
+          Rotas.dashboardPedidos: (context) => DashboardRouter.page(),
         },
       ),
     );

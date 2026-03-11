@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nahora/app/core/rest_client/rest_client.dart';
+import 'package:nahora/app/src/admin/dashboard/dashboard_controller.dart';
+import 'package:nahora/app/src/admin/dashboard/dashboard_repository.dart';
+import 'package:nahora/app/src/admin/login/login_adm_controller.dart';
 import 'package:nahora/app/src/client/page/favorito/favorito_controller.dart';
 import 'package:nahora/app/src/client/page/favorito/favorito_repository.dart';
 import 'package:nahora/app/src/client/page/home/home_controller.dart';
@@ -21,6 +24,7 @@ import 'package:nahora/app/src/client/page/registrar/registrar_controller.dart';
 import 'package:nahora/app/src/client/page/registrar/registrar_repository.dart';
 import 'package:nahora/app/src/client/page/sacola/sacola_controller.dart';
 import 'package:nahora/app/src/client/page/sacola/sacola_repository.dart';
+import 'package:nahora/app/src/provider/adm_provider.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:nahora/app/src/provider/web_socket_provider.dart';
 import 'package:provider/provider.dart';
@@ -50,6 +54,10 @@ class ApplicationBanding extends StatelessWidget {
               create: (context) => WebSocketProvider(
                 authProvider: AuthProvider(sharedPreferences: snapshot.data!),
               ),
+            ),
+            ChangeNotifierProvider(
+              create: (context) =>
+                  AdmProvider(sharedPreferences: snapshot.data!),
             ),
             Provider(
               create: (context) =>
@@ -91,7 +99,7 @@ class ApplicationBanding extends StatelessWidget {
               create: (context) =>
                   NotificacaoRepository(restClient: context.read<RestClient>()),
             ),
-            //!------------------------------------------------------------------
+            //todos-----------------------------------------------------------//
             BlocProvider(
               create: (context) => LoginController(
                 LoginRepository(restClient: context.read<RestClient>()),
@@ -143,6 +151,22 @@ class ApplicationBanding extends StatelessWidget {
               create: (context) => NotificacaoController(
                 NotificacaoRepository(restClient: context.read<RestClient>()),
               ),
+            ),
+            //!---------------------------------ADM---------------------------//
+            BlocProvider(
+              create: (context) => LoginAdmController(
+                LoginRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => DashboardController(
+                DashboardRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            //todos-----------------------------------------------------------//
+            Provider(
+              create: (context) =>
+                  DashboardRepository(restClient: context.read<RestClient>()),
             ),
           ],
           child: child,

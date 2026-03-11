@@ -5,6 +5,8 @@ import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
 import 'package:nahora/app/src/admin/produto/widgets/adm_produto.dart';
+import 'package:nahora/app/src/admin/produto/widgets/widgest_produto_dialog.dart';
+import 'package:nahora/app/src/widgets/adm_show_dialog.dart';
 
 class ProdutoPage extends StatefulWidget {
   const ProdutoPage({super.key});
@@ -14,6 +16,7 @@ class ProdutoPage extends StatefulWidget {
 }
 
 class _ProdutoPageState extends State<ProdutoPage> {
+  bool ativo = true;
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -43,7 +46,7 @@ class _ProdutoPageState extends State<ProdutoPage> {
                                   ? context.percentWidth(0.6)
                                   : null,
                               child: Text(
-                                "Gerencie o cardápio do seu estabelecimento",
+                                "Gerencie os produtos do seu estabelecimento",
                                 style: context.cusotomFontes.textBoldItalic
                                     .copyWith(
                                       fontSize: 16,
@@ -63,7 +66,18 @@ class _ProdutoPageState extends State<ProdutoPage> {
                               ColorsConstants.laranja,
                             ),
                           ),
-                          onPressed: () {},
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return AdmShowDialog(
+                                  titleDialog: "Novo Produto",
+                                  titleButton: "Criar Produto",
+                                  widgets: [WidgestProdutoDialog()],
+                                );
+                              },
+                            );
+                          },
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -150,7 +164,14 @@ class _ProdutoPageState extends State<ProdutoPage> {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    AdmProduto(isMobile: isMobile),
+                    AdmProduto(
+                      ativo: ativo,
+                      onChangedAtivo: (value) {
+                        setState(() {
+                          ativo = !ativo;
+                        });
+                      },
+                    ),
                   ],
                 ),
               ),

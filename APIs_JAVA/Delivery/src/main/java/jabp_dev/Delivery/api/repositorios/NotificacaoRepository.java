@@ -14,7 +14,7 @@ public interface NotificacaoRepository extends JpaRepository<Notificacao, Long> 
 
     @Query(value = """
             select
-            p.codigo as pedidoId,
+            p.codigo as pedidoId
             p.status as status,
             n.notificacao,
             n.visualizado as visualizado

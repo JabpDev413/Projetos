@@ -310,53 +310,54 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                   child: ElevatedButton(
                                     onPressed: () async {
                                       if (formKey.currentState!.validate()) {
-                                        final response = await controller.login(
-                                          emailController.text,
-                                          senhaController.text,
-                                        );
+                                        await login();
+                                        // final response = await controller.login(
+                                        //   emailController.text,
+                                        //   senhaController.text,
+                                        // );
 
-                                        if (response.isNotEmpty) {
-                                          UsuarioModel usuarioModel =
-                                              UsuarioModel(
-                                                id: response['id'],
-                                                nome: response['nome'],
-                                                endereco: response['endereco'],
-                                                email: response['email'],
-                                              );
-                                          String token = response['token'];
-                                          if (!mounted) return;
-                                          Provider.of<AuthProvider>(
-                                            // ignore: use_build_context_synchronously
-                                            context,
-                                            listen: false,
-                                          ).salvarToken(token, usuarioModel);
-                                          if (Provider.of<AuthProvider>(
-                                            // ignore: use_build_context_synchronously
-                                            context,
-                                            listen: false,
-                                          ).isAuth) {
-                                            Navigator.of(
-                                              // ignore: use_build_context_synchronously
-                                              context,
-                                            ).pushNamedAndRemoveUntil(
-                                              Rotas.home,
-                                              (route) => false,
-                                              arguments: {
-                                                'sacola': state.sacola ?? [],
-                                                'valorTotal': valorTotal,
-                                              },
-                                            );
-                                          } else {
-                                            showError(
-                                              'Falha ao autenticar usuário',
-                                            );
-                                          }
-                                        } else {
-                                          showError(
-                                            'Falha ao autenticar usuário',
-                                          );
-                                          return;
-                                        }
+                                        // if (response.isNotEmpty) {
+                                        //   UsuarioModel usuarioModel =
+                                        //       UsuarioModel(
+                                        //         id: response['id'],
+                                        //         nome: response['nome'],
+                                        //         endereco: response['endereco'],
+                                        //         email: response['email'],
+                                        //       );
+                                        //   String token = response['token'];
+                                        //   if (!mounted) return;
+                                        //   Provider.of<AuthProvider>(
+                                        //     // ignore: use_build_context_synchronously
+                                        //     context,
+                                        //     listen: false,
+                                        //   ).salvarToken(token, usuarioModel);
+                                        //   if (Provider.of<AuthProvider>(
+                                        //     // ignore: use_build_context_synchronously
+                                        //     context,
+                                        //     listen: false,
+                                        //   ).isAuth) {
+                                        //     Navigator.of(
+                                        //       // ignore: use_build_context_synchronously
+                                        //       context,
+                                        //     ).pushNamedAndRemoveUntil(
+                                        //       Rotas.home,
+                                        //       (route) => false,
+                                        //       arguments: {
+                                        //         'sacola': state.sacola ?? [],
+                                        //         'valorTotal': valorTotal,
+                                        //       },
+                                        //     );
+                                        //   } else {
+                                        //     showError(
+                                        //       'Falha ao autenticar usuário',
+                                        //     );
+                                        //   }
+                                        // } else {
+                                        //   showError(
+                                        //     'Falha ao autenticar usuário',
+                                        //   );
+                                        //   return;
+                                        // }
                                       }
                                     },
                                     child: Text(
@@ -416,5 +417,61 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
         },
       ),
     );
+  }
+
+  Future<void> login() async {
+    if (emailController.text.isEmpty) {
+      showError("E-mail obrigatorio");
+      emailFocus.requestFocus();
+      return;
+    }
+    if (senhaController.text.isEmpty) {
+      showError("Senha obrigatoria");
+      senhaFocus.requestFocus();
+      return;
+    }
+
+    final response = await controller.login(
+      emailController.text,
+      senhaController.text,
+    );
+
+    if (response != null && response.isNotEmpty) {
+      UsuarioModel usuarioModel = UsuarioModel(
+        id: response['id'],
+        nome: response['nome'],
+        endereco: response['endereco'],
+        email: response['email'],
+      );
+      String token = response['token'];
+
+      if (!mounted) return;
+
+      final admProvider = Provider.of<AuthProvider>(context, listen: false);
+      await admProvider.salvarToken(token, usuarioModel);
+
+      if (admProvider.isAuth) {
+        // O segredo: Use o Navigator após garantir que o contexto está estável
+        // Se o erro persistir, use o 'SchedulerBinding' ou um Future.microtask
+        Future.microtask(() {
+          if (!mounted) return;
+          Navigator.of(
+            // ignore: use_build_context_synchronously
+            context,
+          ).pushNamedAndRemoveUntil(
+            Rotas.home,
+            (route) => false,
+            arguments: {
+              'sacola': controller.state.sacola ?? [],
+              'valorTotal': valorTotal,
+            },
+          );
+        });
+      } else {
+        showError('Falha ao autenticar usuário');
+      }
+    } else {
+      showError('Falha ao autenticar usuário');
+    }
   }
 }

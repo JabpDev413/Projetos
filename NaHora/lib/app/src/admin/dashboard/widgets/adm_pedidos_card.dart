@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
+import 'package:nahora/app/src/admin/dashboard/models/adm_pedidos_model.dart';
 
 class AdmPedidosCard extends StatelessWidget {
   final ButtonStyle? styleButton;
@@ -12,6 +13,7 @@ class AdmPedidosCard extends StatelessWidget {
   final String? titleButton;
   final IconData? iconButton;
   final bool motorista;
+  final AdmPedidos pedidos;
   const AdmPedidosCard({
     super.key,
     this.styleButton,
@@ -21,6 +23,7 @@ class AdmPedidosCard extends StatelessWidget {
     this.titleButton,
     this.iconButton,
     required this.motorista,
+    required this.pedidos,
   });
 
   @override
@@ -38,7 +41,10 @@ class AdmPedidosCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("#1001", style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  pedidos.pedidoNumero.toString(),
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 Row(
                   children: [
                     Icon(

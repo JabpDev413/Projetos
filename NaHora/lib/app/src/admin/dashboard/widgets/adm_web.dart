@@ -3,11 +3,20 @@
 import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
+import 'package:nahora/app/src/admin/dashboard/models/adm_pedidos_model.dart';
 import 'package:nahora/app/src/admin/dashboard/widgets/adm_pedidos_card.dart';
 import 'package:nahora/app/src/admin/dashboard/widgets/adm_pedidos_column.dart';
 
 class AdmWeb extends StatelessWidget {
-  const AdmWeb({super.key});
+  final List<AdmPedidosModel> pedidosPendentes;
+  final List<AdmPedidosModel> pedidosPreparo;
+  final List<AdmPedidosModel> pedidosCaminho;
+  const AdmWeb({
+    super.key,
+    required this.pedidosPendentes,
+    required this.pedidosPreparo,
+    required this.pedidosCaminho,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +27,7 @@ class AdmWeb extends StatelessWidget {
         Expanded(
           child: AdmPedidosColumn(
             titulo: "Novos Pedidos",
-            quantidadePedidos: "1",
+            quantidadePedidos: pedidosPendentes.length.toString(),
             colorCard: ColorsConstants.buttonColor.withOpacity(0.1),
             childIcone: Icon(
               Icons.receipt_long,
@@ -29,8 +38,11 @@ class AdmWeb extends StatelessWidget {
             widget: SizedBox(
               height: context.percentHeight(0.9),
               child: ListView.builder(
-                itemCount: 3,
+                itemCount: pedidosPendentes.length,
                 itemBuilder: (context, index) {
+                  AdmPedidosModel pedidosModel = pedidosPendentes[index];
+                  List<AdmPedidos>? pedidosList = pedidosModel.pedidos;
+                  AdmPedidos pedidos = pedidosList![index];
                   return AdmPedidosCard(
                     styleButton: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all(
@@ -40,6 +52,7 @@ class AdmWeb extends StatelessWidget {
                     titleButton: "Aprovar",
                     iconButton: Icons.check,
                     motorista: false,
+                    pedidos: pedidos,
                   );
                 },
               ),
@@ -75,6 +88,7 @@ class AdmWeb extends StatelessWidget {
                         .restaurant_menu_sharp, // se o status for pronto muda o icone para o camião
                     isVisible: false,
                     motorista: false,
+                    pedidos: AdmPedidos(),
                   );
                 },
               ),
@@ -112,6 +126,7 @@ class AdmWeb extends StatelessWidget {
                         .check, // se o status for pronto muda o icone para o camião
                     isVisible: false,
                     motorista: true,
+                    pedidos: AdmPedidos(),
                   );
                 },
               ),

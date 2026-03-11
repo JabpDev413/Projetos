@@ -3,11 +3,12 @@ package jabp_dev.Delivery.api.repositorios;
 import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
 import jabp_dev.Delivery.api.entity.Pedido;
 import jabp_dev.Delivery.api.entity.Usuario;
+import jabp_dev.Delivery.api.enuns.StatusPedido;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -65,4 +66,12 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
     List<ClientePedidosResponse> buscarFavoritos(Long clienteId);
 
     Optional<Pedido> findByIdAndCliente(Long pedidoId, Usuario cliente);
+
+    @Query(value = """
+            SELECT
+            p.*
+            FROM Pedido_na p
+            WHERE p.status IN :statusLista
+            """,nativeQuery = true)
+    List<Pedido> findByStatus(List<String> statusLista);
 }

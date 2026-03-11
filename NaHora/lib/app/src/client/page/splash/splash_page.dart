@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/custom_images.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
 import 'package:nahora/app/src/admin/home/home_adm_page.dart';
+import 'package:nahora/app/src/admin/login/login_adm_page.dart';
 import 'package:nahora/app/src/client/page/home/home_page.dart';
+import 'package:nahora/app/src/provider/adm_provider.dart';
+import 'package:provider/provider.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -69,10 +72,17 @@ class _SplashPageState extends State<SplashPage> {
 
   Future<void> isWeb() async {
     if (kIsWeb) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const HomeAdmPage()),
-      );
+      if (Provider.of<AdmProvider>(context, listen: false).isAuth) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const HomeAdmPage()),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const LoginAdmPage()),
+        );
+      }
     } else {
       Navigator.pushReplacement(
         context,

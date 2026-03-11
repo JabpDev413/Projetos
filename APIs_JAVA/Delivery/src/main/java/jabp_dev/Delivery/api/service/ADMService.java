@@ -1,25 +1,28 @@
 package jabp_dev.Delivery.api.service;
 
-import jabp_dev.Delivery.api.dto.request.HomeSalvarCategoriasRequest;
-import jabp_dev.Delivery.api.dto.request.HomeSalvarProdutoRequest;
-import jabp_dev.Delivery.api.dto.request.HomeSalvarPromocaoRequest;
-import jabp_dev.Delivery.api.dto.request.MetodosPagamentoRequest;
+import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoPorStatusResponse;
+import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoProdutoResponse;
+import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoResponse;
 import jabp_dev.Delivery.api.entity.*;
-import jabp_dev.Delivery.api.exception.ErrorException;
+import jabp_dev.Delivery.api.enuns.StatusPedido;
+import jabp_dev.Delivery.api.repositorios.PedidoProdutoRepository;
 import jabp_dev.Delivery.api.repositorios.PedidoRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
 public class ADMService {
 
     private PedidoRepository pedidoRepository;
+    private PedidoProdutoRepository pedidoProdutoRepository;
 
 //    @Transactional
 //    public void salvarProduto(HomeSalvarProdutoRequest request) {
@@ -105,5 +108,44 @@ public class ADMService {
         pedido.setTempoEstimado("00:45");
         pedido.setDateSaida(LocalDateTime.now().plusMinutes(45));
         pedidoRepository.save(pedido);
+    }
+
+    public List<AdmPedidoPorStatusResponse> buscarPedidosAdmin(){
+        List<String> statusAlvo = List.of("Pendente", "Preparo", "Caminho","Pronto");
+        List<Pedido> pedidosDoBanco = pedidoRepository.findByStatus(statusAlvo);
+
+        // Agrupa (o filtro já foi feito no SQL)
+        return pedidosDoBanco.stream()
+                .collect(Collectors.groupingBy(Pedido::getStatus))
+                .entrySet().stream()
+                .map(entry -> new AdmPedidoPorStatusResponse(
+                        entry.getKey(),
+                        convertListPedidos(entry.getValue())
+                ))
+                .collect(Collectors.toList());
+    }
+
+    private List<AdmPedidoResponse> convertListPedidos(List<Pedido> pedido){
+        return pedido.stream().map(p -> new AdmPedidoResponse(
+                p.getId(),
+                p.getCodigo(),
+                p.getDataCriacao(),
+                p.getDateSaida(),
+                p.getDataCofirmacao(),
+                p.getEnderecoEntrega(),
+                p.getEntregador() != null ? p.getEntregador().getNome() : "Não atribuído",
+                p.getCliente().getNome(),
+                p.getTotal(),
+                convertProdutos(pedidoProdutoRepository.findAllById(Collections.singleton(p.getId())))
+        )).collect(Collectors.toList());
+    }
+
+    private List<AdmPedidoProdutoResponse> convertProdutos(List<PedidoProduto> itens) {
+        return itens.stream().map(item -> new AdmPedidoProdutoResponse(
+                item.getProduto().getId(),
+                item.getProduto().getNome(),
+                item.getQuantidade(),
+                item.getPreco()
+        )).collect(Collectors.toList());
     }
 }

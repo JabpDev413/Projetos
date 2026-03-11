@@ -1,22 +1,24 @@
 package jabp_dev.Delivery.api.controller;
 
-import jabp_dev.Delivery.api.dto.request.HomeSalvarCategoriasRequest;
-import jabp_dev.Delivery.api.dto.request.HomeSalvarProdutoRequest;
-import jabp_dev.Delivery.api.dto.request.HomeSalvarPromocaoRequest;
-import jabp_dev.Delivery.api.dto.request.MetodosPagamentoRequest;
+import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoPorStatusResponse;
+import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoResponse;
 import jabp_dev.Delivery.api.service.ADMService;
+import jabp_dev.Delivery.utils.UtilsService;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("/adm")
+@CrossOrigin(origins = "*", allowedHeaders = "*")
 public class ADMController {
 
     private ADMService admService;
+    private UtilsService utilsService;
 
 //    @PostMapping("/incluirProduto")
 //    public void salvarProduto(@RequestBody HomeSalvarProdutoRequest request){
@@ -56,8 +58,21 @@ public class ADMController {
 //        homeService.incluirMetodosPagamento(request);
 //    }
 
+    @GetMapping("/buscarPedidosAdm")
+    public List<AdmPedidoPorStatusResponse> buscarPedidosAdmin(){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/buscarPedidosAdm");
+        map.put("fileName", "admController");
+        map.put("parametros", "");
+        map.put("usuario", utilsService.getUsuario());
+        utilsService.gravarLogs(map);
+        return admService.buscarPedidosAdmin();
+    }
+
     @GetMapping("/aceitarPedido")
     public void aceitarPedido(@RequestParam Long pedidoId){
         admService.aceitarPedido(pedidoId);
     }
+
+
 }

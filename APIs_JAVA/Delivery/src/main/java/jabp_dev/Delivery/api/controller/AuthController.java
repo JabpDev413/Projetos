@@ -21,7 +21,11 @@ public class AuthController {
 
     @PostMapping("/register")
     public UsuarioResponse register(@RequestBody UsuarioRequest usuario){
-        System.out.println("---s----> "+usuario.senha());
         return authServices.register(usuario);
+    }
+
+    @PostMapping("/incluirADM")
+    public UsuarioResponse registrarAdm(@RequestBody UsuarioRequest request){
+        return authServices.registrarAdm(request);
     }
 }

@@ -91,4 +91,45 @@ public class AuthServices {
             throw new ErrorException("Não foi possível realizar o cadastro");
         }
     }
+
+    @Transactional
+    public UsuarioResponse registrarAdm(UsuarioRequest usuario){
+        if (usuario.nome().isEmpty()){
+            throw new ErrorException("Nome não informado");
+        }
+        if (usuario.email().isEmpty()){
+            throw new ErrorException("E-mail não informado");
+        }
+        if (usuario.endereco().isEmpty()){
+            throw new ErrorException("Endereço não informado");
+        }
+        if (usuario.senha().isEmpty()){
+            throw new ErrorException("Senha não informada");
+        }
+        Optional<Usuario> usuarioOptional = usuarioRepository.findByEmail(usuario.email());
+        if (usuarioOptional.isPresent()){
+            throw new ErrorException("E-mail já cadastrado");
+        }
+        String senha = passwordEncoder.encode(usuario.senha());
+        Usuario request = Usuario.builder()
+                .nome(usuario.nome())
+                .email(usuario.email())
+                .password(senha)
+                .telefone(usuario.telefone())
+                .adm(true)
+                .endereco(usuario.endereco())
+                .build();
+        Usuario response = usuarioRepository.save(request);
+        if (response.getId() > 0){
+            return new UsuarioResponse(
+                    response.getId(),
+                    response.getNome(),
+                    response.getEndereco(),
+                    response.getEmail(),
+                    utilsService.gerarToken(response.getEmail())
+            );
+        }else{
+            throw new ErrorException("Não foi possível realizar o cadastro");
+        }
+    }
 }

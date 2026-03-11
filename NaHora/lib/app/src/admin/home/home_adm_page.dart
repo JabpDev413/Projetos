@@ -1,12 +1,17 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:nahora/app/core/router/rotas.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/custom_icons.dart';
 import 'package:nahora/app/core/ui/style/custom_images.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
+import 'package:nahora/app/src/admin/categorias/categorias_page.dart';
 import 'package:nahora/app/src/admin/dashboard/dashboard_page.dart';
-import 'package:nahora/app/src/admin/models/adm_model.dart';
+import 'package:nahora/app/src/admin/perfil/adm_perfil_page.dart';
 import 'package:nahora/app/src/admin/produto/produto_page.dart';
+import 'package:nahora/app/src/client/models/usuario_model.dart';
+import 'package:nahora/app/src/provider/adm_provider.dart';
 import 'package:nahora/app/src/provider/web_socket_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -20,10 +25,13 @@ class HomeAdmPage extends StatefulWidget {
 class _HomeAdmPageState extends State<HomeAdmPage> {
   int selectedIndex = 0;
   int qtdeNotificacoes = 0;
-  final AdmModel _admModel = AdmModel();
+  UsuarioModel admModel = UsuarioModel();
   @override
   void initState() {
     super.initState();
+    setState(() {
+      admModel = Provider.of<AdmProvider>(context, listen: false).usuarioModel;
+    });
   }
 
   @override
@@ -103,10 +111,10 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                     padding: const EdgeInsets.all(8.0),
                     child: Row(
                       children: [
-                        CircleAvatar(radius: 20, child: Text("AD")),
+                        CircleAvatar(radius: 20, child: Text(getNome())),
                         const SizedBox(width: 5),
                         Text(
-                          "Admin",
+                          admModel.nome ?? "",
                           style: context.cusotomFontes.textExtraBold.copyWith(
                             fontSize: 16,
                           ),
@@ -161,10 +169,13 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(8.0),
+                  padding: const EdgeInsets.only(top: 8, left: 18),
                   child: Text(
                     'Menu',
-                    style: context.cusotomFontes.textBoldItalic,
+                    style: context.cusotomFontes.textBoldItalic.copyWith(
+                      fontSize: 20,
+                      color: ColorsConstants.primaryColor.withOpacity(0.7),
+                    ),
                   ),
                 ),
                 ListTile(
@@ -292,33 +303,29 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                   },
                 ),
                 ListTile(
-                  selected: selectedIndex == 4,
+                  // selected: selectedIndex == 4,
                   selectedColor: ColorsConstants.buttonColor,
                   title: Row(
                     children: [
                       Icon(
                         Icons.logout,
                         size: 20,
-                        color: selectedIndex == 4
-                            ? ColorsConstants.buttonColor
-                            : ColorsConstants.cardColor,
+                        color: ColorsConstants.appBarMeatColor,
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Dashboard',
+                        'Sair',
                         style: context.cusotomFontes.textRegular.copyWith(
-                          color: selectedIndex == 4
-                              ? ColorsConstants.buttonColor
-                              : ColorsConstants.cardColor,
+                          color: ColorsConstants.appBarMeatColor,
                         ),
                       ),
                     ],
                   ),
                   onTap: () {
-                    setState(() {
-                      selectedIndex = 0;
-                    });
-                    Navigator.pop(context);
+                    Provider.of<AdmProvider>(context, listen: false).logout();
+                    Navigator.of(
+                      context,
+                    ).pushNamedAndRemoveUntil(Rotas.loginAdm, (route) => false);
                   },
                 ),
               ],
@@ -326,7 +333,12 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
           ),
           body: IndexedStack(
             index: selectedIndex,
-            children: [DashboardPage(), ProdutoPage()],
+            children: [
+              DashboardPage(),
+              ProdutoPage(),
+              CategoriasPage(),
+              AdmPerfilPage(),
+            ],
           ),
         );
       },
@@ -334,18 +346,18 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
   }
 
   String getNome() {
-    if (_admModel.nome!.isEmpty) {
+    if (admModel.nome!.isEmpty) {
       return "";
     }
     String nomefinal = "";
-    List<String> nomes = _admModel.nome!.split(" ");
+    List<String> nomes = admModel.nome!.split(" ");
     if (nomes.length > 1) {
       nomefinal = '${nomes[0][0]}${nomes[nomes.length - 1][0]}';
     } else {
       try {
         nomefinal = nomes[0].substring(0, 2);
       } catch (e) {
-        nomefinal = _admModel.nome!;
+        nomefinal = admModel.nome!;
       }
     }
     return nomefinal;
