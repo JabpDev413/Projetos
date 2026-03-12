@@ -129,15 +129,11 @@ public class UtilsService {
     }
 
     public String getTokenForHeaders(WebSocketSession socketSession){
-        System.out.println("entrou token: ");
         String query = socketSession.getUri().getQuery();
-        System.out.println("pegou query: " + query);
         Map<String, String> param =   Arrays.stream(query.split("&"))
                 .map(p -> p.split("="))
                 .collect(Collectors.toMap(p -> p[0], p -> p[1]));
-        System.out.println("pegou param: " + param);
         String header = param.get("token");
-        System.out.println("pegou token: " + header);
         if (header.isEmpty()){
             throw new ErrorException("Sem permissão para enviar notficações");
         }

@@ -23,4 +23,52 @@ class DashboardRepository {
       throw CreateException.dioException(e);
     }
   }
+
+  Future<void> aceitarPedido(int pedidoId) async {
+    try {
+      await restClient.auth.dio.get(
+        "$path/aceitarPedido",
+        queryParameters: {"pedidoId": pedidoId},
+      );
+    } catch (e, s) {
+      log("ExceptionErrorAceitarPedido: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+
+  Future<void> pedidoPronto(int pedidoId) async {
+    try {
+      await restClient.auth.dio.get(
+        "$path/pedidoPronto",
+        queryParameters: {"pedidoId": pedidoId},
+      );
+    } catch (e, s) {
+      log("ExceptionErrorPedidoPronto: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+
+  Future<void> pedidoEntrega(int pedidoId) async {
+    try {
+      await restClient.auth.dio.get(
+        "$path/pedidoEntrega",
+        queryParameters: {"pedidoId": pedidoId},
+      );
+    } catch (e, s) {
+      log("ExceptionErrorPedidoPronto: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+
+  Future<void> pedidoCancelar(int pedidoId) async {
+    try {
+      await restClient.auth.dio.get(
+        "$path/pedidoCancelar",
+        queryParameters: {"pedidoId": pedidoId},
+      );
+    } catch (e, s) {
+      log("ExceptionErrorPedidoCancelar: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
 }

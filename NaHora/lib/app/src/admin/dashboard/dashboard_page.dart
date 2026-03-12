@@ -20,14 +20,10 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState
     extends BaseState<DashboardPage, DashboardController> {
-  List<AdmPedidosModel> pedidosPendentes = [];
-  List<AdmPedidosModel> pedidosPreparo = [];
-  List<AdmPedidosModel> pedidosCaminho = [];
   @override
-  void onReady() async {
+  void onReady() {
     super.onReady();
-    await controller.listarPedidos();
-    filtrarPedidos();
+    controller.listarPedidos();
   }
 
   @override
@@ -52,6 +48,28 @@ class _DashboardPageState
               );
             },
             builder: (context, state) {
+              List<AdmPedidos>? pedidosPendente = state.pedidos!
+                  .firstWhere(
+                    (pendente) => pendente.status == "Pendente",
+                    orElse: () => AdmPedidosModel(pedidos: []),
+                  )
+                  .pedidos;
+              List<AdmPedidos>? pedidosCaminho = state.pedidos!
+                  .firstWhere(
+                    (caminho) => caminho.status == "Caminho",
+                    orElse: () => AdmPedidosModel(pedidos: []),
+                  )
+                  .pedidos;
+              List<AdmPedidos>? pedidosPreparo = state.pedidos!
+                  .where(
+                    (grupo) =>
+                        grupo.status == "Preparo" || grupo.status == "Pronto",
+                  ) // Pega todos os grupos que batem
+                  .expand(
+                    (grupo) => grupo.pedidos ?? <AdmPedidos>[],
+                  ) // Junta as listas de pedidos de todos os grupos encontrados
+                  .toList();
+
               return SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
@@ -81,9 +99,10 @@ class _DashboardPageState
                               )
                             //! web ////////////////////////////////////////////
                             : AdmWeb(
-                                pedidosCaminho: pedidosPendentes,
-                                pedidosPendentes: pedidosPreparo,
-                                pedidosPreparo: pedidosCaminho,
+                                pedidosPendente: pedidosPendente,
+                                pedidosCaminho: pedidosCaminho,
+                                pedidosPreparo: pedidosPreparo,
+                                controller: controller,
                               ),
                       ),
                     ],
@@ -96,49 +115,4 @@ class _DashboardPageState
       },
     );
   }
-
-  void filtrarPedidos() {
-    setState(() {
-      pedidosPendentes = controller.state.pedidos!
-          .where((pedidos) => pedidos.status == "Pendente")
-          .toList();
-      pedidosPreparo = controller.state.pedidos!
-          .where(
-            (pedidos) =>
-                pedidos.status == "Preparo" || pedidos.status == "Pronto",
-          )
-          .toList();
-      pedidosCaminho = controller.state.pedidos!
-          .where((pedidos) => pedidos.status == "Caminho")
-          .toList();
-    });
-  }
 }
-
-
-// if (_value == "todos") {
-//       setState(() {
-//         pedidosModel = controller.state.pedidos;
-//       });
-//     } else if (_value == "andamento") {
-//       setState(() {
-//         pedidosModel = controller.state.pedidos
-//             ?.where(
-//               (pedido) =>
-//                   pedido.pedidoStatus == "Caminho" ||
-//                   pedido.pedidoStatus == "Preparo" ||
-//                   pedido.pedidoStatus == "Pendente",
-//             )
-//             .toList();
-//       });
-//     } else if (_value == "finalizados") {
-//       setState(() {
-//         pedidosModel = controller.state.pedidos
-//             ?.where(
-//               (pedido) =>
-//                   pedido.pedidoStatus == "Finalizado" ||
-//                   pedido.pedidoStatus == "Cancelado",
-//             )
-//             .toList();
-//       });
-//     }

@@ -1,0 +1,130 @@
+// ignore_for_file: deprecated_member_use
+
+import 'dart:convert';
+import 'dart:developer';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:nahora/app/core/env/env.dart';
+import 'package:nahora/app/core/ui/style/custom_colors.dart';
+import 'package:nahora/app/src/client/models/notificacao_request.dart';
+import 'package:nahora/app/src/provider/adm_provider.dart';
+import 'package:nahora/app/src/provider/local_notificacao_provider.dart';
+import 'package:overlay_support/overlay_support.dart';
+// 1. IMPORTAÇÃO UNIVERSAL (Remova a /io.dart)
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+class WebSocketChanelProvider extends ChangeNotifier {
+  // 2. USE O TIPO GENÉRICO
+  WebSocketChannel? _channel;
+
+  bool _connected = false;
+  final AdmProvider authProvider;
+  int _notificacoesSemVisualizar = 0;
+
+  WebSocketChanelProvider({required this.authProvider});
+
+  // Corrigido para retornar a variável real
+  bool get conectado => _connected;
+
+  Future<void> conectar() async {
+    // Evita abrir várias conexões se já estiver conectado
+    if (_connected) return;
+
+    final wsUrl =
+        "${Env.env["backend_ws_url"] ?? ""}?token=${authProvider.token}";
+
+    try {
+      // 3. CONSTRUTOR UNIVERSAL
+      // WebSocketChannel.connect funciona tanto em Web quanto Mobile automaticamente
+      _channel = WebSocketChannel.connect(Uri.parse(wsUrl));
+
+      _channel?.stream.asBroadcastStream().listen(
+        (event) {
+          log("event C");
+          Map<String, dynamic> response = jsonDecode(event);
+
+          if (response["status"] == "connected") {
+            _connected = true;
+            notifyListeners();
+          } else {
+            receberNotificacao(response);
+          }
+        },
+        onError: (error) {
+          log("event Error: $error");
+          _handleDisconnection();
+        },
+        onDone: () {
+          log("event D (Conexão fechada)");
+          _handleDisconnection();
+          // Tenta reconectar após 5 segundos
+          Future.delayed(const Duration(seconds: 5), () {
+            if (!_connected) conectar();
+          });
+        },
+      );
+    } catch (e) {
+      log("Erro ao inicializar socket: $e");
+      _handleDisconnection();
+    }
+  }
+
+  void _handleDisconnection() {
+    _connected = false;
+    _channel = null;
+    notifyListeners();
+  }
+
+  void receberNotificacao(final json) async {
+    showSimpleNotification(
+      position: NotificationPosition.top,
+
+      Text(
+        json["notificacao"] ?? "Nova notificação",
+        style: TextStyle(
+          color: ColorsConstants.black.withOpacity(0.8),
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      background: ColorsConstants.promocoesColor,
+    );
+
+    // Som de alerta (Pode não funcionar em alguns navegadores sem interação prévia)
+    SystemSound.play(SystemSoundType.alert);
+
+    _notificacoesSemVisualizar++;
+
+    // Notificação local de sistema
+    await LocalNotificacaoProvider.show(
+      title: json["notificacao"],
+      body: "",
+      payload: "",
+    );
+
+    notifyListeners();
+  }
+
+  Future<void> sendNotificacao() async {
+    // Verificação de segurança para Web
+    if (_channel != null && _connected) {
+      NotificacaoRequest request = NotificacaoRequest(
+        notificacao: "Novo pedido, acesse à aba de pedidos para aceitar.",
+        usuarioTo: "Admin",
+      );
+      _channel?.sink.add(request.toJson());
+    }
+  }
+
+  void desconectar() {
+    _channel?.sink.close();
+    _handleDisconnection();
+  }
+
+  int get notificacoesSemVisualizar => _notificacoesSemVisualizar;
+  set notificacao(int ntf) {
+    _notificacoesSemVisualizar = ntf;
+    notifyListeners();
+  }
+}

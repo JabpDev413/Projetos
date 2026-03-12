@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -28,17 +29,28 @@ public class AuthorizationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)throws ServletException, IOException {
+
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            response.setHeader("Access-Control-Allow-Origin", "*");
+            response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+            response.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+            response.setStatus(HttpServletResponse.SC_OK);
+            return; // Retorna OK sem pedir token para o navegador liberar a conexão
+        }
+
         String path = request.getServletPath();
         String header = request.getHeader("Authorization");
 
         if (path.startsWith(filter.getAuth()) ||
                 path.startsWith(filter.getMenu()) ||
+                path.startsWith("/notificacao") ||
                 path.startsWith("/public")
         ){
             filterChain.doFilter(request,response);
             return;
         }
-
+        System.out.println("path: " + path);
+        System.out.println("header: " + header);
         if (header == null || !header.startsWith("Bearer ")){
             throw new RuntimeException("Precisa realizar login");
         }

@@ -17,37 +17,40 @@ import 'package:nahora/app/src/client/page/perfil/perfil_router.dart';
 import 'package:nahora/app/src/client/page/registrar/registrar_router.dart';
 import 'package:nahora/app/src/client/page/sacola/sacola_router.dart';
 import 'package:nahora/app/src/client/page/splash/splash_page.dart';
+import 'package:overlay_support/overlay_support.dart';
 
 class NaHoraApp extends StatelessWidget {
   const NaHoraApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ApplicationBanding(
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ConfigTheme.lighTheme,
-        darkTheme: ConfigTheme.darkTheme,
-        themeMode: ThemeMode.dark,
-        initialRoute: Rotas.splash,
-        routes: {
-          Rotas.splash: (context) => const SplashPage(),
-          Rotas.home: (context) => HomeRouter.page(),
-          Rotas.menu: (context) => MenuRouter.page(),
-          Rotas.login: (context) => LoginRouter.page(),
-          Rotas.register: (context) => RegistrarRouter.page(),
-          Rotas.localizacao: (context) => const LocalizacaoPage(),
-          Rotas.sacola: (context) => SacolaRouter.page(),
-          Rotas.pagamento: (context) => PagamentoRouter.page(),
-          Rotas.pedidos: (context) => PedidosRouter.page(),
-          Rotas.favoritos: (context) => FavoritoRouter.page(),
-          Rotas.perfil: (context) => PerfilRouter.page(),
-          Rotas.notificacao: (context) => NotificacaoRouter.page(),
-          //!-------------------------------------------------------------------
-          Rotas.homeAdm: (context) => HomeAdmPage(),
-          Rotas.loginAdm: (context) => LoginAdmRouter.page(),
-          Rotas.dashboardPedidos: (context) => DashboardRouter.page(),
-        },
+    return OverlaySupport.global(
+      child: ApplicationBanding(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ConfigTheme.lighTheme,
+          darkTheme: ConfigTheme.darkTheme,
+          themeMode: ThemeMode.dark,
+          initialRoute: Rotas.splash,
+          routes: {
+            Rotas.splash: (context) => const SplashPage(),
+            Rotas.home: (context) => HomeRouter.page(),
+            Rotas.menu: (context) => MenuRouter.page(),
+            Rotas.login: (context) => LoginRouter.page(),
+            Rotas.register: (context) => RegistrarRouter.page(),
+            Rotas.localizacao: (context) => const LocalizacaoPage(),
+            Rotas.sacola: (context) => SacolaRouter.page(),
+            Rotas.pagamento: (context) => PagamentoRouter.page(),
+            Rotas.pedidos: (context) => PedidosRouter.page(),
+            Rotas.favoritos: (context) => FavoritoRouter.page(),
+            Rotas.perfil: (context) => PerfilRouter.page(),
+            Rotas.notificacao: (context) => NotificacaoRouter.page(),
+            //!-------------------------------------------------------------------
+            Rotas.homeAdm: (context) => HomeAdmPage(),
+            Rotas.loginAdm: (context) => LoginAdmRouter.page(),
+            Rotas.dashboardPedidos: (context) => DashboardRouter.page(),
+          },
+        ),
       ),
     );
   }

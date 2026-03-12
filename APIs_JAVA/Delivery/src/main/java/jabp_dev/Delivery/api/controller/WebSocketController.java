@@ -32,7 +32,6 @@ public class WebSocketController extends TextWebSocketHandler {
     @Override
     public void afterConnectionEstablished(WebSocketSession socketSession) throws IOException {
             String usuario = utilsService.getTokenForHeaders(socketSession);
-            System.out.println("Usuario: " + usuario);
             webSocketService.registrarUsuarioSession(usuario, socketSession);
             Map<String, String> connected = new HashMap<>();
             connected.put("status", "connected");

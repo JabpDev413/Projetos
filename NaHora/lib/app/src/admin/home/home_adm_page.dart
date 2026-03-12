@@ -12,7 +12,7 @@ import 'package:nahora/app/src/admin/perfil/adm_perfil_page.dart';
 import 'package:nahora/app/src/admin/produto/produto_page.dart';
 import 'package:nahora/app/src/client/models/usuario_model.dart';
 import 'package:nahora/app/src/provider/adm_provider.dart';
-import 'package:nahora/app/src/provider/web_socket_provider.dart';
+import 'package:nahora/app/src/provider/web_socket_chanel_provider.dart';
 import 'package:provider/provider.dart';
 
 class HomeAdmPage extends StatefulWidget {
@@ -29,6 +29,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
   @override
   void initState() {
     super.initState();
+
     setState(() {
       admModel = Provider.of<AdmProvider>(context, listen: false).usuarioModel;
     });
@@ -36,6 +37,11 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (Provider.of<AdmProvider>(context, listen: false).isAuth) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Provider.of<WebSocketChanelProvider>(context, listen: false).conectar();
+      });
+    }
     return LayoutBuilder(
       builder: (context, c) {
         if (c.maxWidth < 800) {
@@ -51,7 +57,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
             actions: [
               Row(
                 children: [
-                  Consumer<WebSocketProvider>(
+                  Consumer<WebSocketChanelProvider>(
                     builder: (_, value, state) {
                       qtdeNotificacoes = value.notificacoesSemVisualizar;
                       return Container(

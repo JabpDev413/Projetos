@@ -13,6 +13,7 @@ public record AdmPedidoResponse(
         String nomeMotorista,
         String nomeCliente,
         Double total,
+        Double textEntrega,
         List<AdmPedidoProdutoResponse> produtos
 
 ) {

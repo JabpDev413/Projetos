@@ -13,7 +13,8 @@ class AdmPedidosCard extends StatelessWidget {
   final String? titleButton;
   final IconData? iconButton;
   final bool motorista;
-  final AdmPedidos pedidos;
+  final AdmPedidos pedido;
+  final String status;
   const AdmPedidosCard({
     super.key,
     this.styleButton,
@@ -23,7 +24,8 @@ class AdmPedidosCard extends StatelessWidget {
     this.titleButton,
     this.iconButton,
     required this.motorista,
-    required this.pedidos,
+    required this.pedido,
+    required this.status,
   });
 
   @override
@@ -42,7 +44,7 @@ class AdmPedidosCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  pedidos.pedidoNumero.toString(),
+                  pedido.pedidoNumero.toString(),
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Row(
@@ -54,7 +56,14 @@ class AdmPedidosCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      "19:32",
+                      // status == "Pendente"
+                      //     ? "${pedido.dataCriacao!.hour.toString().padLeft(2, '0')}:${pedido.dataCriacao!.minute.toString().padLeft(2, '0')}"
+                      //     : status == "Preparo" || status == "Pronto"
+                      //     ? "${pedido.dataCofirmacao!.hour.toString().padLeft(2, '0')}:${pedido.dataCofirmacao!.minute.toString().padLeft(2, '0')}"
+                      //     : pedido.dataSaida != null
+                      //     ? "${pedido.dataSaida!.hour.toString().padLeft(2, '0')}:${pedido.dataSaida!.minute.toString().padLeft(2, '0')}"
+                      //     : "Ainda não saiu para entrega",
+                      _formatarHorario(status, pedido),
                       style: context.cusotomFontes.textItalic.copyWith(
                         fontSize: 14,
                         color: ColorsConstants.primaryColor.withOpacity(0.4),
@@ -67,8 +76,8 @@ class AdmPedidosCard extends StatelessWidget {
 
             const SizedBox(height: 8),
 
-            const Text(
-              "João Silva",
+            Text(
+              pedido.nomeCliente ?? "",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
 
@@ -78,14 +87,14 @@ class AdmPedidosCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "2x X-Burger Especial",
+                  pedido.produtos!.map((e) => "- ${e.produtoNome}").join("\n"),
                   style: context.cusotomFontes.textItalic.copyWith(
                     fontSize: 12,
                     color: ColorsConstants.primaryColor.withOpacity(0.4),
                   ),
                 ),
                 Text(
-                  "R\$ 89.90",
+                  "R\$ ${pedido.produtos!.map((e) => "${e.preco}").join("\n")}",
                   style: context.cusotomFontes.textItalic.copyWith(
                     fontSize: 12,
                     color: ColorsConstants.primaryColor.withOpacity(0.4),
@@ -93,15 +102,27 @@ class AdmPedidosCard extends StatelessWidget {
                 ),
               ],
             ),
-            Text(
-              "2x Refrigerante 600ml",
-              style: context.cusotomFontes.textItalic.copyWith(
-                fontSize: 12,
-                color: ColorsConstants.primaryColor.withOpacity(0.4),
-              ),
-            ),
-
             const Divider(),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "Taxa entrega",
+                  style: context.cusotomFontes.textItalic.copyWith(
+                    fontSize: 12,
+                    color: ColorsConstants.primaryColor.withOpacity(0.4),
+                  ),
+                ),
+                Text(
+                  "R\$ ${pedido.textEntrega ?? 0}",
+                  style: context.cusotomFontes.textItalic.copyWith(
+                    fontSize: 12,
+                    color: ColorsConstants.primaryColor.withOpacity(0.4),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -110,11 +131,16 @@ class AdmPedidosCard extends StatelessWidget {
                   "Total",
                   style: context.cusotomFontes.textItalic.copyWith(
                     fontSize: 13,
-                    color: ColorsConstants.primaryColor.withOpacity(0.4),
+                    color: const Color.fromARGB(
+                      255,
+                      31,
+                      48,
+                      74,
+                    ).withOpacity(0.4),
                   ),
                 ),
                 Text(
-                  "R\$ 72.80",
+                  "R\$ ${pedido.total}",
                   style: TextStyle(
                     color: ColorsConstants.laranja,
                     fontWeight: FontWeight.bold,
@@ -132,7 +158,7 @@ class AdmPedidosCard extends StatelessWidget {
                   color: ColorsConstants.primaryColor.withOpacity(0.4),
                 ),
                 Text(
-                  "Endereço do cliente",
+                  pedido.endereco ?? "Retirarda na loja",
                   style: context.cusotomFontes.textItalic.copyWith(
                     fontSize: 12,
                     color: ColorsConstants.primaryColor.withOpacity(0.4),
@@ -215,5 +241,29 @@ class AdmPedidosCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatarHorario(String? status, dynamic pedido) {
+    DateTime? data;
+    if (status == "Pendente") {
+      data = pedido.dataCriacao;
+    } else if (status == "Preparo" || status == "Pronto") {
+      data = pedido.dataCofirmacao;
+    } else {
+      data = pedido.dataSaida;
+    }
+
+    // Se a data que escolhemos acima for nula, retornamos o texto de aviso
+    if (data == null) {
+      return status == "Caminho"
+          ? "Ainda não saiu para entrega"
+          : "Horário não registrado";
+    }
+
+    // Se não for nula, formatamos com segurança
+    final hora = data.hour.toString().padLeft(2, '0');
+    final minuto = data.minute.toString().padLeft(2, '0');
+
+    return "$hora:$minuto";
   }
 }

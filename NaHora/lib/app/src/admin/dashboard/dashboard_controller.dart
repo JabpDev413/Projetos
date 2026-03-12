@@ -23,4 +23,72 @@ class DashboardController extends Cubit<DashboardState> {
       );
     }
   }
+
+  Future<void> aceitar(int pedidoId) async {
+    try {
+      emit(state.copyWith(status: DashboardStatus.loading));
+
+      await _repository.aceitarPedido(pedidoId);
+
+      emit(state.copyWith(status: DashboardStatus.success));
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: DashboardStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> pronto(int pedidoId) async {
+    try {
+      emit(state.copyWith(status: DashboardStatus.loading));
+
+      await _repository.pedidoPronto(pedidoId);
+
+      emit(state.copyWith(status: DashboardStatus.success));
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: DashboardStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> entrega(int pedidoId) async {
+    try {
+      emit(state.copyWith(status: DashboardStatus.loading));
+
+      await _repository.pedidoEntrega(pedidoId);
+
+      emit(state.copyWith(status: DashboardStatus.success));
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: DashboardStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> cancelar(int pedidoId) async {
+    try {
+      emit(state.copyWith(status: DashboardStatus.loading));
+
+      await _repository.pedidoCancelar(pedidoId);
+
+      emit(state.copyWith(status: DashboardStatus.success));
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: DashboardStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+    }
+  }
 }

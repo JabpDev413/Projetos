@@ -26,6 +26,7 @@ import 'package:nahora/app/src/client/page/sacola/sacola_controller.dart';
 import 'package:nahora/app/src/client/page/sacola/sacola_repository.dart';
 import 'package:nahora/app/src/provider/adm_provider.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
+import 'package:nahora/app/src/provider/web_socket_chanel_provider.dart';
 import 'package:nahora/app/src/provider/web_socket_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -153,6 +154,12 @@ class ApplicationBanding extends StatelessWidget {
               ),
             ),
             //!---------------------------------ADM---------------------------//
+            ChangeNotifierProvider(
+              create: (context) => WebSocketChanelProvider(
+                authProvider: AdmProvider(sharedPreferences: snapshot.data!),
+              ),
+            ),
+
             BlocProvider(
               create: (context) => LoginAdmController(
                 LoginRepository(restClient: context.read<RestClient>()),

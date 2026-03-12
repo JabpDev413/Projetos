@@ -99,17 +99,6 @@ public class ADMService {
 //        }
 //    }
 
-    @Transactional
-    public void aceitarPedido(Long pedidoId){
-        Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
-        Pedido pedido = pedidoOptional.get();
-        pedido.setDataCofirmacao(LocalDateTime.now());
-        pedido.setStatus("Preparo");
-        pedido.setTempoEstimado("00:45");
-        pedido.setDateSaida(LocalDateTime.now().plusMinutes(45));
-        pedidoRepository.save(pedido);
-    }
-
     public List<AdmPedidoPorStatusResponse> buscarPedidosAdmin(){
         List<String> statusAlvo = List.of("Pendente", "Preparo", "Caminho","Pronto");
         List<Pedido> pedidosDoBanco = pedidoRepository.findByStatus(statusAlvo);
@@ -130,13 +119,14 @@ public class ADMService {
                 p.getId(),
                 p.getCodigo(),
                 p.getDataCriacao(),
-                p.getDateSaida(),
                 p.getDataCofirmacao(),
+                p.getDateSaida(),
                 p.getEnderecoEntrega(),
                 p.getEntregador() != null ? p.getEntregador().getNome() : "Não atribuído",
                 p.getCliente().getNome(),
                 p.getTotal(),
-                convertProdutos(pedidoProdutoRepository.findAllById(Collections.singleton(p.getId())))
+                p.getTaxaEntrega(),
+                convertProdutos(pedidoProdutoRepository.findByPedido(p))
         )).collect(Collectors.toList());
     }
 
@@ -147,5 +137,33 @@ public class ADMService {
                 item.getQuantidade(),
                 item.getPreco()
         )).collect(Collectors.toList());
+    }
+
+
+    @Transactional
+    public void aceitarPedido(Long pedidoId){
+        Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
+        Pedido pedido = pedidoOptional.get();
+        pedido.setDataCofirmacao(LocalDateTime.now());
+        pedido.setStatus("Preparo");
+        pedido.setTempoEstimado("00:45");
+        pedidoRepository.save(pedido);
+    }
+
+    @Transactional
+    public void pedidoPronto(Long pedidoId){
+        Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
+        Pedido pedido = pedidoOptional.get();
+        pedido.setStatus("Pronto");
+        pedidoRepository.save(pedido);
+    }
+
+    @Transactional
+    public void pedidoEntrega(Long pedidoId){
+        Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
+        Pedido pedido = pedidoOptional.get();
+        pedido.setDateSaida(LocalDateTime.now());
+        pedido.setStatus("Caminho");
+        pedidoRepository.save(pedido);
     }
 }

@@ -62,6 +62,7 @@ class AdmPedidos {
   String? nomeMotorista;
   String? nomeCliente;
   double? total;
+  double? textEntrega;
   List<AdmProdutos>? produtos;
   AdmPedidos({
     this.pedidoId,
@@ -74,6 +75,7 @@ class AdmPedidos {
     this.nomeCliente,
     this.total,
     this.produtos,
+    this.textEntrega,
   });
 
   AdmPedidos copyWith({
@@ -87,6 +89,7 @@ class AdmPedidos {
     String? nomeCliente,
     double? total,
     List<AdmProdutos>? produtos,
+    double? textEntrega,
   }) {
     return AdmPedidos(
       pedidoId: pedidoId ?? this.pedidoId,
@@ -99,6 +102,7 @@ class AdmPedidos {
       nomeCliente: nomeCliente ?? this.nomeCliente,
       total: total ?? this.total,
       produtos: produtos ?? this.produtos,
+      textEntrega: textEntrega ?? this.textEntrega,
     );
   }
 
@@ -114,6 +118,7 @@ class AdmPedidos {
       'nomeCliente': nomeCliente,
       'total': total,
       'produtos': produtos?.map((x) => x.toMap()).toList(),
+      'textEntrega': textEntrega,
     };
   }
 
@@ -124,13 +129,21 @@ class AdmPedidos {
           ? map['pedidoNumero'] as int
           : null,
       dataCriacao: map['dataCriacao'] != null
-          ? DateTime.parse(map['dataCriacao'])
+          ? (map['dataCriacao'] is int
+                ? DateTime.fromMillisecondsSinceEpoch(map['dataCriacao'])
+                : DateTime.parse(map['dataCriacao'].toString()))
           : null,
+
       dataCofirmacao: map['dataCofirmacao'] != null
-          ? DateTime.parse(map['dataCofirmacao'])
+          ? (map['dataCofirmacao'] is int
+                ? DateTime.fromMillisecondsSinceEpoch(map['dataCofirmacao'])
+                : DateTime.parse(map['dataCofirmacao'].toString()))
           : null,
+
       dataSaida: map['dataSaida'] != null
-          ? DateTime.parse(map['dataSaida'])
+          ? (map['dataSaida'] is int
+                ? DateTime.fromMillisecondsSinceEpoch(map['dataSaida'])
+                : DateTime.parse(map['dataSaida'].toString()))
           : null,
       endereco: map['endereco'] != null ? map['endereco'] as String : null,
       nomeMotorista: map['nomeMotorista'] != null
@@ -145,6 +158,7 @@ class AdmPedidos {
               map['produtos'].map((x) => AdmProdutos.fromMap(x)),
             )
           : [],
+      textEntrega: map['textEntrega'] ?? 0.0,
     );
   }
 
@@ -155,7 +169,7 @@ class AdmPedidos {
 
   @override
   String toString() {
-    return 'AdmPedidos(pedidoId: $pedidoId, pedidoNumero: $pedidoNumero, dataCriacao: $dataCriacao, dataCofirmacao: $dataCofirmacao, dataSaida: $dataSaida, endereco: $endereco, nomeMotorista: $nomeMotorista, nomeCliente: $nomeCliente, total: $total, produtos: $produtos)';
+    return 'AdmPedidos(pedidoId: $pedidoId, pedidoNumero: $pedidoNumero, dataCriacao: $dataCriacao, dataCofirmacao: $dataCofirmacao, dataSaida: $dataSaida, endereco: $endereco, nomeMotorista: $nomeMotorista, nomeCliente: $nomeCliente, total: $total, produtos: $produtos, textEntrega: $textEntrega)';
   }
 
   @override
@@ -171,7 +185,8 @@ class AdmPedidos {
         other.nomeMotorista == nomeMotorista &&
         other.nomeCliente == nomeCliente &&
         other.total == total &&
-        listEquals(other.produtos, produtos);
+        listEquals(other.produtos, produtos) &&
+        other.textEntrega == textEntrega;
   }
 
   @override
@@ -185,7 +200,8 @@ class AdmPedidos {
         nomeMotorista.hashCode ^
         nomeCliente.hashCode ^
         total.hashCode ^
-        produtos.hashCode;
+        produtos.hashCode ^
+        textEntrega.hashCode;
   }
 }
 

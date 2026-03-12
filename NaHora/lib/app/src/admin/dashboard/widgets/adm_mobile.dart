@@ -39,7 +39,8 @@ class AdmMobile extends StatelessWidget {
                   titleButton: "Aprovar",
                   iconButton: Icons.check,
                   motorista: false,
-                  pedidos: AdmPedidos(),
+                  pedido: AdmPedidos(),
+                  status: "",
                 );
               },
             ),
@@ -72,7 +73,8 @@ class AdmMobile extends StatelessWidget {
                       .restaurant_menu_sharp, // se o status for pronto muda o icone para o camião
                   isVisible: false,
                   motorista: false,
-                  pedidos: AdmPedidos(),
+                  pedido: AdmPedidos(),
+                  status: "",
                 );
               },
             ),
@@ -107,7 +109,8 @@ class AdmMobile extends StatelessWidget {
                       .check, // se o status for pronto muda o icone para o camião
                   isVisible: false,
                   motorista: true,
-                  pedidos: AdmPedidos(),
+                  pedido: AdmPedidos(),
+                  status: "",
                 );
               },
             ),

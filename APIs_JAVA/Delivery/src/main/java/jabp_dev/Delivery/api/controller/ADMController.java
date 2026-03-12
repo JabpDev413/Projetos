@@ -74,5 +74,15 @@ public class ADMController {
         admService.aceitarPedido(pedidoId);
     }
 
+    @GetMapping("/pedidoPronto")
+    public void pedidoPronto(@RequestParam Long pedidoId){
+        admService.pedidoPronto(pedidoId);
+    }
+
+    @GetMapping("/pedidoEntrega")
+    public void pedidoEntrega(@RequestParam Long pedidoId){
+        admService.pedidoEntrega(pedidoId);
+    }
+
 
 }

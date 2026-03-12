@@ -3,19 +3,22 @@
 import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
+import 'package:nahora/app/src/admin/dashboard/dashboard_controller.dart';
 import 'package:nahora/app/src/admin/dashboard/models/adm_pedidos_model.dart';
 import 'package:nahora/app/src/admin/dashboard/widgets/adm_pedidos_card.dart';
 import 'package:nahora/app/src/admin/dashboard/widgets/adm_pedidos_column.dart';
 
 class AdmWeb extends StatelessWidget {
-  final List<AdmPedidosModel> pedidosPendentes;
-  final List<AdmPedidosModel> pedidosPreparo;
-  final List<AdmPedidosModel> pedidosCaminho;
+  final List<AdmPedidos>? pedidosPendente;
+  final List<AdmPedidos>? pedidosCaminho;
+  final List<AdmPedidos>? pedidosPreparo;
+  final DashboardController controller;
   const AdmWeb({
     super.key,
-    required this.pedidosPendentes,
-    required this.pedidosPreparo,
-    required this.pedidosCaminho,
+    this.pedidosPendente,
+    this.pedidosCaminho,
+    this.pedidosPreparo,
+    required this.controller,
   });
 
   @override
@@ -27,7 +30,7 @@ class AdmWeb extends StatelessWidget {
         Expanded(
           child: AdmPedidosColumn(
             titulo: "Novos Pedidos",
-            quantidadePedidos: pedidosPendentes.length.toString(),
+            quantidadePedidos: pedidosPendente!.length.toString(),
             colorCard: ColorsConstants.buttonColor.withOpacity(0.1),
             childIcone: Icon(
               Icons.receipt_long,
@@ -38,11 +41,9 @@ class AdmWeb extends StatelessWidget {
             widget: SizedBox(
               height: context.percentHeight(0.9),
               child: ListView.builder(
-                itemCount: pedidosPendentes.length,
+                itemCount: pedidosPendente!.length,
                 itemBuilder: (context, index) {
-                  AdmPedidosModel pedidosModel = pedidosPendentes[index];
-                  List<AdmPedidos>? pedidosList = pedidosModel.pedidos;
-                  AdmPedidos pedidos = pedidosList![index];
+                  AdmPedidos? pedidosItem = pedidosPendente![index];
                   return AdmPedidosCard(
                     styleButton: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all(
@@ -52,7 +53,20 @@ class AdmWeb extends StatelessWidget {
                     titleButton: "Aprovar",
                     iconButton: Icons.check,
                     motorista: false,
-                    pedidos: pedidos,
+                    pedido: pedidosItem,
+                    status: "Pendente",
+                    onPressed: () async {
+                      await controller.aceitar(pedidosItem.pedidoId ?? 0);
+                      // Future.delayed(
+                      //   Duration(seconds: 1),
+                      //   () async =>
+                      // );
+                      await controller.listarPedidos();
+                    },
+                    onPressedCancelar: () async {
+                      await controller.cancelar(pedidosItem.pedidoId ?? 0);
+                      await controller.listarPedidos();
+                    },
                   );
                 },
               ),
@@ -64,7 +78,7 @@ class AdmWeb extends StatelessWidget {
         Expanded(
           child: AdmPedidosColumn(
             titulo: "Em preparo",
-            quantidadePedidos: "1",
+            quantidadePedidos: pedidosPreparo!.length.toString(),
 
             colorCard: Colors.blue.withOpacity(0.1),
             childIcone: Icon(
@@ -76,19 +90,46 @@ class AdmWeb extends StatelessWidget {
             widget: SizedBox(
               height: context.percentHeight(0.9),
               child: ListView.builder(
-                itemCount: 5,
+                itemCount: pedidosPreparo!.length,
                 itemBuilder: (context, index) {
+                  AdmPedidos? pedidosItem = pedidosPreparo![index];
+
+                  final grupoDoPedido = controller.state.pedidos?.firstWhere(
+                    (grupo) =>
+                        grupo.pedidos?.any(
+                          (p) => p.pedidoId == pedidosItem.pedidoId,
+                        ) ??
+                        false,
+                    orElse: () => AdmPedidosModel(status: "Desconhecido"),
+                  );
+
+                  final String statusAtual = grupoDoPedido?.status ?? "";
+
+                  Color corBotao = statusAtual == "Pronto"
+                      ? Colors.green
+                      : Colors.blue;
+                  String textoBotao = statusAtual == "Pronto"
+                      ? "Saiu para entrega"
+                      : "Marcar como pronto";
+
                   return AdmPedidosCard(
                     styleButton: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all(Colors.blue),
+                      backgroundColor: WidgetStateProperty.all(corBotao),
                     ),
                     titleButton:
-                        "Marcar como pronto", //se o status for pronto muda para "Publicar para entrega",
-                    iconButton: Icons
-                        .restaurant_menu_sharp, // se o status for pronto muda o icone para o camião
+                        textoBotao, //se o status for pronto muda para "Publicar para entrega",
+                    iconButton: statusAtual != "Pronto"
+                        ? Icons.restaurant_menu_sharp
+                        : Icons
+                              .delivery_dining_outlined, // se o status for pronto muda o icone para o camião
                     isVisible: false,
                     motorista: false,
-                    pedidos: AdmPedidos(),
+                    pedido: pedidosItem,
+                    status: "Preparo",
+                    onPressed: () async {
+                      await controller.pronto(pedidosItem.pedidoId ?? 0);
+                      await controller.listarPedidos();
+                    },
                   );
                 },
               ),
@@ -99,7 +140,7 @@ class AdmWeb extends StatelessWidget {
         //! ENTREGA //////////////////////////////////////////
         Expanded(
           child: AdmPedidosColumn(
-            quantidadePedidos: "1",
+            quantidadePedidos: pedidosCaminho!.length.toString(),
             titulo: "Saiu para Entrega",
 
             colorCard: ColorsConstants.appBarColor.withOpacity(0.1),
@@ -112,8 +153,9 @@ class AdmWeb extends StatelessWidget {
             widget: SizedBox(
               height: context.percentHeight(0.9),
               child: ListView.builder(
-                itemCount: 3,
+                itemCount: pedidosCaminho!.length,
                 itemBuilder: (context, index) {
+                  AdmPedidos? pedidosItem = pedidosCaminho![index];
                   return AdmPedidosCard(
                     styleButton: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all(
@@ -126,7 +168,12 @@ class AdmWeb extends StatelessWidget {
                         .check, // se o status for pronto muda o icone para o camião
                     isVisible: false,
                     motorista: true,
-                    pedidos: AdmPedidos(),
+                    pedido: pedidosItem,
+                    status: "Caminho",
+                    onPressed: () async {
+                      await controller.entrega(pedidosItem.pedidoId ?? 0);
+                      await controller.listarPedidos();
+                    },
                   );
                 },
               ),

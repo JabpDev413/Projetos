@@ -19,6 +19,7 @@ import 'package:nahora/app/src/client/page/pagamento/pagamento_controller.dart';
 import 'package:nahora/app/src/client/page/pagamento/pagamento_state.dart';
 import 'package:nahora/app/src/client/page/pagamento/widgets/metodos_pagamento_field.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
+import 'package:nahora/app/src/provider/web_socket_provider.dart';
 import 'package:provider/provider.dart';
 
 class PagamentoPage extends StatefulWidget {
@@ -104,6 +105,10 @@ class _PagamentoPageState
             loaded: hideLoader,
             refresh: hideLoader,
             success: () {
+              Provider.of<WebSocketProvider>(
+                context,
+                listen: false,
+              ).sendNotificacao();
               Navigator.of(
                 context,
               ).pushNamedAndRemoveUntil(Rotas.home, (route) => false);
@@ -467,7 +472,7 @@ class _PagamentoPageState
                       children: [
                         Text('Total', style: context.cusotomFontes.textBold),
                         const SizedBox(width: 15),
-                        Text("R\$ ${total.toString()}"),
+                        Text("R\$ ${total.toStringAsFixed(2)}"),
                       ],
                     ),
                   ),
