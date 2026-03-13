@@ -4,6 +4,8 @@ import 'package:nahora/app/core/rest_client/rest_client.dart';
 import 'package:nahora/app/src/admin/dashboard/dashboard_controller.dart';
 import 'package:nahora/app/src/admin/dashboard/dashboard_repository.dart';
 import 'package:nahora/app/src/admin/login/login_adm_controller.dart';
+import 'package:nahora/app/src/admin/produto/produto_controller.dart';
+import 'package:nahora/app/src/admin/produto/produto_repository.dart';
 import 'package:nahora/app/src/client/page/favorito/favorito_controller.dart';
 import 'package:nahora/app/src/client/page/favorito/favorito_repository.dart';
 import 'package:nahora/app/src/client/page/home/home_controller.dart';
@@ -170,10 +172,19 @@ class ApplicationBanding extends StatelessWidget {
                 DashboardRepository(restClient: context.read<RestClient>()),
               ),
             ),
+            BlocProvider(
+              create: (context) => ProdutoController(
+                ProdutoRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
             //todos-----------------------------------------------------------//
             Provider(
               create: (context) =>
                   DashboardRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  ProdutoRepository(restClient: context.read<RestClient>()),
             ),
           ],
           child: child,

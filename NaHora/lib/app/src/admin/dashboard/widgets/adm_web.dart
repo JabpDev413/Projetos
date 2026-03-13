@@ -13,12 +13,14 @@ class AdmWeb extends StatelessWidget {
   final List<AdmPedidos>? pedidosCaminho;
   final List<AdmPedidos>? pedidosPreparo;
   final DashboardController controller;
+  final String textBusca;
   const AdmWeb({
     super.key,
     this.pedidosPendente,
     this.pedidosCaminho,
     this.pedidosPreparo,
     required this.controller,
+    required this.textBusca,
   });
 
   @override
@@ -50,6 +52,11 @@ class AdmWeb extends StatelessWidget {
                         ColorsConstants.laranja,
                       ),
                     ),
+                    estaDestacado:
+                        textBusca.isNotEmpty &&
+                        pedidosItem.pedidoNumero.toString().contains(
+                          textBusca,
+                        ), // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     titleButton: "Aprovar",
                     iconButton: Icons.check,
                     motorista: false,
@@ -116,6 +123,11 @@ class AdmWeb extends StatelessWidget {
                     styleButton: ButtonStyle(
                       backgroundColor: WidgetStateProperty.all(corBotao),
                     ),
+                    estaDestacado:
+                        textBusca.isNotEmpty &&
+                        pedidosItem.pedidoNumero.toString().contains(
+                          textBusca,
+                        ), //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     titleButton:
                         textoBotao, //se o status for pronto muda para "Publicar para entrega",
                     iconButton: statusAtual != "Pronto"
@@ -127,7 +139,12 @@ class AdmWeb extends StatelessWidget {
                     pedido: pedidosItem,
                     status: "Preparo",
                     onPressed: () async {
-                      await controller.pronto(pedidosItem.pedidoId ?? 0);
+                      if (statusAtual != "Pronto") {
+                        await controller.pronto(pedidosItem.pedidoId ?? 0);
+                      } else {
+                        await controller.entrega(pedidosItem.pedidoId ?? 0);
+                      }
+
                       await controller.listarPedidos();
                     },
                   );
@@ -162,6 +179,11 @@ class AdmWeb extends StatelessWidget {
                         ColorsConstants.appBarColor,
                       ),
                     ),
+                    estaDestacado:
+                        textBusca.isNotEmpty &&
+                        pedidosItem.pedidoNumero.toString().contains(
+                          textBusca,
+                        ), //!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     titleButton:
                         "Finalizar Entrega", //se o status for pronto muda para "Publicar para entrega",
                     iconButton: Icons
@@ -171,7 +193,7 @@ class AdmWeb extends StatelessWidget {
                     pedido: pedidosItem,
                     status: "Caminho",
                     onPressed: () async {
-                      await controller.entrega(pedidosItem.pedidoId ?? 0);
+                      await controller.finalizar(pedidosItem.pedidoId ?? 0);
                       await controller.listarPedidos();
                     },
                   );

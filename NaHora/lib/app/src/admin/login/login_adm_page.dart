@@ -22,7 +22,7 @@ class LoginAdmPage extends StatefulWidget {
 }
 
 class _LoginAdmPageState extends BaseState<LoginAdmPage, LoginAdmController> {
-  bool passwordVisibility = false;
+  bool passwordVisibility = true;
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final emailFocus = FocusNode();

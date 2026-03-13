@@ -2,6 +2,7 @@ package jabp_dev.Delivery.api.controller;
 
 import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoPorStatusResponse;
 import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoResponse;
+import jabp_dev.Delivery.api.dto.response.adm.ProdutosCategoriasResponse;
 import jabp_dev.Delivery.api.service.ADMService;
 import jabp_dev.Delivery.utils.UtilsService;
 import lombok.AllArgsConstructor;
@@ -82,6 +83,21 @@ public class ADMController {
     @GetMapping("/pedidoEntrega")
     public void pedidoEntrega(@RequestParam Long pedidoId){
         admService.pedidoEntrega(pedidoId);
+    }
+
+    @GetMapping("/pedidoCancelar")
+    public void pedidoCancelar(@RequestParam Long pedidoId){
+        admService.pedidoCancelar(pedidoId);
+    }
+
+    @GetMapping("/pedidoFinalizar")
+    public void pedidoFinalizar(@RequestParam Long pedidoId){
+        admService.pedidoFinalizar(pedidoId);
+    }
+
+    @GetMapping("/listarProdutosCategorias")
+    public ProdutosCategoriasResponse listarProdutosCategorias(){
+        return admService.listarProdutosCategorias();
     }
 
 

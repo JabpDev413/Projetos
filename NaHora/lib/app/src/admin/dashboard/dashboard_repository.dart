@@ -71,4 +71,16 @@ class DashboardRepository {
       throw CreateException.dioException(e);
     }
   }
+
+  Future<void> pedidoFinalizar(int pedidoId) async {
+    try {
+      await restClient.auth.dio.get(
+        "$path/pedidoFinalizar",
+        queryParameters: {"pedidoId": pedidoId},
+      );
+    } catch (e, s) {
+      log("ExceptionErrorPedidoCancelar: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
 }

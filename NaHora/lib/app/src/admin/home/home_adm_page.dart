@@ -337,15 +337,16 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
               ],
             ),
           ),
-          body: IndexedStack(
-            index: selectedIndex,
-            children: [
-              DashboardPage(),
-              ProdutoPage(),
-              CategoriasPage(),
-              AdmPerfilPage(),
-            ],
-          ),
+          body: _buildPage(selectedIndex),
+          // IndexedStack(
+          //   index: selectedIndex,
+          //   children: [
+          //     DashboardPage(),
+          //     ProdutoPage(),
+          //     CategoriasPage(),
+          //     AdmPerfilPage(),
+          //   ],
+          // ),
         );
       },
     );
@@ -367,5 +368,20 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
       }
     }
     return nomefinal;
+  }
+
+  Widget _buildPage(int index) {
+    switch (index) {
+      case 0:
+        return DashboardPage(); // Vai rodar o initState toda vez
+      case 1:
+        return ProdutoPage();
+      case 2:
+        return CategoriasPage();
+      case 3:
+        return AdmPerfilPage();
+      default:
+        return DashboardPage();
+    }
   }
 }

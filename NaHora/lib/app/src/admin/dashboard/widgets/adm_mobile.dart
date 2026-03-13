@@ -36,6 +36,7 @@ class AdmMobile extends StatelessWidget {
                       ColorsConstants.laranja,
                     ),
                   ),
+                  estaDestacado: false,
                   titleButton: "Aprovar",
                   iconButton: Icons.check,
                   motorista: false,
@@ -67,6 +68,7 @@ class AdmMobile extends StatelessWidget {
                   styleButton: ButtonStyle(
                     backgroundColor: WidgetStateProperty.all(Colors.blue),
                   ),
+                  estaDestacado: false,
                   titleButton:
                       "Marcar como pronto", //se o status for pronto muda para "Publicar para entrega",
                   iconButton: Icons
@@ -103,6 +105,7 @@ class AdmMobile extends StatelessWidget {
                       ColorsConstants.appBarColor,
                     ),
                   ),
+                  estaDestacado: false,
                   titleButton:
                       "Finalizar Entrega", //se o status for pronto muda para "Publicar para entrega",
                   iconButton: Icons

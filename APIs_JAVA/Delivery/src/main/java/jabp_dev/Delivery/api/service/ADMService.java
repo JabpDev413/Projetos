@@ -1,18 +1,17 @@
 package jabp_dev.Delivery.api.service;
 
-import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoPorStatusResponse;
-import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoProdutoResponse;
-import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoResponse;
+import jabp_dev.Delivery.api.dto.response.adm.ProdutosResponse;
+import jabp_dev.Delivery.api.dto.response.adm.*;
 import jabp_dev.Delivery.api.entity.*;
-import jabp_dev.Delivery.api.enuns.StatusPedido;
+import jabp_dev.Delivery.api.repositorios.CategoriaRepository;
 import jabp_dev.Delivery.api.repositorios.PedidoProdutoRepository;
 import jabp_dev.Delivery.api.repositorios.PedidoRepository;
+import jabp_dev.Delivery.api.repositorios.ProdutoRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -23,6 +22,8 @@ public class ADMService {
 
     private PedidoRepository pedidoRepository;
     private PedidoProdutoRepository pedidoProdutoRepository;
+    private ProdutoRepository produtoRepository;
+    private CategoriaRepository categoriaRepository;
 
 //    @Transactional
 //    public void salvarProduto(HomeSalvarProdutoRequest request) {
@@ -165,5 +166,33 @@ public class ADMService {
         pedido.setDateSaida(LocalDateTime.now());
         pedido.setStatus("Caminho");
         pedidoRepository.save(pedido);
+    }
+
+    @Transactional
+    public void pedidoFinalizar(Long pedidoId){
+        Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
+        Pedido pedido = pedidoOptional.get();
+        pedido.setDateSaida(LocalDateTime.now());
+        pedido.setStatus("Finalizado");
+        pedidoRepository.save(pedido);
+    }
+
+    @Transactional
+    public void pedidoCancelar(Long pedidoId){
+        Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
+        Pedido pedido = pedidoOptional.get();
+        pedido.setDateSaida(LocalDateTime.now());
+        pedido.setStatus("Cancelado");
+        pedidoRepository.save(pedido);
+    }
+
+    public ProdutosCategoriasResponse listarProdutosCategorias(){
+        List<ProdutosResponse> produtos = produtoRepository.buscarProdutos();
+        List<CategoriasResponse> categorias = categoriaRepository.buscarCategorias();
+
+        return new ProdutosCategoriasResponse(
+                produtos,
+                categorias
+        );
     }
 }

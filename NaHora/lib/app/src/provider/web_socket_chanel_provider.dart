@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nahora/app/core/env/env.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
+import 'package:nahora/app/src/admin/dashboard/dashboard_controller.dart';
 import 'package:nahora/app/src/client/models/notificacao_request.dart';
 import 'package:nahora/app/src/provider/adm_provider.dart';
 import 'package:nahora/app/src/provider/local_notificacao_provider.dart';
@@ -17,6 +19,9 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 class WebSocketChanelProvider extends ChangeNotifier {
   // 2. USE O TIPO GENÉRICO
   WebSocketChannel? _channel;
+
+  final _controller = StreamController<void>.broadcast();
+  Stream<void> get atualizarDashboardStream => _controller.stream;
 
   bool _connected = false;
   final AdmProvider authProvider;
@@ -102,6 +107,7 @@ class WebSocketChanelProvider extends ChangeNotifier {
       body: "",
       payload: "",
     );
+    _controller.add(null);
 
     notifyListeners();
   }
@@ -115,6 +121,10 @@ class WebSocketChanelProvider extends ChangeNotifier {
       );
       _channel?.sink.add(request.toJson());
     }
+  }
+
+  Future<void> atualizar(DashboardController controller) async {
+    await controller.listarPedidos();
   }
 
   void desconectar() {

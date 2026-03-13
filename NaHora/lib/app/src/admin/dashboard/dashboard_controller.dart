@@ -91,4 +91,21 @@ class DashboardController extends Cubit<DashboardState> {
       );
     }
   }
+
+  Future<void> finalizar(int pedidoId) async {
+    try {
+      emit(state.copyWith(status: DashboardStatus.loading));
+
+      await _repository.pedidoFinalizar(pedidoId);
+
+      emit(state.copyWith(status: DashboardStatus.success));
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: DashboardStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+    }
+  }
 }

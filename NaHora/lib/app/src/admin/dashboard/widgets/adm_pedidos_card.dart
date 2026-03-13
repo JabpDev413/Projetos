@@ -15,6 +15,7 @@ class AdmPedidosCard extends StatelessWidget {
   final bool motorista;
   final AdmPedidos pedido;
   final String status;
+  final bool estaDestacado;
   const AdmPedidosCard({
     super.key,
     this.styleButton,
@@ -26,13 +27,23 @@ class AdmPedidosCard extends StatelessWidget {
     required this.motorista,
     required this.pedido,
     required this.status,
+    required this.estaDestacado,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: estaDestacado
+              ? ColorsConstants.cardColor
+              : ColorsConstants.black,
+          width: 5,
+        ),
+      ),
       margin: const EdgeInsets.only(bottom: 16),
       color: ColorsConstants.black,
       child: Padding(
