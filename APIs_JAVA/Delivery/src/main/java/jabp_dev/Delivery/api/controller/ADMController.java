@@ -1,5 +1,8 @@
 package jabp_dev.Delivery.api.controller;
 
+import jabp_dev.Delivery.api.dto.request.HomeSalvarProdutoRequest;
+import jabp_dev.Delivery.api.dto.request.HomeSalvarPromocaoRequest;
+import jabp_dev.Delivery.api.dto.response.adm.AdmEditarProdutoRequest;
 import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoPorStatusResponse;
 import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoResponse;
 import jabp_dev.Delivery.api.dto.response.adm.ProdutosCategoriasResponse;
@@ -21,16 +24,16 @@ public class ADMController {
     private ADMService admService;
     private UtilsService utilsService;
 
-//    @PostMapping("/incluirProduto")
-//    public void salvarProduto(@RequestBody HomeSalvarProdutoRequest request){
-//        Map<String, Object> map = new LinkedHashMap<>();
-//        map.put("methodName", "/incluirProduto");
-//        map.put("fileName", "homeController");
-//        map.put("parametros", request.toString());
-//        map.put("usuario", null);
-//        utilsService.gravarLogs(map);
-//        homeService.salvarProduto(request);
-//    }
+    @PostMapping("/incluirProduto")
+    public void salvarProduto(@RequestBody HomeSalvarProdutoRequest request){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/incluirProduto");
+        map.put("fileName", "homeController");
+        map.put("parametros", request.nome());
+        map.put("usuario", utilsService.getUsuario());
+        utilsService.gravarLogs(map);
+        admService.salvarProduto(request);
+    }
 //
 //    @PostMapping("/incluirCategoria")
 //    public void salvarCategorias(@RequestBody HomeSalvarCategoriasRequest request){
@@ -43,16 +46,49 @@ public class ADMController {
 //        homeService.salvarCategorias(request);
 //    }
 //
-//    @PostMapping("/incluirPromocao")
-//    public void salvarPromocao(@RequestBody HomeSalvarPromocaoRequest request){
-//        Map<String, Object> map = new LinkedHashMap<>();
-//        map.put("methodName", "/incluirPromocao");
-//        map.put("fileName", "homeController");
-//        map.put("parametros", request.toString());
-//        map.put("usuario", null);
-//        utilsService.gravarLogs(map);
-//        homeService.incluirPromocao(request);
-//    }
+    @PostMapping("/incluirPromocao")
+    public void salvarPromocao(@RequestBody HomeSalvarPromocaoRequest request){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/incluirPromocao");
+        map.put("fileName", "homeController");
+        map.put("parametros", request.produto().toString());
+        map.put("usuario", utilsService.getUsuario());
+        utilsService.gravarLogs(map);
+        admService.incluirPromocao(request);
+    }
+
+    @PostMapping("/editarProduto")
+    public void editarProduto(@RequestBody AdmEditarProdutoRequest request){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/editarProduto");
+        map.put("fileName", "admController");
+        map.put("parametros", request.id().toString());
+        map.put("usuario", utilsService.getUsuario());
+        utilsService.gravarLogs(map);
+        admService.editarProduto(request);
+    }
+
+    @GetMapping("/inativarProduto")
+    public void inativarProduto(@RequestParam Long produtoId){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/inativarProduto");
+        map.put("fileName", "admController");
+        map.put("parametros", produtoId.toString());
+        map.put("usuario", utilsService.getUsuario());
+        utilsService.gravarLogs(map);
+        admService.inativarProduto(produtoId);
+    }
+
+    @DeleteMapping("/deletarProduto")
+    public void deletarProduto(@RequestParam Long produtoId){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/deletarProduto");
+        map.put("fileName", "admController");
+        map.put("parametros", produtoId.toString());
+        map.put("usuario", utilsService.getUsuario());
+        utilsService.gravarLogs(map);
+        admService.deletarProduto(produtoId);
+    }
 
 //    @PostMapping("/incluirMetodosPagamentos")
 //    public void incluirMetodosPagamento(@RequestBody MetodosPagamentoRequest request){

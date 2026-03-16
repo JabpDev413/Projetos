@@ -2,6 +2,8 @@ package jabp_dev.Delivery.api.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "Produto_Na")
@@ -10,6 +12,12 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@SQLDelete(sql = """
+UPDATE Produto_Na
+SET excluido = true
+WHERE id = ?
+""")
+@SQLRestriction("excluido = false")
 public class Produto {
 
     @Id
@@ -36,6 +44,9 @@ public class Produto {
 
     @Column(name = "um")
     private String um;
+
+    @Column(name = "excluido",columnDefinition = "boolean default false",nullable = false)
+    private Boolean excluido;
 
     @ManyToOne
     @JoinColumn(name = "categoria")

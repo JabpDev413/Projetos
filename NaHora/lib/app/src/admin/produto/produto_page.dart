@@ -1,12 +1,20 @@
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: use_build_context_synchronously, deprecated_member_use
+
+import 'dart:convert';
+import 'dart:developer';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:nahora/app/core/ui/base/base_state.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
 import 'package:nahora/app/src/admin/categorias/models/adm_categorias_model.dart';
+import 'package:nahora/app/src/admin/produto/models/adm_produto_request.dart';
+import 'package:nahora/app/src/admin/produto/models/adm_produtos_model.dart';
+import 'package:nahora/app/src/admin/produto/models/adm_promocao_request.dart';
 import 'package:nahora/app/src/admin/produto/produto_controller.dart';
 import 'package:nahora/app/src/admin/produto/produto_state.dart';
 import 'package:nahora/app/src/admin/produto/widgets/adm_produto.dart';
@@ -22,15 +30,46 @@ class ProdutoPage extends StatefulWidget {
 
 class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
   bool ativo = true;
+  bool produtoPromocao = false;
+  String valueSelecionado = "todas";
+  final pesqusiaController = TextEditingController();
 
-  List<AdmProduto> produtos = [];
-  List<AdmCategoriasModel> categorias = [];
-  List<AdmProduto> sugestoes = [];
+  final nomeController = TextEditingController();
+  final descricaoController = TextEditingController();
+  final precoController = TextEditingController();
+  final tamanhoController = TextEditingController();
+  final unidadeController = TextEditingController();
+  final precoPromocional = TextEditingController();
+  int categoriaController = 0;
+  bool ativoController = true;
+
+  List<AdmProdutosModel> sugestoes = [];
+
+  Uint8List? fotoSelecionada;
+  String? fotoBase64;
+  final ImagePicker _picker = ImagePicker();
 
   @override
-  void onReady() {
+  void onReady() async {
     super.onReady();
-    controller.listarProdutosCategorias();
+    await controller.listarProdutosCategorias();
+    setState(() {
+      sugestoes = controller.state.itens!.produtos!;
+    });
+  }
+
+  @override
+  void dispose() {
+    pesqusiaController.dispose();
+    nomeController.dispose();
+    descricaoController.dispose();
+    precoController.dispose();
+    tamanhoController.dispose();
+    unidadeController.dispose();
+    fotoSelecionada!.clear();
+    precoPromocional.dispose();
+    fotoBase64 = "";
+    super.dispose();
   }
 
   @override
@@ -101,10 +140,69 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
                                 showDialog(
                                   context: context,
                                   builder: (context) {
-                                    return AdmShowDialog(
-                                      titleDialog: "Novo Produto",
-                                      titleButton: "Criar Produto",
-                                      widgets: [WidgestProdutoDialog()],
+                                    return StatefulBuilder(
+                                      builder: (context, asyncSnapshot) {
+                                        return AdmShowDialog(
+                                          titleDialog: "Novo Produto",
+                                          titleButton: "Criar Produto",
+                                          widgets: [
+                                            WidgestProdutoDialog(
+                                              ativoController: ativoController,
+                                              categoriaController:
+                                                  categoriaController,
+                                              categorias:
+                                                  state.itens?.categorias ?? [],
+                                              descricaoController:
+                                                  descricaoController,
+                                              nomeController: nomeController,
+                                              precoController: precoController,
+                                              tamanhoController:
+                                                  tamanhoController,
+                                              unidadeController:
+                                                  unidadeController,
+                                              onChangedAtivo: (value) {
+                                                asyncSnapshot(() {
+                                                  ativoController = value;
+                                                });
+                                              },
+                                              onChangedCategoria: (value) {
+                                                asyncSnapshot(() {
+                                                  // categoriaSeliconada =
+                                                  //     value ?? "";
+                                                  categoriaController =
+                                                      value ?? 0;
+                                                });
+                                              },
+                                              fotoSelecionada: fotoSelecionada,
+                                              onTapImage: () async {
+                                                final response =
+                                                    await escolherFoto();
+                                                if (response != null) {
+                                                  asyncSnapshot(() {
+                                                    fotoSelecionada =
+                                                        response; // para exibir na tela
+                                                    fotoBase64 = base64Encode(
+                                                      response,
+                                                    ); // para enviar para a API
+                                                  });
+                                                  log("foto api: $fotoBase64");
+                                                }
+                                              },
+                                              produtoPromocao: produtoPromocao,
+                                              precoPromocional:
+                                                  precoPromocional,
+                                              onChangedPromocao: (value) {
+                                                asyncSnapshot(() {
+                                                  produtoPromocao = value;
+                                                });
+                                              },
+                                            ),
+                                          ],
+                                          onConfirma: () async {
+                                            await salvarProduto();
+                                          },
+                                        );
+                                      },
                                     );
                                   },
                                 );
@@ -146,6 +244,10 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
                                   prefixIcon: Icon(Icons.search),
                                 ),
                                 cursorHeight: 15,
+                                controller: pesqusiaController,
+                                onChanged: (value) {
+                                  pesquisar(value);
+                                },
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -168,7 +270,8 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
                               ),
                               child: DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(
-                                  value: "todas",
+                                  value: valueSelecionado,
+
                                   dropdownColor: ColorsConstants.letrasColor,
                                   icon: Icon(
                                     Icons.keyboard_arrow_down,
@@ -179,21 +282,38 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
                                     color: ColorsConstants.primaryColor,
                                     fontSize: 14,
                                   ),
-                                  items: const [
+                                  items: [
                                     DropdownMenuItem(
-                                      value: "todas",
-                                      child: Text("Todas Categorias"),
+                                      value:
+                                          "todas", // Valor vazio para representar "Todas"
+                                      child: Text("Todas as categorias"),
                                     ),
-                                    DropdownMenuItem(
-                                      value: "carnes",
-                                      child: Text("Carnes"),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: "sushi",
-                                      child: Text("Sushi"),
-                                    ),
+                                    ...(state.itens?.categorias ?? []).map((
+                                      item,
+                                    ) {
+                                      return DropdownMenuItem(
+                                        value: item.nome,
+                                        child: Text(item.nome ?? ""),
+                                      );
+                                    }),
                                   ],
-                                  onChanged: (value) {},
+
+                                  onChanged: (value) {
+                                    if (value != "todas") {
+                                      setState(() {
+                                        valueSelecionado = value ?? "";
+                                        sugestoes = state.itens!.produtos!
+                                            .where(
+                                              (item) => item.categoria == value,
+                                            )
+                                            .toList();
+                                      });
+                                    } else {
+                                      setState(() {
+                                        sugestoes = state.itens?.produtos ?? [];
+                                      });
+                                    }
+                                  },
                                 ),
                               ),
                             ),
@@ -201,12 +321,22 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
                         ),
                         const SizedBox(height: 14),
                         AdmProduto(
-                          produtos: state.produtos!.produtos ?? [],
+                          // produtos: state.itens!.produtos ?? [],
+                          produtos: sugestoes,
 
-                          onChangedAtivo: (value) {
-                            setState(() {
-                              ativo = !ativo;
-                            });
+                          onChangedAtivo: (value, id) async {
+                            await controller.inativarProduto(id);
+                            buscarProdutos();
+                          },
+                          onPressedPromocao: (value, promo) async {
+                            ativarPromocao(value, promo);
+                          },
+                          onPressedEdit: (produto) {
+                            editarProduto(produto);
+                          },
+                          onPressedDelete: (produto) async {
+                            await controller.deletarProduto(produto);
+                            buscarProdutos();
                           },
                         ),
                       ],
@@ -214,6 +344,318 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
                   ),
                 ),
               ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void pesquisar(String value) {
+    if (value.isNotEmpty) {
+      if (valueSelecionado == "todas") {
+        setState(() {
+          sugestoes = (controller.state.itens?.produtos ?? [])
+              .where((p) => p.nome!.toLowerCase().contains(value.toLowerCase()))
+              .toList();
+        });
+      } else {
+        setState(() {
+          sugestoes = (controller.state.itens?.produtos ?? [])
+              .where(
+                (p) =>
+                    p.nome!.toLowerCase().contains(value.toLowerCase()) &&
+                    p.categoria == valueSelecionado,
+              )
+              .toList();
+        });
+      }
+    } else if (valueSelecionado == "todas") {
+      setState(() {
+        sugestoes = (controller.state.itens?.produtos ?? []);
+      });
+    } else {
+      setState(() {
+        sugestoes = (controller.state.itens?.produtos ?? [])
+            .where((p) => p.categoria == valueSelecionado)
+            .toList();
+      });
+    }
+  }
+
+  Future<Uint8List?> escolherFoto() async {
+    final XFile? imagem = await _picker.pickImage(source: ImageSource.gallery);
+    if (imagem != null) {
+      final bytes = await imagem.readAsBytes();
+
+      return bytes;
+    } else {
+      return null;
+    }
+    // if (!mounted) return;
+    // Navigator.of(context).pop();
+  }
+
+  Future<void> salvarProduto() async {
+    if (nomeController.text.isEmpty) {
+      showInfo("Nome do produto obrigatorio");
+      return;
+    }
+    if (descricaoController.text.isEmpty) {
+      showInfo("Descrição do produto obrigatoria");
+      return;
+    }
+    if (precoController.text.isEmpty) {
+      showInfo("Preço do produto obrigatorio");
+      return;
+    }
+    if (categoriaController == 0) {
+      showInfo("Categoria obrigatoria");
+      return;
+    }
+    if (tamanhoController.text.isEmpty) {
+      showInfo("Tamanho do produto obrigatorio");
+      return;
+    }
+    if (unidadeController.text.isEmpty) {
+      showInfo("Unidade do produto obrigatoria");
+      return;
+    }
+    AdmProdutoRequest request = AdmProdutoRequest(
+      id: 0,
+      foto: fotoBase64,
+      nome: nomeController.text,
+      descricao: descricaoController.text,
+      preco: double.tryParse(precoController.text) ?? 0.0,
+      tamanho: double.tryParse(tamanhoController.text) ?? 0.0,
+      um: unidadeController.text,
+      categoria: categoriaController,
+      promocao: produtoPromocao,
+      precoPromocional: double.tryParse(precoPromocional.text) ?? 0.0,
+      ativo: ativoController,
+    );
+
+    final response = await controller.incluirProduto(request);
+    if (response) {
+      await controller.listarProdutosCategorias();
+      setState(() {
+        sugestoes = controller.state.itens!.produtos!;
+      });
+      limparCampos();
+      Navigator.of(context).pop();
+    } else {
+      return;
+    }
+  }
+
+  void limparCampos() {
+    fotoBase64 == '';
+    categoriaController = 0;
+    produtoPromocao = false;
+    fotoSelecionada?.clear();
+    nomeController.clear();
+    descricaoController.clear();
+    precoController.clear();
+    tamanhoController.clear();
+    unidadeController.clear();
+    precoPromocional.clear();
+  }
+
+  void buscarProdutos() async {
+    await controller.listarProdutosCategorias();
+    setState(() {
+      sugestoes = controller.state.itens!.produtos!;
+    });
+  }
+
+  Future<void> editarProduto(AdmProdutosModel produto) async {
+    AdmCategoriasModel cat = controller.state.itens!.categorias!.firstWhere(
+      (c) => c.nome == produto.categoria,
+      orElse: () => AdmCategoriasModel(id: 0, nome: "Não encontrada"),
+    );
+    setState(() {
+      ativoController = produto.ativo ?? false;
+      categoriaController = cat.id ?? 0;
+      descricaoController.text = produto.descricao ?? "";
+      nomeController.text = produto.nome ?? "";
+      precoController.text = produto.preco.toString();
+      tamanhoController.text = produto.quantidade.toString();
+      unidadeController.text = produto.um ?? "";
+      produtoPromocao = produto.promocao ?? false;
+      precoPromocional.text = produto.precoPromocao.toString();
+    });
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, asyncSnapshot) {
+            return AdmShowDialog(
+              titleDialog: "Editar Produto",
+              titleButton: "Salvar Alterações",
+              widgets: [
+                WidgestProdutoDialog(
+                  ativoController: ativoController,
+                  categoriaController: categoriaController,
+                  categorias: controller.state.itens?.categorias ?? [],
+
+                  descricaoController: descricaoController,
+                  nomeController: nomeController, //
+                  precoController: precoController, //
+                  tamanhoController: tamanhoController,
+                  unidadeController: unidadeController,
+                  onChangedAtivo: (value) {
+                    asyncSnapshot(() {
+                      ativoController = value;
+                    });
+                  },
+                  onChangedCategoria: (value) {
+                    asyncSnapshot(() {
+                      // categoriaSeliconada =
+                      //     value ?? "";
+                      categoriaController = value ?? 0;
+                    });
+                  },
+                  fotoSelecionada: fotoSelecionada,
+                  onTapImage: () async {
+                    final response = await escolherFoto();
+                    if (response != null) {
+                      asyncSnapshot(() {
+                        fotoSelecionada = response; // para exibir na tela
+                        fotoBase64 = base64Encode(
+                          response,
+                        ); // para enviar para a API
+                      });
+                    }
+                  },
+                  produtoPromocao: produtoPromocao,
+                  precoPromocional: precoPromocional,
+                  onChangedPromocao: (value) {
+                    asyncSnapshot(() {
+                      produtoPromocao = value;
+                    });
+                  },
+                ),
+              ],
+              onConfirma: () async {
+                AdmProdutoRequest request = AdmProdutoRequest(
+                  id: produto.id,
+                  foto: fotoBase64,
+                  nome: nomeController.text,
+                  descricao: descricaoController.text,
+                  preco: double.tryParse(precoController.text) ?? 0.0,
+                  tamanho: double.tryParse(tamanhoController.text) ?? 0.0,
+                  um: unidadeController.text,
+                  categoria: categoriaController,
+                  promocao: produtoPromocao,
+                  precoPromocional:
+                      double.tryParse(precoPromocional.text) ?? 0.0,
+                  ativo: ativoController,
+                );
+
+                final response = await controller.editarProduto(request);
+                if (response) {
+                  await controller.listarProdutosCategorias();
+                  limparCampos();
+                  setState(() {
+                    sugestoes = controller.state.itens!.produtos!;
+                  });
+
+                  Navigator.of(context).pop();
+                  return;
+                } else {
+                  return;
+                }
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void ativarPromocao(AdmProdutosModel value, bool promo) async {
+    precoPromocional.clear();
+    if (promo) {
+      AdmPromocaoRequest request = AdmPromocaoRequest(
+        produto: value.id,
+        ativa: !promo,
+        preco: double.tryParse(precoPromocional.text) ?? 0.0,
+      );
+      final response = await controller.inativarPromocao(request);
+      if (response) {
+        buscarProdutos();
+        return;
+      }
+    }
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, asyncSnapshot) {
+            return AdmShowDialog(
+              titleDialog: "Colocar em promoção",
+              titleButton: "Ativar Promoção",
+              widgets: [
+                Column(
+                  children: [
+                    Container(
+                      width: context.percentWidth(0.4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: ColorsConstants.black.withOpacity(0.4),
+                        border: Border.all(
+                          color: ColorsConstants.primaryColor.withOpacity(0.4),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              value.nome ?? "",
+                              style: TextStyle(fontSize: 16),
+                            ),
+                            Text(
+                              "Preço atual: R\$ ${value.preco}",
+                              style: TextStyle(
+                                color: ColorsConstants.primaryColor.withOpacity(
+                                  0.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      decoration: InputDecoration(
+                        labelText: "Preço Promocional",
+                      ),
+                      controller: precoPromocional,
+                    ),
+                  ],
+                ),
+              ],
+              onConfirma: () async {
+                if (precoPromocional.text.isEmpty) {
+                  showInfo("Informe o preço promocional");
+                  return;
+                }
+                AdmPromocaoRequest request = AdmPromocaoRequest(
+                  produto: value.id,
+                  ativa: !promo,
+                  preco: double.tryParse(precoPromocional.text) ?? 0.0,
+                );
+
+                final response = await controller.inativarPromocao(request);
+                if (response) {
+                  buscarProdutos();
+                  Navigator.of(context).pop();
+                }
+              },
             );
           },
         );

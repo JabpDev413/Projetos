@@ -36,7 +36,7 @@ public class HomeService {
 
     public HomeDataResponse listarProdutosAtivosEPromocoes() {
 
-        List<Produto> produtos = produtoRepository.findByAtivoTrue();
+        List<Produto> produtos = produtoRepository.findByAtivoTrueAndExcluidoFalse();
         List<Promocoes> promocoes = promocoesRepository.findAll();
 
         Map<String, List<ProdutoResponse>> agrupados = new LinkedHashMap<>();

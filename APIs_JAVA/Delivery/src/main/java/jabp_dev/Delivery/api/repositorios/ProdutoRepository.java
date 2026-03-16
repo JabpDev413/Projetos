@@ -10,7 +10,7 @@ import java.util.List;
 
 @Repository
 public interface ProdutoRepository extends JpaRepository<Produto, Long> {
-    List<Produto> findByAtivoTrue();
+    List<Produto> findByAtivoTrueAndExcluidoFalse();
 
     @Query(value = """
             select
@@ -27,6 +27,7 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
             FROM Produto_na p
             LEFT JOIN Promocoes_Na pp ON p.id = pp.produto
             LEFT JOIN Categoria_na c ON p.categoria = c.id
+            WHERE p.excluido = false
             """,nativeQuery = true)
     List<ProdutosResponse> buscarProdutos();
 }

@@ -6,9 +6,10 @@ import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 import 'package:nahora/app/src/admin/produto/models/adm_produtos_model.dart';
 
 class AdmProduto extends StatelessWidget {
-  final Function()? onPressedEdit;
-  final Function()? onPressedDelete;
-  final Function(bool)? onChangedAtivo;
+  final Function(AdmProdutosModel)? onPressedEdit;
+  final Function(int)? onPressedDelete;
+  final Function(bool, int)? onChangedAtivo;
+  final Function(AdmProdutosModel, bool)? onPressedPromocao;
   final List<AdmProdutosModel> produtos;
   const AdmProduto({
     super.key,
@@ -16,6 +17,7 @@ class AdmProduto extends StatelessWidget {
     this.onPressedDelete,
     this.onChangedAtivo,
     required this.produtos,
+    this.onPressedPromocao,
   });
 
   @override
@@ -196,7 +198,7 @@ class AdmProduto extends StatelessWidget {
                         Visibility(
                           visible: produto.promocao == true,
                           child: Text(
-                            "R\$ ${produto.preco}",
+                            "R\$ ${produto.precoPromocao}",
                             style: context.cusotomFontes.textBold.copyWith(
                               fontSize: 16,
                               color: ColorsConstants.laranja,
@@ -235,7 +237,12 @@ class AdmProduto extends StatelessWidget {
                     children: [
                       IconButton(
                         padding: EdgeInsets.all(0),
-                        onPressed: onPressedEdit,
+                        onPressed: () {
+                          onPressedPromocao?.call(
+                            produto,
+                            produto.promocao ?? false,
+                          );
+                        },
                         icon: Icon(
                           produto.promocao == false
                               ? Icons.local_offer_outlined
@@ -248,7 +255,9 @@ class AdmProduto extends StatelessWidget {
                       ),
                       IconButton(
                         padding: EdgeInsets.all(0),
-                        onPressed: onPressedEdit,
+                        onPressed: () {
+                          onPressedEdit?.call(produto);
+                        },
                         icon: Icon(
                           Icons.edit,
                           size: 20,
@@ -262,12 +271,16 @@ class AdmProduto extends StatelessWidget {
                           activeThumbColor: ColorsConstants.black,
                           activeTrackColor: ColorsConstants.laranja,
                           value: produto.ativo ?? true,
-                          onChanged: onChangedAtivo,
+                          onChanged: (value) {
+                            onChangedAtivo?.call(value, produto.id ?? 0);
+                          },
                         ),
                       ),
                       IconButton(
                         padding: EdgeInsets.all(0),
-                        onPressed: onPressedDelete,
+                        onPressed: () {
+                          onPressedDelete?.call(produto.id ?? 0);
+                        },
                         icon: Icon(
                           Icons.delete_forever_outlined,
                           size: 20,

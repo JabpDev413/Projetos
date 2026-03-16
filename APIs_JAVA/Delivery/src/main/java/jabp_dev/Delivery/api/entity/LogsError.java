@@ -24,7 +24,7 @@ public class LogsError {
     @Column(name = "status")
     private Integer status;
 
-    @Column(name = "error",length = 500)
+    @Column(name = "error",length = 1500)
     private String error;
 
     @Column(name = "fileName")

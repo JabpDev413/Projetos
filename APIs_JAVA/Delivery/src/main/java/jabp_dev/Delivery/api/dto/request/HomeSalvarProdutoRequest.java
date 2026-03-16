@@ -1,13 +1,19 @@
 package jabp_dev.Delivery.api.dto.request;
 
 public record HomeSalvarProdutoRequest(
+        String foto,
         String nome,
         String descricao,
-        Boolean ativo,
-        String image,
-        Double quantidade,
-        Long categoria,
         Double preco,
-        String um
+        Double tamanho,
+        String um,
+        Long categoria,
+        Boolean promocao,
+        Double precoPromocional,
+        Boolean ativo
+
+
+
+
 ) {
 }

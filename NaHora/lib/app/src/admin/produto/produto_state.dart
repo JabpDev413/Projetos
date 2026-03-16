@@ -9,28 +9,28 @@ enum ProdutosStatus { initial, loading, loaded, refresh, failure, success }
 class ProdutosState {
   final ProdutosStatus status;
   final String? errorMessage;
-  final AdmProdutosCategorias? produtos;
+  final AdmProdutosCategorias? itens;
 
   ProdutosState.initial()
     : status = ProdutosStatus.initial,
       errorMessage = null,
-      produtos = AdmProdutosCategorias();
+      itens = AdmProdutosCategorias();
 
-  ProdutosState({required this.status, this.errorMessage, this.produtos});
+  ProdutosState({required this.status, this.errorMessage, this.itens});
 
   ProdutosState copyWith({
     ProdutosStatus? status,
     String? errorMessage,
-    AdmProdutosCategorias? produtos,
+    AdmProdutosCategorias? itens,
   }) {
     return ProdutosState(
       status: status ?? this.status,
       errorMessage: errorMessage ?? this.errorMessage,
-      produtos: produtos ?? this.produtos,
+      itens: itens ?? this.itens,
     );
   }
 
   List<Object?> get props {
-    return [status, errorMessage, produtos];
+    return [status, errorMessage, itens];
   }
 }

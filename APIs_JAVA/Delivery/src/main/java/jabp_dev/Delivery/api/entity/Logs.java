@@ -28,7 +28,7 @@ public class Logs {
     @Column(name = "fileName")
     private String fileName;
 
-    @Column(name = "parametros",length = 500)
+    @Column(name = "parametros",length = 1500)
     private String parametros;
 
     @ManyToOne

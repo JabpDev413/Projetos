@@ -1,17 +1,20 @@
 package jabp_dev.Delivery.api.service;
 
+import jabp_dev.Delivery.api.dto.request.HomeSalvarProdutoRequest;
+import jabp_dev.Delivery.api.dto.request.HomeSalvarPromocaoRequest;
 import jabp_dev.Delivery.api.dto.response.adm.ProdutosResponse;
 import jabp_dev.Delivery.api.dto.response.adm.*;
 import jabp_dev.Delivery.api.entity.*;
-import jabp_dev.Delivery.api.repositorios.CategoriaRepository;
-import jabp_dev.Delivery.api.repositorios.PedidoProdutoRepository;
-import jabp_dev.Delivery.api.repositorios.PedidoRepository;
-import jabp_dev.Delivery.api.repositorios.ProdutoRepository;
+import jabp_dev.Delivery.api.exception.ErrorException;
+import jabp_dev.Delivery.api.repositorios.*;
+import jabp_dev.Delivery.utils.UtilsService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.io.*;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -24,26 +27,68 @@ public class ADMService {
     private PedidoProdutoRepository pedidoProdutoRepository;
     private ProdutoRepository produtoRepository;
     private CategoriaRepository categoriaRepository;
+    private UtilsService utilsService;
+    private PromocoesRepository promocoesRepository;
 
-//    @Transactional
-//    public void salvarProduto(HomeSalvarProdutoRequest request) {
-//        Optional<Categoria> categoriaOptional = categoriaRepository.findById(request.categoria());
-//        Categoria categoria = categoriaOptional.orElse(null);
-//        Produto produto = Produto.builder()
-//                .nome(request.nome())
-//                .descricao(request.descricao())
-//                .image(request.image())
-//                .quantidade(request.quantidade())
-//                .categoria(categoria)
-//                .preco(request.preco())
-//                .um(request.um())
-//                .ativo(request.ativo())
-//                .build();
-//        Produto response = produtoRepository.save(produto);
-//        if (response.getId() < 0) {
-//            throw new ErrorException("Não foi possível incluir esse produto.");
-//        }
-//    }
+    @Transactional
+    public void salvarProduto(HomeSalvarProdutoRequest request){
+        String foto = "";
+        Optional<Categoria> categoriaOptional = categoriaRepository.findById(request.categoria());
+        Categoria categoria = categoriaOptional.orElse(null);
+
+        if (!request.foto().isEmpty()){
+            String uploadDir = new File(utilsService.getRemoteUrl() + utilsService.getUsuario().getId()).getAbsolutePath();
+            File diretorio = new File(uploadDir);
+            if (!diretorio.exists()){
+                boolean criarDir = diretorio.mkdirs();
+                if (!criarDir){
+                    foto = "";
+                }
+            }
+            foto = request.nome() + ".png";
+            File destino = new File(diretorio,foto);
+            String fotoBase64 = request.foto();
+            if (fotoBase64.contains(",")){
+                fotoBase64 = fotoBase64.split(",")[1];
+            }
+            try{
+                byte[] fotoFinal = Base64.getDecoder().decode(fotoBase64);
+                OutputStream stream = new FileOutputStream(destino);
+                stream.write(fotoFinal);
+            }catch (Exception e){
+                System.out.println("Exception ao salvar foto: " + e.getMessage());
+            }
+        }
+
+        Produto produto = Produto.builder()
+                .nome(request.nome().isEmpty() ? "" : request.nome())
+                .descricao(request.descricao().isEmpty() ?  "" : request.descricao())
+                .image(request.foto().isEmpty() ? "" : foto.isEmpty()  ? "" : foto)
+                .quantidade(request.tamanho() == 0 ? 0 : request.tamanho())
+                .categoria(categoria.getId() == 0 ? null : categoria )
+                .preco(request.preco() == 0 ? null : request.preco())
+                .um(request.um().isEmpty() ? "" : request.um())
+                .ativo(request.ativo())
+                .excluido(false)
+                .build();
+        Produto response = produtoRepository.save(produto);
+        if (response.getId() < 0) {
+            throw new ErrorException("Não foi possível incluir esse produto.");
+        }else{
+            if (request.promocao()){
+                Promocoes promocoes = Promocoes.builder()
+                        .ativa(request.promocao())
+                        .produto(response)
+                        .preco(request.precoPromocional())
+                        .build();
+                Promocoes promocoesResponse = promocoesRepository.save(promocoes);
+                if (promocoesResponse.getId() < 0){
+                    throw new ErrorException("Não foi possível incluir a promoção");
+                }
+            }
+        }
+    }
+
 //
 //    @Transactional
 //    public void salvarCategorias(HomeSalvarCategoriasRequest request){
@@ -63,27 +108,33 @@ public class ADMService {
 //        }
 //    }
 //
-//    @Transactional
-//    public void incluirPromocao(HomeSalvarPromocaoRequest request){
-//        Optional<Produto> produtoOptional = produtoRepository.findById(request.produto());
-//        if (!produtoOptional.get().getAtivo()){
-//            throw new ErrorException("Produto inativo, não é possível incluir a promoção.");
-//        }
-//        Optional<Produto> produtoAdicionalOptional = produtoRepository.findById(request.produtoAdicional());
-//        if (!produtoAdicionalOptional.get().getAtivo()){
-//            throw new ErrorException("Produto adicional inativo, não é possível incluir a promoção.");
-//        }
-//        Promocoes promocoes = Promocoes.builder()
-//                .produto(produtoOptional.get())
-//                .preco(request.preco())
-//                .ativa(true)
-//                .adicional(produtoAdicionalOptional.get())
-//                .build();
-//        Promocoes response = promocoesRepository.save(promocoes);
-//        if (response.getId() < 0 ){
-//            throw new ErrorException("Não foi possível incluir a promoção.");
-//        }
-//    }
+    @Transactional
+    public void incluirPromocao(HomeSalvarPromocaoRequest request){
+        Optional<Produto> produtoOptional = produtoRepository.findById(request.produto());
+        if (!produtoOptional.get().getAtivo()){
+            throw new ErrorException("Produto inativo, não é possível incluir a promoção.");
+        }
+        Optional<Promocoes> promocoesOptional = promocoesRepository.findByProduto(produtoOptional.get());
+        if (promocoesOptional.isPresent()){
+            Promocoes promocoes = promocoesOptional.get();
+            promocoes.setAtiva(request.ativa());
+            promocoes.setPreco(request.preco() == null ? 0 : request.preco());
+            Promocoes response = promocoesRepository.save(promocoes);
+            if (!response.getAtiva().equals(request.ativa()) ){
+                throw new ErrorException("Não foi possível incluir a promoção.");
+            }
+        }else{
+            Promocoes promocoes = Promocoes.builder()
+                    .produto(produtoOptional.get())
+                    .preco(request.preco() == null ? 0 : request.preco())
+                    .ativa(request.ativa())
+                    .build();
+            Promocoes response = promocoesRepository.save(promocoes);
+            if (!response.getAtiva().equals(request.ativa()) ){
+                throw new ErrorException("Não foi possível incluir a promoção.");
+            }
+        }
+    }
 
 //    @Transactional
 //    public void incluirMetodosPagamento(MetodosPagamentoRequest request){
@@ -194,5 +245,73 @@ public class ADMService {
                 produtos,
                 categorias
         );
+    }
+
+    @Transactional
+    public void editarProduto(AdmEditarProdutoRequest request){
+        String foto = "";
+
+        if ( request.foto() != null && !request.foto().isEmpty()){
+            String uploadDir = new File(utilsService.getRemoteUrl() + utilsService.getUsuario().getId()).getAbsolutePath();
+            File diretorio = new File(uploadDir);
+            if (!diretorio.exists()){
+                boolean criarDir = diretorio.mkdirs();
+                if (!criarDir){
+                    foto = "";
+                }
+            }
+            foto = request.nome() + ".png";
+            File destino = new File(diretorio,foto);
+            String fotoBase64 = request.foto();
+            if (fotoBase64.contains(",")){
+                fotoBase64 = fotoBase64.split(",")[1];
+            }
+            try{
+                byte[] fotoFinal = Base64.getDecoder().decode(fotoBase64);
+                OutputStream stream = new FileOutputStream(destino);
+                stream.write(fotoFinal);
+            }catch (Exception e){
+                System.out.println("Exception ao salvar foto: " + e.getMessage());
+            }
+        }
+        Optional<Produto> produtoOptional = produtoRepository.findById(request.id());
+        if (produtoOptional.isPresent()){
+            Produto produto = produtoOptional.get();
+            produto.setNome(request.nome().isEmpty() ? produto.getNome() : request.nome());
+            produto.setDescricao(request.descricao().isEmpty() ? produto.getDescricao() : request.descricao());
+            produto.setImage(foto.isEmpty() ? produto.getImage() : foto);
+            produto.setQuantidade(request.tamanho() == 0 ? produto.getQuantidade() : request.tamanho());
+            produto.setCategoria(request.categoria() == 0 ? produto.getCategoria() : categoriaRepository.findById(request.categoria()).orElse(null));
+            produto.setPreco(request.preco() == 0 ? produto.getPreco() : request.preco());
+            produto.setUm(request.um().isEmpty() ? produto.getUm() : request.um());
+            produto.setAtivo(request.ativo());
+            Produto response = produtoRepository.save(produto);
+            if (response.getId() < 0) {
+                throw new ErrorException("Não foi possível editar o produto.");
+            }
+        }
+    }
+
+    @Transactional
+    public void inativarProduto(Long produtoId){
+        Optional<Produto> produtoOptional = produtoRepository.findById(produtoId);
+        if (produtoOptional.isPresent()){
+            Produto produto = produtoOptional.get();
+            if (produto.getAtivo() == true){
+                produto.setAtivo(false);
+            }else{
+                produto.setAtivo(true);
+            }
+            produtoRepository.save(produto);
+        }
+    }
+
+    @Transactional
+    public void deletarProduto(Long produtoId){
+        Optional<Produto> produtoOptional = produtoRepository.findById(produtoId);
+        if (produtoOptional.isPresent()){
+            Produto produto = produtoOptional.get();
+            produtoRepository.delete(produto);
+        }
     }
 }
