@@ -30,7 +30,7 @@ class HomeController extends Cubit<HomeState> {
     try {
       final novaSacola = List<SacolaModel>.from(state.sacola ?? []);
 
-      final int id = produto.id;
+      final int id = produto.id ?? 0;
       final double preco = (produto.preco as num).toDouble();
 
       final pos = novaSacola.indexWhere((item) => item.produtoId == id);

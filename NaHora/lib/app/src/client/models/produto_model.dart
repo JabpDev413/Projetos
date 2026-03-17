@@ -2,29 +2,12 @@ import 'dart:convert';
 
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 class ProdutoModel {
-  final int id;
-  final String nome;
-  final String descricao;
-  final double preco;
-  final String foto;
-
-  ProdutoModel({
-    required this.id,
-    required this.nome,
-    required this.descricao,
-    required this.preco,
-    required this.foto,
-  });
-
-  factory ProdutoModel.fromMap(Map<String, dynamic> map) {
-    return ProdutoModel(
-      id: map['id'] as int,
-      nome: map['nome'] as String,
-      descricao: map['descricao'] as String,
-      preco: map['preco'] as double,
-      foto: map['foto'] as String,
-    );
-  }
+  int? id;
+  String? nome;
+  String? descricao;
+  double? preco;
+  String? foto;
+  ProdutoModel({this.id, this.nome, this.descricao, this.preco, this.foto});
 
   ProdutoModel copyWith({
     int? id,
@@ -50,6 +33,16 @@ class ProdutoModel {
       'preco': preco,
       'foto': foto,
     };
+  }
+
+  factory ProdutoModel.fromMap(Map<String, dynamic> map) {
+    return ProdutoModel(
+      id: map['id'] ?? 0,
+      nome: map['nome'] ?? "",
+      descricao: map['descricao'] ?? "",
+      preco: map['preco'] ?? 0.0,
+      foto: map['foto'] ?? "",
+    );
   }
 
   String toJson() => json.encode(toMap());

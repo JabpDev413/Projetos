@@ -1,7 +1,10 @@
 package jabp_dev.Delivery.api.service;
 
+import jabp_dev.Delivery.api.dto.request.HomeSalvarCategoriasRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarProdutoRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarPromocaoRequest;
+import jabp_dev.Delivery.api.dto.request.MetodosPagamentoRequest;
+import jabp_dev.Delivery.api.dto.response.UsuarioResponse;
 import jabp_dev.Delivery.api.dto.response.adm.ProdutosResponse;
 import jabp_dev.Delivery.api.dto.response.adm.*;
 import jabp_dev.Delivery.api.entity.*;
@@ -10,7 +13,10 @@ import jabp_dev.Delivery.api.repositorios.*;
 import jabp_dev.Delivery.utils.UtilsService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.io.*;
 import java.time.LocalDateTime;
@@ -29,6 +35,11 @@ public class ADMService {
     private CategoriaRepository categoriaRepository;
     private UtilsService utilsService;
     private PromocoesRepository promocoesRepository;
+    private MetodosPagamentoRepository metodosPagamentoRepository;
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Transactional
     public void salvarProduto(HomeSalvarProdutoRequest request){
@@ -89,25 +100,6 @@ public class ADMService {
         }
     }
 
-//
-//    @Transactional
-//    public void salvarCategorias(HomeSalvarCategoriasRequest request){
-//        if (request.nome().isEmpty()){
-//            throw new ErrorException("Informe o nome da categoria.");
-//        }
-//        Optional<Categoria> categoriaOptional = categoriaRepository.findByNome(request.nome());
-//        if (categoriaOptional.isPresent()){
-//            throw new ErrorException("Categoria já existe.");
-//        }
-//        Categoria categoria = Categoria.builder()
-//                .nome(request.nome())
-//                .build();
-//        Categoria response = categoriaRepository.save(categoria);
-//        if (response.getId() < 0 ){
-//            throw new ErrorException("Não foi possível incluir essa categoria.");
-//        }
-//    }
-//
     @Transactional
     public void incluirPromocao(HomeSalvarPromocaoRequest request){
         Optional<Produto> produtoOptional = produtoRepository.findById(request.produto());
@@ -135,21 +127,6 @@ public class ADMService {
             }
         }
     }
-
-//    @Transactional
-//    public void incluirMetodosPagamento(MetodosPagamentoRequest request){
-//        Optional<MetodosPagamento> metodosPagamentoOptional = metodosPagamentoRepository.findByMetodo(request.nome());
-//        if (metodosPagamentoOptional.isPresent()){
-//            throw new ErrorException("Metodo de pagamento já cadastrado");
-//        }
-//        MetodosPagamento metodosPagamento = MetodosPagamento.builder()
-//                .metodo(request.nome())
-//                .build();
-//        MetodosPagamento response = metodosPagamentoRepository.save(metodosPagamento);
-//        if (response.getId() < 0){
-//            throw new ErrorException("Não foi possível incluir esse método de pagamento");
-//        }
-//    }
 
     public List<AdmPedidoPorStatusResponse> buscarPedidosAdmin(){
         List<String> statusAlvo = List.of("Pendente", "Preparo", "Caminho","Pronto");
@@ -309,9 +286,102 @@ public class ADMService {
     @Transactional
     public void deletarProduto(Long produtoId){
         Optional<Produto> produtoOptional = produtoRepository.findById(produtoId);
-        if (produtoOptional.isPresent()){
-            Produto produto = produtoOptional.get();
-            produtoRepository.delete(produto);
+        produtoOptional.ifPresent(produto -> produtoRepository.delete(produto));
+    }
+//!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! CATEGORIAS !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    @Transactional
+    public void salvarCategorias(HomeSalvarCategoriasRequest request){
+        if (request.nome().isEmpty()){
+            throw new ErrorException("Informe o nome da categoria.");
+        }
+        Optional<Categoria> categoriaOptional = categoriaRepository.findByNome(request.nome());
+        if (categoriaOptional.isPresent()){
+            throw new ErrorException("Categoria já existe.");
+        }
+        Categoria categoria = Categoria.builder()
+                .nome(request.nome())
+                .build();
+        Categoria response = categoriaRepository.save(categoria);
+        if (response.getId() < 0 ){
+            throw new ErrorException("Não foi possível incluir essa categoria.");
         }
     }
+
+    @Transactional
+    public void editarCategorias(HomeSalvarCategoriasRequest request){
+        if (request.nome().isEmpty()){
+            throw new ErrorException("Informe o nome da categoria.");
+        }
+        Optional<Categoria> categoriaOptional = categoriaRepository.findById(request.id());
+        Categoria categoria = categoriaOptional.get();
+        categoria.setNome(request.nome());
+        Categoria response = categoriaRepository.save(categoria);
+        if (!response.getNome().equals(request.nome())){
+            throw new ErrorException("Não foi possível editar essa categoria");
+        }
+    }
+
+    public List<CategoriasResponse> listarCategorias(){
+        return categoriaRepository.buscarCategorias();
+    }
+
+    //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! METODOS PAGAMENTO !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    public List<AdmMetodosPagamentoResponse> listarMetodosPagamento(){
+        return metodosPagamentoRepository.buscarMetodos();
+    }
+
+    @Transactional
+    public void incluirMetodosPagamento(MetodosPagamentoRequest request){
+        Optional<MetodosPagamento> metodosPagamentoOptional = metodosPagamentoRepository.findByMetodo(request.nome());
+        if (metodosPagamentoOptional.isPresent()){
+            throw new ErrorException("Metodo de pagamento já cadastrado");
+        }
+        MetodosPagamento metodosPagamento = MetodosPagamento.builder()
+                .metodo(request.nome())
+                .ativo(true)
+                .build();
+        MetodosPagamento response = metodosPagamentoRepository.save(metodosPagamento);
+        if (response.getId() < 0){
+            throw new ErrorException("Não foi possível incluir esse método de pagamento");
+        }
+    }
+
+    @Transactional
+    public void editarMetodosPagamento(MetodosPagamentoRequest request){
+        Optional<MetodosPagamento> metodosPagamentoOptional = metodosPagamentoRepository.findById(request.id());
+        MetodosPagamento metodosPagamento = metodosPagamentoOptional.get();
+        metodosPagamento.setMetodo(request.nome());
+        MetodosPagamento response = metodosPagamentoRepository.save(metodosPagamento);
+        if (!response.getMetodo().equals(request.nome())){
+            throw new ErrorException("Não foi possível editar esse método de pagamento");
+        }
+    }
+
+    @Transactional
+    public void inativarMetodosPagamento(MetodosPagamentoRequest request){
+        Optional<MetodosPagamento> metodosPagamentoOptional = metodosPagamentoRepository.findById(request.id());
+        MetodosPagamento metodosPagamento = metodosPagamentoOptional.get();
+        metodosPagamento.setAtivo(request.ativo());
+        MetodosPagamento response = metodosPagamentoRepository.save(metodosPagamento);
+        if (!response.getAtivo().equals(request.ativo())){
+            throw new ErrorException("Não foi possível inativar esse método de pagamento");
+        }
+    }
+
+    @Transactional
+    public UsuarioResponse editarInformacoesADM(AdmUsuarioRequest request){
+        Usuario usuario = utilsService.getUsuario();
+        String senha = passwordEncoder.encode(request.senha());
+        usuario.setNome(request.nome());
+        usuario.setPassword(senha);
+        Usuario response = usuarioRepository.save(usuario);
+        return new UsuarioResponse(
+                response.getId(),
+                response.getNome(),
+                "",
+                response.getEmail(),
+                ""
+        );
+    }
+
 }

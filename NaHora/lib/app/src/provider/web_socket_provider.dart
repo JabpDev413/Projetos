@@ -55,18 +55,18 @@ class WebSocketProvider extends ChangeNotifier {
   }
 
   void receberNotificacao(final json) async {
-    showSimpleNotification(
-      Text(
-        json["notificacao"],
-        style: TextStyle(
-          color: ColorsConstants.primaryColor,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      background: ColorsConstants.appBarColor,
-    );
-    SystemSound.play(SystemSoundType.alert);
+    // showSimpleNotification(
+    //   Text(
+    //     json["notificacao"],
+    //     style: TextStyle(
+    //       color: ColorsConstants.primaryColor,
+    //       fontSize: 20,
+    //       fontWeight: FontWeight.bold,
+    //     ),
+    //   ),
+    //   background: ColorsConstants.appBarColor,
+    // );
+    // SystemSound.play(SystemSoundType.alert);
     _notificacoesSemVisualizar = _notificacoesSemVisualizar + 1;
     await LocalNotificacaoProvider.show(
       title: json["notificacao"],

@@ -7,6 +7,8 @@ import 'package:nahora/app/src/admin/dashboard/dashboard_controller.dart';
 import 'package:nahora/app/src/admin/dashboard/models/adm_pedidos_model.dart';
 import 'package:nahora/app/src/admin/dashboard/widgets/adm_pedidos_card.dart';
 import 'package:nahora/app/src/admin/dashboard/widgets/adm_pedidos_column.dart';
+import 'package:nahora/app/src/provider/web_socket_chanel_provider.dart';
+import 'package:provider/provider.dart';
 
 class AdmWeb extends StatelessWidget {
   final List<AdmPedidos>? pedidosPendente;
@@ -25,6 +27,10 @@ class AdmWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final socketProvider = Provider.of<WebSocketChanelProvider>(
+      context,
+      listen: false,
+    );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -68,10 +74,18 @@ class AdmWeb extends StatelessWidget {
                       //   Duration(seconds: 1),
                       //   () async =>
                       // );
+                      await socketProvider.sendNotificacao(
+                        "Seu pedido foi aprovado",
+                        pedidosItem.pedidoId ?? 0,
+                      );
                       await controller.listarPedidos();
                     },
                     onPressedCancelar: () async {
                       await controller.cancelar(pedidosItem.pedidoId ?? 0);
+                      await socketProvider.sendNotificacao(
+                        "Seu pedido foi cancelado",
+                        pedidosItem.pedidoId ?? 0,
+                      );
                       await controller.listarPedidos();
                     },
                   );
@@ -141,7 +155,15 @@ class AdmWeb extends StatelessWidget {
                     onPressed: () async {
                       if (statusAtual != "Pronto") {
                         await controller.pronto(pedidosItem.pedidoId ?? 0);
+                        await socketProvider.sendNotificacao(
+                          "Seu pedido já esta pronto",
+                          pedidosItem.pedidoId ?? 0,
+                        );
                       } else {
+                        await socketProvider.sendNotificacao(
+                          "Aguardando motorista",
+                          pedidosItem.pedidoId ?? 0,
+                        );
                         await controller.entrega(pedidosItem.pedidoId ?? 0);
                       }
 
@@ -194,6 +216,7 @@ class AdmWeb extends StatelessWidget {
                     status: "Caminho",
                     onPressed: () async {
                       await controller.finalizar(pedidosItem.pedidoId ?? 0);
+
                       await controller.listarPedidos();
                     },
                   );

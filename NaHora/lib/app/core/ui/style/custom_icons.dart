@@ -11,4 +11,5 @@ sealed class CustomIcons {
   static const preparo = 'assets/ico/preparo.png';
   static const entrega = 'assets/ico/entrega.png';
   static const order = 'assets/ico/order.png';
+  static const pagamento = 'assets/ico/pagamento.png';
 }

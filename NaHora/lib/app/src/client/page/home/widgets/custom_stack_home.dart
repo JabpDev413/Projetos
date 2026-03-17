@@ -9,13 +9,14 @@ class CustomStackHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Align(
           alignment: Alignment.topCenter,
           child: Container(
             width: 100,
-            height: 55,
+            height: 50,
             padding: EdgeInsets.only(top: 5),
             child: Text(
               labelText ?? "",
@@ -29,11 +30,10 @@ class CustomStackHome extends StatelessWidget {
           ),
         ),
 
-        Align(
-          alignment: Alignment.bottomCenter,
+        Expanded(
           child: Container(
             width: 80,
-            height: 80,
+            height: 50,
             alignment: Alignment.center,
             padding: EdgeInsets.only(bottom: 5),
             decoration: ShapeDecoration(shape: OvalBorder()),

@@ -126,7 +126,7 @@ class _MenuPageState extends BaseState<MenuPage, MenuControllers> {
 
                                   backgroundColor: Colors.transparent,
                                   backgroundImage: Image.network(
-                                    produto.foto,
+                                    produto.foto ?? "",
                                     width: 40,
                                     height: 40,
                                     fit: BoxFit.cover,
@@ -137,7 +137,7 @@ class _MenuPageState extends BaseState<MenuPage, MenuControllers> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      produto.nome,
+                                      produto.nome ?? "",
 
                                       style: context.cusotomFontes.textExtraBold
                                           .copyWith(
@@ -149,7 +149,7 @@ class _MenuPageState extends BaseState<MenuPage, MenuControllers> {
                                     SizedBox(
                                       width: context.percentWidth(0.5),
                                       child: Text(
-                                        produto.descricao,
+                                        produto.descricao ?? "",
                                         style: context
                                             .cusotomFontes
                                             .textExtraBold
@@ -168,7 +168,9 @@ class _MenuPageState extends BaseState<MenuPage, MenuControllers> {
                               children: [
                                 IconButton(
                                   onPressed: () {
-                                    controller.removeProdutoSacola(produto.id);
+                                    controller.removeProdutoSacola(
+                                      produto.id ?? 0,
+                                    );
                                   },
                                   icon: Image.asset(
                                     ImageConstants.remove,
@@ -186,9 +188,9 @@ class _MenuPageState extends BaseState<MenuPage, MenuControllers> {
                                             (item) =>
                                                 item.produtoId == produto.id,
                                             orElse: () => SacolaModel(
-                                              produtoId: produto.id,
+                                              produtoId: produto.id ?? 0,
                                               quantidade: 0,
-                                              preco: produto.preco,
+                                              preco: produto.preco ?? 0.0,
                                             ),
                                           )
                                           .quantidade

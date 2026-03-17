@@ -519,7 +519,7 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                     children: [
                       SizedBox(
                         width: context.percentWidth(0.9),
-                        height: context.percentHeight(0.2),
+                        height: 200,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount:
@@ -533,7 +533,7 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                               padding: const EdgeInsets.all(8.0),
                               child: CustomRectangle(
                                 width: 120,
-                                height: 100,
+                                height: 150,
                                 child: CustomStackHome(
                                   labelText: cat.categoria,
                                   image: Image.asset(
@@ -807,7 +807,7 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
     for (var categoria in home.produtosCategoria) {
       for (var produto in categoria.produtos) {
         if (idsSacola.contains(produto.id)) {
-          mapa[produto.id] = produto;
+          mapa[produto.id ?? 0] = produto;
         }
       }
     }

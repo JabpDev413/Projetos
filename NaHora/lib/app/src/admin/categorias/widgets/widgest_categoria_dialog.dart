@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
 
 class WidgestCategoriaDialog extends StatelessWidget {
-  const WidgestCategoriaDialog({super.key});
+  final TextEditingController nomeController;
+  const WidgestCategoriaDialog({super.key, required this.nomeController});
 
   @override
   Widget build(BuildContext context) {
@@ -15,6 +16,8 @@ class WidgestCategoriaDialog extends StatelessWidget {
               labelText: "Nome",
               hintText: "Ex: Lanches",
             ),
+            controller: nomeController,
+            textCapitalization: TextCapitalization.words,
           ),
         ),
       ],

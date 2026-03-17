@@ -8,6 +8,7 @@ import 'package:nahora/app/core/ui/style/custom_images.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 import 'package:nahora/app/src/admin/categorias/categorias_page.dart';
 import 'package:nahora/app/src/admin/dashboard/dashboard_page.dart';
+import 'package:nahora/app/src/admin/pagamentos/pagamentos_page.dart';
 import 'package:nahora/app/src/admin/perfil/adm_perfil_page.dart';
 import 'package:nahora/app/src/admin/produto/produto_page.dart';
 import 'package:nahora/app/src/client/models/usuario_model.dart';
@@ -186,7 +187,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                 ),
                 ListTile(
                   selected: selectedIndex == 0,
-                  selectedColor: ColorsConstants.buttonColor,
+                  selectedColor: ColorsConstants.laranja,
                   title: Row(
                     children: [
                       Image.asset(
@@ -194,7 +195,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                         width: 20,
                         height: 20,
                         color: selectedIndex == 0
-                            ? ColorsConstants.buttonColor
+                            ? ColorsConstants.laranja
                             : ColorsConstants.cardColor,
                       ),
                       const SizedBox(width: 8),
@@ -202,7 +203,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                         'Dashboard',
                         style: context.cusotomFontes.textRegular.copyWith(
                           color: selectedIndex == 0
-                              ? ColorsConstants.buttonColor
+                              ? ColorsConstants.laranja
                               : ColorsConstants.cardColor,
                         ),
                       ),
@@ -217,7 +218,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                 ),
                 ListTile(
                   selected: selectedIndex == 1,
-                  selectedColor: ColorsConstants.buttonColor,
+                  selectedColor: ColorsConstants.laranja,
                   title: Row(
                     children: [
                       Image.asset(
@@ -225,7 +226,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                         width: 20,
                         height: 20,
                         color: selectedIndex == 1
-                            ? ColorsConstants.buttonColor
+                            ? ColorsConstants.laranja
                             : ColorsConstants.cardColor,
                       ),
                       const SizedBox(width: 8),
@@ -233,7 +234,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                         'Produtos',
                         style: context.cusotomFontes.textRegular.copyWith(
                           color: selectedIndex == 1
-                              ? ColorsConstants.buttonColor
+                              ? ColorsConstants.laranja
                               : ColorsConstants.cardColor,
                         ),
                       ),
@@ -248,7 +249,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                 ),
                 ListTile(
                   selected: selectedIndex == 2,
-                  selectedColor: ColorsConstants.buttonColor,
+                  selectedColor: ColorsConstants.laranja,
                   title: Row(
                     children: [
                       Image.asset(
@@ -256,7 +257,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                         width: 20,
                         height: 20,
                         color: selectedIndex == 2
-                            ? ColorsConstants.buttonColor
+                            ? ColorsConstants.laranja
                             : ColorsConstants.cardColor,
                       ),
                       const SizedBox(width: 8),
@@ -264,7 +265,7 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                         'Categorias',
                         style: context.cusotomFontes.textRegular.copyWith(
                           color: selectedIndex == 2
-                              ? ColorsConstants.buttonColor
+                              ? ColorsConstants.laranja
                               : ColorsConstants.cardColor,
                         ),
                       ),
@@ -279,23 +280,23 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                 ),
                 ListTile(
                   selected: selectedIndex == 3,
-                  selectedColor: ColorsConstants.buttonColor,
+                  selectedColor: ColorsConstants.laranja,
                   title: Row(
                     children: [
                       Image.asset(
-                        CustomIcons.perfilOff,
+                        CustomIcons.pagamento,
                         width: 20,
                         height: 20,
                         color: selectedIndex == 3
-                            ? ColorsConstants.buttonColor
+                            ? ColorsConstants.laranja
                             : ColorsConstants.cardColor,
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Perfil',
+                        'Pagamentos',
                         style: context.cusotomFontes.textRegular.copyWith(
                           color: selectedIndex == 3
-                              ? ColorsConstants.buttonColor
+                              ? ColorsConstants.laranja
                               : ColorsConstants.cardColor,
                         ),
                       ),
@@ -308,6 +309,38 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                     Navigator.pop(context);
                   },
                 ),
+                ListTile(
+                  selected: selectedIndex == 4,
+                  selectedColor: ColorsConstants.laranja,
+                  title: Row(
+                    children: [
+                      Image.asset(
+                        CustomIcons.perfilOff,
+                        width: 20,
+                        height: 20,
+                        color: selectedIndex == 4
+                            ? ColorsConstants.laranja
+                            : ColorsConstants.cardColor,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Perfil',
+                        style: context.cusotomFontes.textRegular.copyWith(
+                          color: selectedIndex == 4
+                              ? ColorsConstants.laranja
+                              : ColorsConstants.cardColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  onTap: () {
+                    setState(() {
+                      selectedIndex = 4;
+                    });
+                    Navigator.pop(context);
+                  },
+                ),
+
                 ListTile(
                   // selected: selectedIndex == 4,
                   selectedColor: ColorsConstants.buttonColor,
@@ -379,6 +412,8 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
       case 2:
         return CategoriasPage();
       case 3:
+        return PagamentosPage();
+      case 4:
         return AdmPerfilPage();
       default:
         return DashboardPage();

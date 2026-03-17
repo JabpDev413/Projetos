@@ -109,7 +109,7 @@ class _SacolaPageState extends BaseState<SacolaPage, SacolaController> {
 
                                       backgroundColor: Colors.transparent,
                                       backgroundImage: Image.network(
-                                        produto.foto,
+                                        produto.foto ?? "",
                                         width: 30,
                                         height: 30,
                                         fit: BoxFit.scaleDown,
@@ -123,7 +123,7 @@ class _SacolaPageState extends BaseState<SacolaPage, SacolaController> {
                                         SizedBox(
                                           width: context.percentWidth(0.45),
                                           child: Text(
-                                            produto.nome,
+                                            produto.nome ?? "",
 
                                             style: context
                                                 .cusotomFontes
@@ -139,7 +139,7 @@ class _SacolaPageState extends BaseState<SacolaPage, SacolaController> {
                                         SizedBox(
                                           width: context.percentWidth(0.45),
                                           child: Text(
-                                            produto.descricao,
+                                            produto.descricao ?? "",
                                             style: context
                                                 .cusotomFontes
                                                 .textExtraBold
@@ -165,7 +165,7 @@ class _SacolaPageState extends BaseState<SacolaPage, SacolaController> {
                                       onPressed: () {
                                         setState(() {
                                           controller.removeProdutoSacola(
-                                            produto.id,
+                                            produto.id ?? 0,
                                           );
 
                                           sacola = controller.getSacola();
@@ -204,9 +204,9 @@ class _SacolaPageState extends BaseState<SacolaPage, SacolaController> {
                                                       item.produtoId ==
                                                       produto.id,
                                                   orElse: () => SacolaModel(
-                                                    produtoId: produto.id,
+                                                    produtoId: produto.id ?? 0,
                                                     quantidade: 0,
-                                                    preco: produto.preco,
+                                                    preco: produto.preco ?? 0.0,
                                                   ),
                                                 )
                                                 .quantidade

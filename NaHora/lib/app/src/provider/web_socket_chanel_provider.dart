@@ -81,43 +81,77 @@ class WebSocketChanelProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void receberNotificacao(final json) async {
-    showSimpleNotification(
-      position: NotificationPosition.top,
+  // void receberNotificacao(final json) async {
+  //   showSimpleNotification(
+  //     position: NotificationPosition.top,
 
+  //     Text(
+  //       json["notificacao"] ?? "Nova notificação",
+  //       style: TextStyle(
+  //         color: ColorsConstants.black.withOpacity(0.8),
+  //         fontSize: 20,
+  //         fontWeight: FontWeight.bold,
+  //       ),
+  //     ),
+  //     background: ColorsConstants.promocoesColor,
+  //   );
+
+  //   // Som de alerta (Pode não funcionar em alguns navegadores sem interação prévia)
+  //   SystemSound.play(SystemSoundType.alert);
+
+  //   _notificacoesSemVisualizar++;
+
+  //   // Notificação local de sistema
+  //   await LocalNotificacaoProvider.show(
+  //     title: json["notificacao"],
+  //     body: "",
+  //     payload: "",
+  //   );
+  //   _controller.add(null);
+
+  //   notifyListeners();
+  // }
+  void receberNotificacao(final json) async {
+    // 1. Verifique se o json não é nulo para evitar crashes
+    String mensagem = json != null ? json["notificacao"] : "Nova notificação";
+
+    showSimpleNotification(
       Text(
-        json["notificacao"] ?? "Nova notificação",
+        mensagem,
         style: TextStyle(
-          color: ColorsConstants.black.withOpacity(0.8),
-          fontSize: 20,
+          // Use Color direto se o ColorsConstants estiver dando erro no Web
+          color: Colors.black.withOpacity(0.8),
+          fontSize: 18,
           fontWeight: FontWeight.bold,
         ),
       ),
-      background: ColorsConstants.promocoesColor,
+      position: NotificationPosition.top,
+      background: Colors.blue, // Teste com uma cor nativa primeiro
+      duration: const Duration(seconds: 4),
     );
 
-    // Som de alerta (Pode não funcionar em alguns navegadores sem interação prévia)
-    SystemSound.play(SystemSoundType.alert);
+    // 2. O SystemSound no Web muitas vezes é bloqueado pelo navegador
+    try {
+      SystemSound.play(SystemSoundType.alert);
+    } catch (e) {
+      debugPrint("Som não suportado no navegador atual");
+    }
 
     _notificacoesSemVisualizar++;
 
-    // Notificação local de sistema
-    await LocalNotificacaoProvider.show(
-      title: json["notificacao"],
-      body: "",
-      payload: "",
-    );
-    _controller.add(null);
+    // 3. Notificação Local (Verifique se o provider trata a plataforma Web)
+    await LocalNotificacaoProvider.show(title: mensagem, body: "", payload: "");
 
+    _controller.add(null);
     notifyListeners();
   }
 
-  Future<void> sendNotificacao() async {
+  Future<void> sendNotificacao(String notificacao, int pedido) async {
     // Verificação de segurança para Web
     if (_channel != null && _connected) {
       NotificacaoRequest request = NotificacaoRequest(
-        notificacao: "Novo pedido, acesse à aba de pedidos para aceitar.",
-        usuarioTo: "Admin",
+        notificacao: notificacao,
+        usuarioTo: pedido.toString(),
       );
       _channel?.sink.add(request.toJson());
     }

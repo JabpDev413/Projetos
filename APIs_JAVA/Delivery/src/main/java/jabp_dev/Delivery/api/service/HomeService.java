@@ -37,7 +37,7 @@ public class HomeService {
     public HomeDataResponse listarProdutosAtivosEPromocoes() {
 
         List<Produto> produtos = produtoRepository.findByAtivoTrueAndExcluidoFalse();
-        List<Promocoes> promocoes = promocoesRepository.findAll();
+        List<Promocoes> promocoes = promocoesRepository.findByAtivaTrue();
 
         Map<String, List<ProdutoResponse>> agrupados = new LinkedHashMap<>();
 
@@ -76,6 +76,8 @@ public class HomeService {
             String foto = "";
             if (!p.getImage().isEmpty()) {
                 foto = utilsService.getRemoteUrl() + "produtos/" + p.getImage();
+            }else{
+                foto = "";
             }
 
             return new PromocaoResponse(

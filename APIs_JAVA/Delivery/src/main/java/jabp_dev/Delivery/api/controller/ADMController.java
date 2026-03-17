@@ -1,11 +1,11 @@
 package jabp_dev.Delivery.api.controller;
 
+import jabp_dev.Delivery.api.dto.request.HomeSalvarCategoriasRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarProdutoRequest;
 import jabp_dev.Delivery.api.dto.request.HomeSalvarPromocaoRequest;
-import jabp_dev.Delivery.api.dto.response.adm.AdmEditarProdutoRequest;
-import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoPorStatusResponse;
-import jabp_dev.Delivery.api.dto.response.adm.AdmPedidoResponse;
-import jabp_dev.Delivery.api.dto.response.adm.ProdutosCategoriasResponse;
+import jabp_dev.Delivery.api.dto.request.MetodosPagamentoRequest;
+import jabp_dev.Delivery.api.dto.response.UsuarioResponse;
+import jabp_dev.Delivery.api.dto.response.adm.*;
 import jabp_dev.Delivery.api.service.ADMService;
 import jabp_dev.Delivery.utils.UtilsService;
 import lombok.AllArgsConstructor;
@@ -24,6 +24,7 @@ public class ADMController {
     private ADMService admService;
     private UtilsService utilsService;
 
+    //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! PRODUTOS !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     @PostMapping("/incluirProduto")
     public void salvarProduto(@RequestBody HomeSalvarProdutoRequest request){
         Map<String, Object> map = new LinkedHashMap<>();
@@ -34,27 +35,10 @@ public class ADMController {
         utilsService.gravarLogs(map);
         admService.salvarProduto(request);
     }
-//
-//    @PostMapping("/incluirCategoria")
-//    public void salvarCategorias(@RequestBody HomeSalvarCategoriasRequest request){
-//        Map<String, Object> map = new LinkedHashMap<>();
-//        map.put("methodName", "/incluirCategoria");
-//        map.put("fileName", "homeController");
-//        map.put("parametros", request.toString());
-//        map.put("usuario", null);
-//        utilsService.gravarLogs(map);
-//        homeService.salvarCategorias(request);
-//    }
-//
-    @PostMapping("/incluirPromocao")
-    public void salvarPromocao(@RequestBody HomeSalvarPromocaoRequest request){
-        Map<String, Object> map = new LinkedHashMap<>();
-        map.put("methodName", "/incluirPromocao");
-        map.put("fileName", "homeController");
-        map.put("parametros", request.produto().toString());
-        map.put("usuario", utilsService.getUsuario());
-        utilsService.gravarLogs(map);
-        admService.incluirPromocao(request);
+
+    @GetMapping("/listarProdutosCategorias")
+    public ProdutosCategoriasResponse listarProdutosCategorias(){
+        return admService.listarProdutosCategorias();
     }
 
     @PostMapping("/editarProduto")
@@ -90,10 +74,18 @@ public class ADMController {
         admService.deletarProduto(produtoId);
     }
 
-//    @PostMapping("/incluirMetodosPagamentos")
-//    public void incluirMetodosPagamento(@RequestBody MetodosPagamentoRequest request){
-//        homeService.incluirMetodosPagamento(request);
-//    }
+    @PostMapping("/incluirPromocao")
+    public void salvarPromocao(@RequestBody HomeSalvarPromocaoRequest request){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/incluirPromocao");
+        map.put("fileName", "homeController");
+        map.put("parametros", request.produto().toString());
+        map.put("usuario", utilsService.getUsuario());
+        utilsService.gravarLogs(map);
+        admService.incluirPromocao(request);
+    }
+
+    //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! PEDIDOS !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
     @GetMapping("/buscarPedidosAdm")
     public List<AdmPedidoPorStatusResponse> buscarPedidosAdmin(){
@@ -131,9 +123,56 @@ public class ADMController {
         admService.pedidoFinalizar(pedidoId);
     }
 
-    @GetMapping("/listarProdutosCategorias")
-    public ProdutosCategoriasResponse listarProdutosCategorias(){
-        return admService.listarProdutosCategorias();
+    //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! CATEGORIAS !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    @PostMapping("/incluirCategoria")
+    public void salvarCategorias(@RequestBody HomeSalvarCategoriasRequest request){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/incluirCategoria");
+        map.put("fileName", "homeController");
+        map.put("parametros", request.nome());
+        map.put("usuario", utilsService.getUsuario());
+        utilsService.gravarLogs(map);
+        admService.salvarCategorias(request);
+    }
+
+    @PostMapping("/editarCategoria")
+    public void editarCategorias(@RequestBody HomeSalvarCategoriasRequest request){
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("methodName", "/incluirCategoria");
+        map.put("fileName", "homeController");
+        map.put("parametros", request.nome());
+        map.put("usuario", utilsService.getUsuario());
+        utilsService.gravarLogs(map);
+        admService.editarCategorias(request);
+    }
+    @GetMapping("/listarCategorias")
+    public List<CategoriasResponse> listarCategorias(){
+        return admService.listarCategorias();
+    }
+
+    //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! PAGAMENTOS !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    @PostMapping("/incluirMetodosPagamentos")
+    public void incluirMetodosPagamento(@RequestBody MetodosPagamentoRequest request){
+        admService.incluirMetodosPagamento(request);
+    }
+
+    @PostMapping("/editarMetodosPagamentos")
+    public void editarMetodosPagamento(@RequestBody MetodosPagamentoRequest request){
+        admService.editarMetodosPagamento(request);
+    }
+
+    @PostMapping("/inativarMetodosPagamentos")
+    public void inativarMetodosPagamento(@RequestBody MetodosPagamentoRequest request){
+        admService.inativarMetodosPagamento(request);
+    }
+    @GetMapping("/listarMetodosPagamento")
+    public List<AdmMetodosPagamentoResponse> listarMetodosPagamento(){
+        return admService.listarMetodosPagamento();
+    }
+
+    @PostMapping("/editarInformacoesADM")
+    public UsuarioResponse editarInformacoesADM(@RequestBody AdmUsuarioRequest request){
+        return admService.editarInformacoesADM(request);
     }
 
 

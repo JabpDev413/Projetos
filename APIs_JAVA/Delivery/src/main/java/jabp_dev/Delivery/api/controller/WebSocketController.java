@@ -45,6 +45,7 @@ public class WebSocketController extends TextWebSocketHandler {
         NotificacaoRequest requestNotificacao = objectMapper.readValue(notificacao.getPayload(), NotificacaoRequest.class);
         NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
                 requestNotificacao.notificacao()
+
         );
         webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
     }

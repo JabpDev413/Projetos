@@ -14,6 +14,9 @@ mixin Rotas {
   //!---------------------------------------------------------------------------
   static const String homeAdm = "/homeAdm";
   static const String loginAdm = "/loginAdm";
+  static const String perfilAdm = "/perfilAdm";
   static const String dashboardPedidos = "/dashboard/pedidos";
   static const String dashboardProdutos = "/dashboard/produtos";
+  static const String dashboardCategorias = "/dashboard/categorias";
+  static const String dashboardPagamento = "/dashboard/pagamento";
 }

@@ -17,4 +17,7 @@ public class MetodosPagamento {
 
     @Column(name = "metodo",unique = true)
     private String metodo;
+
+    @Column(name = "ativo")
+    private Boolean ativo;
 }

@@ -452,7 +452,7 @@ class _PagamentoPageState
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                produto.nome,
+                                produto.nome ?? "",
                                 style: context.cusotomFontes.textBold,
                               ),
                               Text("R\$ ${produto.preco.toString()}"),

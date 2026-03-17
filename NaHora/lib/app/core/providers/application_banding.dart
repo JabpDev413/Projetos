@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nahora/app/core/rest_client/rest_client.dart';
+import 'package:nahora/app/src/admin/categorias/categorias_controller.dart';
+import 'package:nahora/app/src/admin/categorias/categorias_repository.dart';
 import 'package:nahora/app/src/admin/dashboard/dashboard_controller.dart';
 import 'package:nahora/app/src/admin/dashboard/dashboard_repository.dart';
 import 'package:nahora/app/src/admin/login/login_adm_controller.dart';
+import 'package:nahora/app/src/admin/pagamentos/pagamentos_controller.dart';
+import 'package:nahora/app/src/admin/pagamentos/pagamentos_repository.dart';
+import 'package:nahora/app/src/admin/perfil/adm_perfil_controller.dart';
+import 'package:nahora/app/src/admin/perfil/adm_perfil_repository.dart';
 import 'package:nahora/app/src/admin/produto/produto_controller.dart';
 import 'package:nahora/app/src/admin/produto/produto_repository.dart';
 import 'package:nahora/app/src/client/page/favorito/favorito_controller.dart';
@@ -177,6 +183,21 @@ class ApplicationBanding extends StatelessWidget {
                 ProdutoRepository(restClient: context.read<RestClient>()),
               ),
             ),
+            BlocProvider(
+              create: (context) => CategoriasController(
+                CategoriasRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => PagamentosController(
+                PagamentosRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => AdmPerfilController(
+                AdmPerfilRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
             //todos-----------------------------------------------------------//
             Provider(
               create: (context) =>
@@ -185,6 +206,18 @@ class ApplicationBanding extends StatelessWidget {
             Provider(
               create: (context) =>
                   ProdutoRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  CategoriasRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  PagamentosRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) =>
+                  AdmPerfilRepository(restClient: context.read<RestClient>()),
             ),
           ],
           child: child,
