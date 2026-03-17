@@ -310,6 +310,7 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
                                       });
                                     } else {
                                       setState(() {
+                                        valueSelecionado = value ?? "";
                                         sugestoes = state.itens?.produtos ?? [];
                                       });
                                     }
