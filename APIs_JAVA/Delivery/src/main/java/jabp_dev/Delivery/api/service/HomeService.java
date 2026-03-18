@@ -38,6 +38,7 @@ public class HomeService {
 
         List<Produto> produtos = produtoRepository.findByAtivoTrueAndExcluidoFalse();
         List<Promocoes> promocoes = promocoesRepository.findByAtivaTrue();
+        String url = "http://172.16.251.22:6060/api/public/produtos/";
 
         Map<String, List<ProdutoResponse>> agrupados = new LinkedHashMap<>();
 
@@ -46,7 +47,7 @@ public class HomeService {
 
             String foto = "";
             if (!p.getImage().isEmpty()) {
-                foto = utilsService.getRemoteUrl() + "produtos/" + p.getImage();
+                foto = url + p.getImage();
             }
 
             ProdutoResponse produto = new ProdutoResponse(
@@ -75,7 +76,7 @@ public class HomeService {
 
             String foto = "";
             if (!p.getImage().isEmpty()) {
-                foto = utilsService.getRemoteUrl() + "produtos/" + p.getImage();
+                foto = url + p.getImage();
             }else{
                 foto = "";
             }

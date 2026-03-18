@@ -34,7 +34,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/menu/**").permitAll()
                         .requestMatchers("/notificacao").permitAll()
-                        .requestMatchers("/public/**").permitAll()
+                        .requestMatchers("/public/produtos/**").permitAll()
                         .anyRequest().authenticated()
                 );
         httpSecurity.addFilterBefore(authorizationFilter, UsernamePasswordAuthenticationFilter.class);

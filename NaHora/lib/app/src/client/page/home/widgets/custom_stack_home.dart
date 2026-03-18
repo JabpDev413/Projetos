@@ -10,7 +10,7 @@ class CustomStackHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Align(
           alignment: Alignment.topCenter,
@@ -30,16 +30,16 @@ class CustomStackHome extends StatelessWidget {
           ),
         ),
 
-        Expanded(
-          child: Container(
-            width: 80,
-            height: 50,
-            alignment: Alignment.center,
-            padding: EdgeInsets.only(bottom: 5),
-            decoration: ShapeDecoration(shape: OvalBorder()),
-            child: image,
-          ),
-        ),
+        // Expanded(
+        //   child: Container(
+        //     width: 80,
+        //     height: 50,
+        //     alignment: Alignment.center,
+        //     padding: EdgeInsets.only(bottom: 5),
+        //     decoration: ShapeDecoration(shape: OvalBorder()),
+        //     child: image,
+        //   ),
+        // ),
       ],
     );
   }

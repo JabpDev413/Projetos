@@ -11,6 +11,8 @@ import 'package:nahora/app/src/client/models/produto_model.dart';
 import 'package:nahora/app/src/client/models/sacola_model.dart';
 import 'package:nahora/app/src/client/page/menu/menu_controllers.dart';
 import 'package:nahora/app/src/client/page/menu/menu_state.dart';
+import 'package:nahora/app/src/provider/auth_provider.dart';
+import 'package:provider/provider.dart';
 
 //**
 // 1 => SALDAS
@@ -130,6 +132,11 @@ class _MenuPageState extends BaseState<MenuPage, MenuControllers> {
                                     width: 40,
                                     height: 40,
                                     fit: BoxFit.cover,
+                                    headers: {
+                                      'Authorization':
+                                          'Bearer ${Provider.of<AuthProvider>(context, listen: false).token}', // O token que você recupera do seu AuthProvider
+                                      'Content-Type': 'application/json',
+                                    },
                                   ).image,
                                 ),
                                 const SizedBox(width: 5),

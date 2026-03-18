@@ -134,6 +134,10 @@ class _CategoriasPageState
                                           Navigator.of(context).pop();
                                         }
                                       },
+                                      onPressedClose: () {
+                                        nomeController.clear();
+                                        Navigator.of(context).pop();
+                                      },
                                     );
                                   },
                                 );
@@ -223,6 +227,10 @@ class _CategoriasPageState
                                                         context,
                                                       ).pop();
                                                     }
+                                                  },
+                                                  onPressedClose: () {
+                                                    nomeController.clear();
+                                                    Navigator.of(context).pop();
                                                   },
                                                 );
                                               },

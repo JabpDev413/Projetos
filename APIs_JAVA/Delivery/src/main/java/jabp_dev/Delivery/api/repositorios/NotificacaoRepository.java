@@ -14,15 +14,16 @@ public interface NotificacaoRepository extends JpaRepository<Notificacao, Long> 
 
     @Query(value = """
             select
-            p.codigo as pedidoId
+            p.codigo as pedidoId,
             p.status as status,
             n.notificacao,
             n.visualizado as visualizado
             FROM Notificacao_na n
             LEFT JOIN Pedido_na p ON p.cliente = n.usuario_to
-            WHERE n.usuario_To = :usuarioTo AND n.pedido = p.id
+            WHERE n.usuario_To = :usuarioTo
             """, nativeQuery = true)
     List<NotificacoesClienteResponse> buscarNotificacoes(Long usuarioTo);
 
     List<Notificacao> findByUsuarioToAndVisualizadoFalse(Usuario usuarioTo);
 }
+//AND n.pedido = p.id

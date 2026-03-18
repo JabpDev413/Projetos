@@ -201,6 +201,10 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
                                           onConfirma: () async {
                                             await salvarProduto();
                                           },
+                                          onPressedClose: () {
+                                            limparCampos();
+                                            Navigator.pop(context);
+                                          },
                                         );
                                       },
                                     );
@@ -444,22 +448,25 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
       });
       limparCampos();
       Navigator.of(context).pop();
+      return;
     } else {
       return;
     }
   }
 
   void limparCampos() {
-    fotoBase64 == '';
-    categoriaController = 0;
-    produtoPromocao = false;
-    fotoSelecionada?.clear();
-    nomeController.clear();
-    descricaoController.clear();
-    precoController.clear();
-    tamanhoController.clear();
-    unidadeController.clear();
-    precoPromocional.clear();
+    setState(() {
+      fotoBase64 == '';
+      categoriaController = 0;
+      produtoPromocao = false;
+      fotoSelecionada = null;
+      nomeController.clear();
+      descricaoController.clear();
+      precoController.clear();
+      tamanhoController.clear();
+      unidadeController.clear();
+      precoPromocional.clear();
+    });
   }
 
   void buscarProdutos() async {

@@ -96,12 +96,12 @@ public class ClienteController {
     }
 
     @PostMapping("/visualizarNotificacoes")
-    public void visualizarNotificacoes(){
+    public List<NotificacoesClienteResponse> visualizarNotificacoes(){
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("methodName", "/visualizarNotificacoes");
         map.put("fileName", "clienteController");
         map.put("parametros", "");
         map.put("usuario", utilsService.getUsuario());
-        clienteService.visualizarNotificacoes();
+        return clienteService.visualizarNotificacoes();
     }
 }

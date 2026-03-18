@@ -33,9 +33,14 @@ class NotificacaoController extends Cubit<NotificacaoState> {
     try {
       emit(state.copyWith(status: NotificacaoStatus.loading));
 
-      _repository.visualizarNotificacoes();
+      final response = await _repository.visualizarNotificacoes();
 
-      emit(state.copyWith(status: NotificacaoStatus.success));
+      emit(
+        state.copyWith(
+          status: NotificacaoStatus.success,
+          notificacoes: response,
+        ),
+      );
     } on RepositoryException catch (e) {
       emit(
         state.copyWith(

@@ -54,45 +54,45 @@ class _NotificacaoPageState
               padding: const EdgeInsets.all(20.0),
               child: Column(
                 children: [
-                  CupertinoSlidingSegmentedControl<String>(
-                    groupValue: _value,
-                    proportionalWidth: true,
-                    thumbColor: ColorsConstants.focusColor,
+                  // CupertinoSlidingSegmentedControl<String>(
+                  //   groupValue: _value,
+                  //   proportionalWidth: true,
+                  //   thumbColor: ColorsConstants.focusColor,
 
-                    children: {
-                      "todos": Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          "Todas as notificações",
-                          style: TextStyle(color: ColorsConstants.primaryColor),
-                        ),
-                      ),
-                      "nova": Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          "Novas notificação",
-                          style: TextStyle(color: ColorsConstants.primaryColor),
-                        ),
-                      ),
-                    },
-                    onValueChanged: (value) async {
-                      if (value != null) {
-                        if (value == "nova") {
-                          await controller.visualizarNotificacoes();
-                        } else {
-                          await controller.refresh();
-                        }
-                        setState(() {
-                          _value = value;
-                        });
-                        filtrarNotificacao(value);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 24),
+                  //   children: {
+                  //     "todos": Padding(
+                  //       padding: const EdgeInsets.symmetric(horizontal: 16),
+                  //       child: Text(
+                  //         "Todas as notificações",
+                  //         style: TextStyle(color: ColorsConstants.primaryColor),
+                  //       ),
+                  //     ),
+                  //     "nova": Padding(
+                  //       padding: EdgeInsets.symmetric(horizontal: 16),
+                  //       child: Text(
+                  //         "Novas notificação",
+                  //         style: TextStyle(color: ColorsConstants.primaryColor),
+                  //       ),
+                  //     ),
+                  //   },
+                  //   onValueChanged: (value) async {
+                  //     if (value != null) {
+                  //       if (value == "nova") {
+                  //         await controller.visualizarNotificacoes();
+                  //       } else {
+                  //         await controller.refresh();
+                  //       }
+                  //       setState(() {
+                  //         _value = value;
+                  //       });
+                  //       filtrarNotificacao(value);
+                  //     }
+                  //   },
+                  // ),
+                  // const SizedBox(height: 24),
                   Expanded(
                     child: ListView.builder(
-                      itemCount: notificacaoModel!.length,
+                      itemCount: state.notificacoes!.length,
                       itemBuilder: (context, index) {
                         NotificacaoModel notificacaoModel =
                             state.notificacoes![index];
@@ -187,16 +187,19 @@ class _NotificacaoPageState
   }
 
   void filtrarNotificacao(String value) {
-    if (value == "todos") {
-      setState(() {
-        notificacaoModel = controller.state.notificacoes;
-      });
-    } else {
-      setState(() {
-        notificacaoModel = controller.state.notificacoes
-            ?.where((notificacao) => notificacao.visualizado == false)
-            .toList();
-      });
-    }
+    // if (value == "todos") {
+    //   setState(() {
+    //     notificacaoModel = controller.state.notificacoes;
+    //   });
+    // } else {
+    //   setState(() {
+    //     notificacaoModel = controller.state.notificacoes
+    //         ?.where((notificacao) => notificacao.visualizado == false)
+    //         .toList();
+    //   });
+    // }
+    setState(() {
+      notificacaoModel = controller.state.notificacoes;
+    });
   }
 }

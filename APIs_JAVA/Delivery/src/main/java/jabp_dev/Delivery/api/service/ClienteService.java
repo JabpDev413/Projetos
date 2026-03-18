@@ -257,7 +257,7 @@ public class ClienteService {
         return notificacaoRepository.buscarNotificacoes(usuario.getId());
     }
 
-    public void visualizarNotificacoes(){
+    public List<NotificacoesClienteResponse> visualizarNotificacoes(){
             Usuario usuario = utilsService.getUsuario();
             List<Notificacao> notificacaoOptional = notificacaoRepository.findByUsuarioToAndVisualizadoFalse(usuario);
             List<Notificacao> notificacaoList = new ArrayList<>();
@@ -267,6 +267,15 @@ public class ClienteService {
                     notificacaoList.add(notificacao);
                 }
                 notificacaoRepository.saveAll(notificacaoList);
+                return notificacaoOptional.stream()
+                        .map(n -> new NotificacoesClienteResponse(
+                                n.getPedido().getId() == 0 ? 0 : n.getPedido().getId(),
+                                n.getPedido().getStatus(),
+                                n.getNotificacao(),
+                                n.getVisualizado()
+                        )).toList();
+            }else{
+                return new ArrayList<>();
             }
     }
 }

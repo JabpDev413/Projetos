@@ -45,6 +45,7 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
       Provider.of<WebSocketProvider>(context, listen: false).conectar();
     }
     await controller.listarProdutoAtivosEPromocoes();
+    setState(() {});
   }
 
   @override
@@ -219,20 +220,20 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
 
                                   child: CustomStackHome(
                                     labelText: cat.categoria,
-                                    image: Image.asset(
-                                      cat.categoria == 'Refrigerantes'
-                                          ? ImageConstants.refri
-                                          : cat.categoria == 'Veganos'
-                                          ? ImageConstants.salad
-                                          : cat.categoria == 'Sushi'
-                                          ? ImageConstants.sushi
-                                          : cat.categoria == 'Carnes'
-                                          ? ImageConstants.meat
-                                          : cat.categoria == 'Pizzas'
-                                          ? ImageConstants.pizza
-                                          : ImageConstants.hamburguer,
-                                      height: 50,
-                                    ),
+                                    // image: Image.asset(
+                                    //   cat.categoria == 'Refrigerantes'
+                                    //       ? ImageConstants.refri
+                                    //       : cat.categoria == 'Veganos'
+                                    //       ? ImageConstants.salad
+                                    //       : cat.categoria == 'Sushi'
+                                    //       ? ImageConstants.sushi
+                                    //       : cat.categoria == 'Carnes'
+                                    //       ? ImageConstants.meat
+                                    //       : cat.categoria == 'Pizzas'
+                                    //       ? ImageConstants.pizza
+                                    //       : ImageConstants.hamburguer,
+                                    //   height: 50,
+                                    // ),
                                   ),
                                   onTap: () {
                                     navegarParaPaginas(cat.categoria);
@@ -270,157 +271,173 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                             itemBuilder: (context, index) {
                               PromocoesModel promo =
                                   state.homeResponse!.produtosPromocoes[index];
-                              return Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              return Column(
                                 children: [
-                                  SizedBox(
-                                    width: context.percentWidth(0.6),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.start,
-                                      children: [
-                                        CircleAvatar(
-                                          radius: 25,
-
-                                          backgroundColor: Colors.transparent,
-                                          backgroundImage: Image.network(
-                                            promo.foto,
-                                            width: 30,
-                                            height: 30,
-                                            fit: BoxFit.scaleDown,
-                                          ).image,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      SizedBox(
+                                        width: context.percentWidth(0.6),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
                                           children: [
-                                            Text(
-                                              promo.nome,
+                                            CircleAvatar(
+                                              radius: 25,
 
-                                              style: context
-                                                  .cusotomFontes
-                                                  .textExtraBold
-                                                  .copyWith(
-                                                    fontSize: 18,
-                                                    color: ColorsConstants
-                                                        .promocoesColor,
-                                                  ),
+                                              backgroundColor:
+                                                  Colors.transparent,
+                                              backgroundImage: Image.network(
+                                                promo.foto,
+                                                width: 30,
+                                                height: 30,
+                                                fit: BoxFit.scaleDown,
+                                                headers: {
+                                                  'Authorization':
+                                                      'Bearer ${Provider.of<AuthProvider>(context, listen: false).token}',
+                                                },
+                                              ).image,
                                             ),
-                                            SizedBox(
-                                              width: context.percentWidth(0.45),
-                                              child: Text(
-                                                promo.descricao,
-                                                style: context
-                                                    .cusotomFontes
-                                                    .textExtraBold
-                                                    .copyWith(fontSize: 12),
-                                                // maxLines: 2,
-                                                overflow: TextOverflow.visible,
-                                              ),
-                                            ),
-                                            Row(
+                                            const SizedBox(width: 8),
+                                            Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Text(
-                                                  "R\$ ${promo.precoOriginal}",
-                                                  style: TextStyle(
-                                                    decoration: TextDecoration
-                                                        .lineThrough,
-                                                    decorationColor:
-                                                        ColorsConstants
-                                                            .cardColor,
-                                                    decorationThickness: 2,
-                                                    decorationStyle:
-                                                        TextDecorationStyle
-                                                            .solid,
+                                                  promo.nome,
+
+                                                  style: context
+                                                      .cusotomFontes
+                                                      .textExtraBold
+                                                      .copyWith(
+                                                        fontSize: 18,
+                                                        color: ColorsConstants
+                                                            .promocoesColor,
+                                                      ),
+                                                ),
+                                                SizedBox(
+                                                  width: context.percentWidth(
+                                                    0.45,
+                                                  ),
+                                                  child: Text(
+                                                    promo.descricao,
+                                                    style: context
+                                                        .cusotomFontes
+                                                        .textExtraBold
+                                                        .copyWith(fontSize: 12),
+                                                    // maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.visible,
                                                   ),
                                                 ),
-                                                const SizedBox(width: 15),
-                                                Text(
-                                                  "R\$ ${promo.precoPromocional}",
+                                                Row(
+                                                  children: [
+                                                    Text(
+                                                      "R\$ ${promo.precoOriginal}",
+                                                      style: TextStyle(
+                                                        decoration:
+                                                            TextDecoration
+                                                                .lineThrough,
+                                                        decorationColor:
+                                                            ColorsConstants
+                                                                .cardColor,
+                                                        decorationThickness: 2,
+                                                        decorationStyle:
+                                                            TextDecorationStyle
+                                                                .solid,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 15),
+                                                    Text(
+                                                      "R\$ ${promo.precoPromocional}",
+                                                    ),
+                                                  ],
                                                 ),
+                                                const SizedBox(height: 14),
                                               ],
                                             ),
                                           ],
                                         ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
 
-                                  SizedBox(
-                                    width: context.percentWidth(0.3),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        IconButton(
-                                          onPressed: () {
-                                            controller.removeProdutoSacola(
-                                              promo.id,
-                                            );
-                                          },
-                                          icon: Image.asset(
-                                            ImageConstants.remove,
-                                            width: 20,
-                                            height: 20,
-                                            color:
-                                                ThemeSistema().temaSistema(
-                                                  context,
-                                                )
-                                                ? ColorsConstants.cardColor
-                                                : ColorsConstants.letrasColor,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                        SizedBox(
-                                          width: 5,
-                                          child: Text(
-                                            controller.state.sacola
-                                                    ?.firstWhere(
-                                                      (item) =>
-                                                          item.produtoId ==
-                                                          promo.id,
-                                                      orElse: () => SacolaModel(
-                                                        produtoId: promo.id,
-                                                        quantidade: 0,
-                                                        preco: promo
-                                                            .precoPromocional,
-                                                      ),
+                                      SizedBox(
+                                        width: context.percentWidth(0.3),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            IconButton(
+                                              onPressed: () {
+                                                controller.removeProdutoSacola(
+                                                  promo.id,
+                                                );
+                                              },
+                                              icon: Image.asset(
+                                                ImageConstants.remove,
+                                                width: 20,
+                                                height: 20,
+                                                color:
+                                                    ThemeSistema().temaSistema(
+                                                      context,
                                                     )
-                                                    .quantidade
-                                                    .toString() ??
-                                                '0',
-                                            style: context
-                                                .cusotomFontes
-                                                .textExtraBold
-                                                .copyWith(fontSize: 18),
-                                          ),
-                                        ),
-                                        IconButton(
-                                          onPressed: () {
-                                            ProdutoModel produtoModel =
-                                                ProdutoModel(
+                                                    ? ColorsConstants.cardColor
+                                                    : ColorsConstants
+                                                          .letrasColor,
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              width: 5,
+                                              child: Text(
+                                                controller.state.sacola
+                                                        ?.firstWhere(
+                                                          (item) =>
+                                                              item.produtoId ==
+                                                              promo.id,
+                                                          orElse: () => SacolaModel(
+                                                            produtoId: promo.id,
+                                                            quantidade: 0,
+                                                            preco: promo
+                                                                .precoPromocional,
+                                                          ),
+                                                        )
+                                                        .quantidade
+                                                        .toString() ??
+                                                    '0',
+                                                style: context
+                                                    .cusotomFontes
+                                                    .textExtraBold
+                                                    .copyWith(fontSize: 18),
+                                              ),
+                                            ),
+                                            IconButton(
+                                              onPressed: () {
+                                                ProdutoModel
+                                                produtoModel = ProdutoModel(
                                                   id: promo.id,
                                                   nome: promo.nome,
                                                   preco: promo.precoPromocional,
                                                   foto: '',
                                                   descricao: '',
                                                 );
-                                            controller.adicionaProdutoSacola(
-                                              produtoModel,
-                                            );
-                                          },
-                                          icon: Image.asset(
-                                            ImageConstants.addGeral,
-                                            width: 20,
-                                            height: 20,
+                                                controller
+                                                    .adicionaProdutoSacola(
+                                                      produtoModel,
+                                                    );
+                                              },
+                                              icon: Image.asset(
+                                                ImageConstants.addGeral,
+                                                width: 20,
+                                                height: 20,
 
-                                            fit: BoxFit.cover,
-                                          ),
+                                                fit: BoxFit.cover,
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               );
@@ -536,19 +553,19 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                 height: 150,
                                 child: CustomStackHome(
                                   labelText: cat.categoria,
-                                  image: Image.asset(
-                                    cat.categoria == 'Refrigerantes'
-                                        ? ImageConstants.refri
-                                        : cat.categoria == 'Veganos'
-                                        ? ImageConstants.salad
-                                        : cat.categoria == 'Sushi'
-                                        ? ImageConstants.sushi
-                                        : cat.categoria == 'Carnes'
-                                        ? ImageConstants.meat
-                                        : cat.categoria == 'Pizzas'
-                                        ? ImageConstants.pizza
-                                        : ImageConstants.hamburguer,
-                                  ),
+                                  // image: Image.asset(
+                                  //   cat.categoria == 'Refrigerantes'
+                                  //       ? ImageConstants.refri
+                                  //       : cat.categoria == 'Veganos'
+                                  //       ? ImageConstants.salad
+                                  //       : cat.categoria == 'Sushi'
+                                  //       ? ImageConstants.sushi
+                                  //       : cat.categoria == 'Carnes'
+                                  //       ? ImageConstants.meat
+                                  //       : cat.categoria == 'Pizzas'
+                                  //       ? ImageConstants.pizza
+                                  //       : ImageConstants.hamburguer,
+                                  // ),
                                 ),
                                 onTap: () {
                                   navegarParaPaginas(cat.categoria);

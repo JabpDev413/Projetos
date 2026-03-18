@@ -11,6 +11,7 @@ class AdmShowDialog extends StatelessWidget {
   final List<Widget>? widgets;
   final VoidCallback? onConfirma;
   final VoidCallback? onCancel;
+  final Function()? onPressedClose;
   const AdmShowDialog({
     super.key,
     required this.titleDialog,
@@ -18,6 +19,7 @@ class AdmShowDialog extends StatelessWidget {
     this.onConfirma,
     this.onCancel,
     required this.titleButton,
+    this.onPressedClose,
   });
 
   @override
@@ -45,9 +47,7 @@ class AdmShowDialog extends StatelessWidget {
             ),
           ),
           IconButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
+            onPressed: onPressedClose,
             icon: Icon(
               Icons.close,
               size: 20,

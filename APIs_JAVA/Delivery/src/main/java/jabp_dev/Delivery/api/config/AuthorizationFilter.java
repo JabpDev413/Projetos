@@ -44,7 +44,7 @@ public class AuthorizationFilter extends OncePerRequestFilter {
         if (path.startsWith(filter.getAuth()) ||
                 path.startsWith(filter.getMenu()) ||
                 path.startsWith("/notificacao") ||
-                path.startsWith("/public")
+                path.startsWith("/public/produtos/")
         ){
             filterChain.doFilter(request,response);
             return;

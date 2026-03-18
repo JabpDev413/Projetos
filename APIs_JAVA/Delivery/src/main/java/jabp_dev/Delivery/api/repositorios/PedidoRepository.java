@@ -74,4 +74,6 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
             WHERE p.status IN :statusLista
             """,nativeQuery = true)
     List<Pedido> findByStatus(List<String> statusLista);
+
+    Optional<Pedido> findByCliente(Usuario cliente);
 }

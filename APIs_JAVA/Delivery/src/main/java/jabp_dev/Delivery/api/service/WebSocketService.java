@@ -98,6 +98,7 @@ public class WebSocketService {
                 .notificacao(notificacao)
                 .dataTime(LocalDateTime.now())
                 .visualizado(false)
+                .pedido(pedidoRepository.findByCliente(destinatario.get()).get())
                 .build();
             try {
                 System.out.println("to: " + destinatario.get().getEmail());

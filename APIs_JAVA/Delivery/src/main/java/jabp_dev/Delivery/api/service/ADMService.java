@@ -47,8 +47,8 @@ public class ADMService {
         Optional<Categoria> categoriaOptional = categoriaRepository.findById(request.categoria());
         Categoria categoria = categoriaOptional.orElse(null);
 
-        if (!request.foto().isEmpty()){
-            String uploadDir = new File(utilsService.getRemoteUrl() + utilsService.getUsuario().getId()).getAbsolutePath();
+        if (request.foto() != null && !request.foto().isEmpty()){
+            String uploadDir = new File(utilsService.getRemoteUrl()).getAbsolutePath();
             File diretorio = new File(uploadDir);
             if (!diretorio.exists()){
                 boolean criarDir = diretorio.mkdirs();
@@ -56,7 +56,7 @@ public class ADMService {
                     foto = "";
                 }
             }
-            foto = request.nome() + ".png";
+            foto = request.nome().trim().replaceAll("[^a-zA-Z0-9]", "_") + ".png";
             File destino = new File(diretorio,foto);
             String fotoBase64 = request.foto();
             if (fotoBase64.contains(",")){
@@ -66,6 +66,8 @@ public class ADMService {
                 byte[] fotoFinal = Base64.getDecoder().decode(fotoBase64);
                 OutputStream stream = new FileOutputStream(destino);
                 stream.write(fotoFinal);
+                stream.flush();
+                System.out.println("Foto salva com sucesso: " + foto);
             }catch (Exception e){
                 System.out.println("Exception ao salvar foto: " + e.getMessage());
             }
@@ -74,7 +76,7 @@ public class ADMService {
         Produto produto = Produto.builder()
                 .nome(request.nome().isEmpty() ? "" : request.nome())
                 .descricao(request.descricao().isEmpty() ?  "" : request.descricao())
-                .image(request.foto().isEmpty() ? "" : foto.isEmpty()  ? "" : foto)
+                .image(request.foto() == null || request.foto().isEmpty() ? "" : foto)
                 .quantidade(request.tamanho() == 0 ? 0 : request.tamanho())
                 .categoria(categoria.getId() == 0 ? null : categoria )
                 .preco(request.preco() == 0 ? null : request.preco())
@@ -228,8 +230,8 @@ public class ADMService {
     public void editarProduto(AdmEditarProdutoRequest request){
         String foto = "";
 
-        if ( request.foto() != null && !request.foto().isEmpty()){
-            String uploadDir = new File(utilsService.getRemoteUrl() + utilsService.getUsuario().getId()).getAbsolutePath();
+        if (request.foto() != null && !request.foto().isEmpty()){
+            String uploadDir = new File(utilsService.getRemoteUrl()).getAbsolutePath();
             File diretorio = new File(uploadDir);
             if (!diretorio.exists()){
                 boolean criarDir = diretorio.mkdirs();
@@ -237,7 +239,7 @@ public class ADMService {
                     foto = "";
                 }
             }
-            foto = request.nome() + ".png";
+            foto = request.nome().trim().replaceAll("[^a-zA-Z0-9]", "_") + ".png";
             File destino = new File(diretorio,foto);
             String fotoBase64 = request.foto();
             if (fotoBase64.contains(",")){
@@ -247,10 +249,13 @@ public class ADMService {
                 byte[] fotoFinal = Base64.getDecoder().decode(fotoBase64);
                 OutputStream stream = new FileOutputStream(destino);
                 stream.write(fotoFinal);
+                stream.flush();
+                System.out.println("Foto salva com sucesso: " + foto);
             }catch (Exception e){
                 System.out.println("Exception ao salvar foto: " + e.getMessage());
             }
         }
+
         Optional<Produto> produtoOptional = produtoRepository.findById(request.id());
         if (produtoOptional.isPresent()){
             Produto produto = produtoOptional.get();

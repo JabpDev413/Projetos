@@ -19,4 +19,10 @@ public class Categoria {
     @Column(name = "nome",unique = true)
     private String nome;
 
+    @Column(name = "icone")
+    private String icone;
+
+    @Column(name = "cor")
+    private String cor;
+
 }

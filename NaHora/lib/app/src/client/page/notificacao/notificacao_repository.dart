@@ -24,9 +24,14 @@ class NotificacaoRepository {
     }
   }
 
-  Future<void> visualizarNotificacoes() async {
+  Future<List<NotificacaoModel>> visualizarNotificacoes() async {
     try {
-      await restClient.auth.dio.post("$path/visualizarNotificacoes");
+      final response = await restClient.auth.dio.post(
+        "$path/visualizarNotificacoes",
+      );
+      return response.data
+          .map<NotificacaoModel>((e) => NotificacaoModel.fromMap(e))
+          .toList();
     } catch (e, s) {
       log("ExceptionErrorVisualizarNotificacoes: StrackTrace: $s");
       throw CreateException.dioException(e);

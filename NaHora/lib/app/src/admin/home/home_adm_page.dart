@@ -77,9 +77,9 @@ class _HomeAdmPageState extends State<HomeAdmPage> {
                                 qtdeNotificacoes =
                                     value.notificacoesSemVisualizar;
                               });
-                              Navigator.of(
-                                context,
-                              ).pushNamed(Rotas.notificacao);
+                              // Navigator.of(
+                              //   context,
+                              // ).pushNamed(Rotas.notificacao);
                             },
                             child: Stack(
                               children: [
