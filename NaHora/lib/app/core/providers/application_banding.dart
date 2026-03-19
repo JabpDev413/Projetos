@@ -32,6 +32,8 @@ import 'package:nahora/app/src/client/page/registrar/registrar_controller.dart';
 import 'package:nahora/app/src/client/page/registrar/registrar_repository.dart';
 import 'package:nahora/app/src/client/page/sacola/sacola_controller.dart';
 import 'package:nahora/app/src/client/page/sacola/sacola_repository.dart';
+import 'package:nahora/app/src/entregador/pages/home/entregador_controller.dart';
+import 'package:nahora/app/src/entregador/pages/home/entregador_repository.dart';
 import 'package:nahora/app/src/provider/adm_provider.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:nahora/app/src/provider/web_socket_chanel_provider.dart';
@@ -218,6 +220,17 @@ class ApplicationBanding extends StatelessWidget {
             Provider(
               create: (context) =>
                   AdmPerfilRepository(restClient: context.read<RestClient>()),
+            ),
+            //!---------------------------------ENTREGADOR--------------------//
+            BlocProvider(
+              create: (context) => EntregadorController(
+                EntregadorRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            //todos-----------------------------------------------------------//
+            Provider(
+              create: (context) =>
+                  EntregadorRepository(restClient: context.read<RestClient>()),
             ),
           ],
           child: child,

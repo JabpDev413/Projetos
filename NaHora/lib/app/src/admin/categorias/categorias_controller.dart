@@ -26,11 +26,11 @@ class CategoriasController extends Cubit<CategoriasState> {
     }
   }
 
-  Future<bool> incluirCategorias(String nome) async {
+  Future<bool> incluirCategorias(String nome, String iconeSelecionado) async {
     try {
       emit(state.copyWith(status: CategoriasStatus.loading));
 
-      await _repository.incluirCategorias(nome);
+      await _repository.incluirCategorias(nome, iconeSelecionado);
 
       emit(state.copyWith(status: CategoriasStatus.success));
       return true;
@@ -45,11 +45,15 @@ class CategoriasController extends Cubit<CategoriasState> {
     }
   }
 
-  Future<bool> editarCategorias(String nome, int id) async {
+  Future<bool> editarCategorias(
+    String nome,
+    int id,
+    String iconeSelecionado,
+  ) async {
     try {
       emit(state.copyWith(status: CategoriasStatus.loading));
 
-      await _repository.editarCategorias(nome, id);
+      await _repository.editarCategorias(nome, id, iconeSelecionado);
 
       emit(state.copyWith(status: CategoriasStatus.success));
       return true;

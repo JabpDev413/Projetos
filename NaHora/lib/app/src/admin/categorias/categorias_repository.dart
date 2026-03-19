@@ -24,11 +24,11 @@ class CategoriasRepository {
     }
   }
 
-  Future<void> incluirCategorias(String nome) async {
+  Future<void> incluirCategorias(String nome, String iconeSelecionado) async {
     try {
       await restClient.auth.dio.post(
         "$path/incluirCategoria",
-        data: {"nome": nome},
+        data: {"nome": nome, "icone": iconeSelecionado},
       );
     } catch (e, s) {
       log("ExceptionErrorIncluirCategorias: StrackTrace: $s");
@@ -36,11 +36,15 @@ class CategoriasRepository {
     }
   }
 
-  Future<void> editarCategorias(String nome, int id) async {
+  Future<void> editarCategorias(
+    String nome,
+    int id,
+    String iconeSelecionado,
+  ) async {
     try {
       await restClient.auth.dio.post(
         "$path/editarCategoria",
-        data: {"nome": nome, "id": id},
+        data: {"nome": nome, "id": id, "icone": iconeSelecionado},
       );
     } catch (e, s) {
       log("ExceptionErrorEditarCategorias: StrackTrace: $s");

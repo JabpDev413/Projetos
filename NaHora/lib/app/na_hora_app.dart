@@ -18,6 +18,7 @@ import 'package:nahora/app/src/client/page/perfil/perfil_router.dart';
 import 'package:nahora/app/src/client/page/registrar/registrar_router.dart';
 import 'package:nahora/app/src/client/page/sacola/sacola_router.dart';
 import 'package:nahora/app/src/client/page/splash/splash_page.dart';
+import 'package:nahora/app/src/entregador/pages/home/entregador_router.dart';
 import 'package:overlay_support/overlay_support.dart';
 
 class NaHoraApp extends StatelessWidget {
@@ -51,6 +52,8 @@ class NaHoraApp extends StatelessWidget {
             Rotas.loginAdm: (context) => LoginAdmRouter.page(),
             Rotas.dashboardPedidos: (context) => DashboardRouter.page(),
             Rotas.perfilAdm: (context) => AdmPerfilRouter.page(),
+            //!-------------------------------------------------------------------
+            Rotas.entregadorHome: (context) => EntregadorRouter.page(),
           },
         ),
       ),

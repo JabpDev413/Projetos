@@ -118,6 +118,7 @@ class _PagamentosPageState
                                       widgets: [
                                         WidgestCategoriaDialog(
                                           nomeController: nomeController,
+                                          cat: false,
                                         ),
                                       ],
                                       onConfirma: () async {
@@ -127,6 +128,10 @@ class _PagamentosPageState
                                           asyncSnapshot(() {});
                                           Navigator.of(context).pop();
                                         }
+                                      },
+                                      onPressedClose: () {
+                                        nomeController.clear();
+                                        Navigator.of(context).pop();
                                       },
                                     );
                                   },
@@ -203,6 +208,7 @@ class _PagamentosPageState
                                                     WidgestCategoriaDialog(
                                                       nomeController:
                                                           nomeController,
+                                                      cat: false,
                                                     ),
                                                   ],
                                                   onConfirma: () async {
@@ -216,6 +222,10 @@ class _PagamentosPageState
                                                         context,
                                                       ).pop();
                                                     }
+                                                  },
+                                                  onPressedClose: () {
+                                                    nomeController.clear();
+                                                    Navigator.of(context).pop();
                                                   },
                                                 );
                                               },

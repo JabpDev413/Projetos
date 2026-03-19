@@ -249,7 +249,9 @@ public class ClienteService {
                 response.getNome(),
                 response.getEndereco(),
                 response.getEmail(),
-                "");
+                "",
+                response.getTipo()
+        );
     }
 
     public List<NotificacoesClienteResponse> buscarNotificacoes(){

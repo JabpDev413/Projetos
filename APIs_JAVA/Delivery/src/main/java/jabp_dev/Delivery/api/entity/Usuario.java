@@ -1,5 +1,6 @@
 package jabp_dev.Delivery.api.entity;
 
+import jabp_dev.Delivery.api.enuns.TipoUsuario;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
@@ -42,8 +43,8 @@ public class Usuario implements UserDetails {
     @Column(name = "whatsapp")
     private Boolean whatsapp;
 
-    @Column(name = "ADM")
-    private Boolean adm;
+    @Enumerated(EnumType.STRING)
+    private TipoUsuario tipo;
 
 
 

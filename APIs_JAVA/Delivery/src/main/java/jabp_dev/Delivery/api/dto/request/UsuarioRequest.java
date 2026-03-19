@@ -1,5 +1,7 @@
 package jabp_dev.Delivery.api.dto.request;
 
+import jabp_dev.Delivery.api.enuns.TipoUsuario;
+
 public record UsuarioRequest(
         String nome,
         String email,
@@ -7,6 +9,7 @@ public record UsuarioRequest(
         String endereco,
         String coordenadas,
         String senha,
-        Boolean whatsapp
+        Boolean whatsapp,
+        TipoUsuario tipoUsuario
 ) {
 }

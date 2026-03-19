@@ -1,7 +1,10 @@
+// ignore_for_file: use_build_context_synchronously, deprecated_member_use
+
 import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:nahora/app/core/router/rotas.dart';
 import 'package:nahora/app/core/ui/base/base_state.dart';
@@ -12,6 +15,7 @@ import 'package:nahora/app/src/client/models/sacola_model.dart';
 import 'package:nahora/app/src/client/models/usuario_model.dart';
 import 'package:nahora/app/src/client/page/registrar/registrar_controller.dart';
 import 'package:nahora/app/src/client/page/registrar/registrar_state.dart';
+import 'package:nahora/app/src/enuns/tipo_usuario.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -41,6 +45,7 @@ class _RegistrarPageState
   bool passwordVissibility = false;
   bool passwordConfirmacaoVissibility = false;
   bool whatssap = false;
+  bool tipoUsuario = true;
 
   List<SacolaModel> sacola = [];
   double valorTotal = 0.0;
@@ -105,7 +110,7 @@ class _RegistrarPageState
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: ColorsConstants.cardColor,
+                color: ColorsConstants.black.withOpacity(0.9),
               ),
               width: 300,
               height: 600,
@@ -126,7 +131,7 @@ class _RegistrarPageState
                         'Registrar',
                         style: context.cusotomFontes.textExtraBold.copyWith(
                           fontSize: 18,
-                          color: ColorsConstants.letrasColor,
+                          color: ColorsConstants.primaryColor,
                         ),
                       ),
                       SizedBox(height: 20),
@@ -151,7 +156,7 @@ class _RegistrarPageState
                                   labelText: 'Nome',
                                   labelStyle: context.cusotomFontes.textRegular
                                       .copyWith(
-                                        color: ColorsConstants.letrasColor,
+                                        color: ColorsConstants.primaryColor,
                                       ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -159,19 +164,19 @@ class _RegistrarPageState
                                   disabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   errorBorder: OutlineInputBorder(
@@ -182,9 +187,9 @@ class _RegistrarPageState
                                   ),
                                 ),
                                 cursorHeight: 18,
-                                cursorColor: ColorsConstants.letrasColor,
+                                cursorColor: ColorsConstants.primaryColor,
                                 style: context.cusotomFontes.textBold.copyWith(
-                                  color: ColorsConstants.letrasColor,
+                                  color: ColorsConstants.primaryColor,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
@@ -217,7 +222,7 @@ class _RegistrarPageState
                                   labelText: 'Email',
                                   labelStyle: context.cusotomFontes.textRegular
                                       .copyWith(
-                                        color: ColorsConstants.letrasColor,
+                                        color: ColorsConstants.primaryColor,
                                       ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -225,19 +230,19 @@ class _RegistrarPageState
                                   disabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   errorBorder: OutlineInputBorder(
@@ -248,9 +253,9 @@ class _RegistrarPageState
                                   ),
                                 ),
                                 cursorHeight: 18,
-                                cursorColor: ColorsConstants.letrasColor,
+                                cursorColor: ColorsConstants.primaryColor,
                                 style: context.cusotomFontes.textBold.copyWith(
-                                  color: ColorsConstants.letrasColor,
+                                  color: ColorsConstants.primaryColor,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
@@ -287,7 +292,7 @@ class _RegistrarPageState
                                   labelText: 'Telefone',
                                   labelStyle: context.cusotomFontes.textRegular
                                       .copyWith(
-                                        color: ColorsConstants.letrasColor,
+                                        color: ColorsConstants.primaryColor,
                                       ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -295,19 +300,19 @@ class _RegistrarPageState
                                   disabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   errorBorder: OutlineInputBorder(
@@ -347,9 +352,9 @@ class _RegistrarPageState
                                   ),
                                 ),
                                 cursorHeight: 18,
-                                cursorColor: ColorsConstants.letrasColor,
+                                cursorColor: ColorsConstants.primaryColor,
                                 style: context.cusotomFontes.textBold.copyWith(
-                                  color: ColorsConstants.letrasColor,
+                                  color: ColorsConstants.primaryColor,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
@@ -382,7 +387,7 @@ class _RegistrarPageState
                                   labelText: 'Endereço',
                                   labelStyle: context.cusotomFontes.textRegular
                                       .copyWith(
-                                        color: ColorsConstants.letrasColor,
+                                        color: ColorsConstants.primaryColor,
                                       ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -390,19 +395,19 @@ class _RegistrarPageState
                                   disabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   errorBorder: OutlineInputBorder(
@@ -413,13 +418,13 @@ class _RegistrarPageState
                                   ),
                                   suffixIcon: Icon(
                                     Icons.location_on,
-                                    color: ColorsConstants.letrasColor,
+                                    color: ColorsConstants.primaryColor,
                                   ),
                                 ),
                                 cursorHeight: 18,
-                                cursorColor: ColorsConstants.letrasColor,
+                                cursorColor: ColorsConstants.primaryColor,
                                 style: context.cusotomFontes.textBold.copyWith(
-                                  color: ColorsConstants.letrasColor,
+                                  color: ColorsConstants.primaryColor,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
@@ -465,14 +470,14 @@ class _RegistrarPageState
                                     children: [
                                       Icon(
                                         Icons.location_on,
-                                        color: ColorsConstants.letrasColor,
+                                        color: ColorsConstants.primaryColor,
                                       ),
                                       Text(
                                         'Localização Atual',
                                         style: context.cusotomFontes.textRegular
                                             .copyWith(
                                               color:
-                                                  ColorsConstants.letrasColor,
+                                                  ColorsConstants.primaryColor,
                                             ),
                                       ),
                                     ],
@@ -496,7 +501,7 @@ class _RegistrarPageState
                                   labelText: 'Senha',
                                   labelStyle: context.cusotomFontes.textRegular
                                       .copyWith(
-                                        color: ColorsConstants.letrasColor,
+                                        color: ColorsConstants.primaryColor,
                                       ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -504,19 +509,19 @@ class _RegistrarPageState
                                   disabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   errorBorder: OutlineInputBorder(
@@ -536,14 +541,14 @@ class _RegistrarPageState
                                       passwordVissibility
                                           ? Icons.visibility
                                           : Icons.visibility_off,
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                 ),
                                 cursorHeight: 18,
-                                cursorColor: ColorsConstants.letrasColor,
+                                cursorColor: ColorsConstants.primaryColor,
                                 style: context.cusotomFontes.textBold.copyWith(
-                                  color: ColorsConstants.letrasColor,
+                                  color: ColorsConstants.primaryColor,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
@@ -577,7 +582,7 @@ class _RegistrarPageState
                                   labelText: 'Confirma Senha',
                                   labelStyle: context.cusotomFontes.textRegular
                                       .copyWith(
-                                        color: ColorsConstants.letrasColor,
+                                        color: ColorsConstants.primaryColor,
                                       ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -585,19 +590,19 @@ class _RegistrarPageState
                                   disabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                   errorBorder: OutlineInputBorder(
@@ -617,14 +622,14 @@ class _RegistrarPageState
                                       passwordConfirmacaoVissibility
                                           ? Icons.visibility
                                           : Icons.visibility_off,
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                                   ),
                                 ),
                                 cursorHeight: 18,
-                                cursorColor: ColorsConstants.letrasColor,
+                                cursorColor: ColorsConstants.primaryColor,
                                 style: context.cusotomFontes.textBold.copyWith(
-                                  color: ColorsConstants.letrasColor,
+                                  color: ColorsConstants.primaryColor,
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
@@ -640,15 +645,78 @@ class _RegistrarPageState
                                 },
                               ),
                             ),
+                            SizedBox(
+                              width: 250,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
+                                children: [
+                                  Text(
+                                    "Entregador",
+                                    style: context.cusotomFontes.textBold
+                                        .copyWith(
+                                          color: !tipoUsuario
+                                              ? ColorsConstants.laranja
+                                              : ColorsConstants.primaryColor,
+                                        ),
+                                  ),
+                                  Visibility(
+                                    visible: !tipoUsuario,
+                                    child: FaIcon(
+                                      FontAwesomeIcons.arrowLeft,
+                                      size: 15,
+                                      color: !tipoUsuario
+                                          ? ColorsConstants.laranja
+                                          : ColorsConstants.primaryColor,
+                                    ),
+                                  ),
+                                  Transform.scale(
+                                    scale: 0.8,
+                                    child: Switch(
+                                      // activeColor: ColorsConstants.laranja,
+                                      activeThumbColor: ColorsConstants.black,
+                                      activeTrackColor: ColorsConstants.laranja,
+                                      value: tipoUsuario,
+                                      onChanged: (value) {
+                                        setState(() {
+                                          tipoUsuario = value;
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                  Visibility(
+                                    visible: tipoUsuario,
+                                    child: FaIcon(
+                                      FontAwesomeIcons.arrowRight,
+                                      size: 15,
+                                      color: tipoUsuario
+                                          ? ColorsConstants.laranja
+                                          : ColorsConstants.primaryColor,
+                                    ),
+                                  ),
+                                  Text(
+                                    "Cliente",
+                                    style: context.cusotomFontes.textBold
+                                        .copyWith(
+                                          color: tipoUsuario
+                                              ? ColorsConstants.laranja
+                                              : ColorsConstants.primaryColor,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
                             SizedBox(height: 30),
                             SizedBox(
-                              width: 200,
+                              width: 250,
                               height: 50,
                               child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
+                                style: ButtonStyle(
+                                  padding: WidgetStateProperty.all(
+                                    EdgeInsets.zero,
+                                  ),
+                                  backgroundColor: WidgetStateProperty.all(
+                                    ColorsConstants.laranja.withOpacity(0.8),
                                   ),
                                 ),
                                 onPressed: () {
@@ -661,7 +729,7 @@ class _RegistrarPageState
                                   style: context.cusotomFontes.textExtraBold
                                       .copyWith(
                                         fontSize: 16,
-                                        color: ColorsConstants.letrasColor,
+                                        color: ColorsConstants.primaryColor,
                                       ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -734,6 +802,7 @@ class _RegistrarPageState
           : coordenadasController.text,
       senha: senhaController.text.trim(),
       whatsapp: whatssap,
+      tipoUsuario: tipoUsuario ? TipoUsuario.cliente : TipoUsuario.entregador,
     );
     final response = await controller.registrar(usuario);
     if (response.isNotEmpty) {
@@ -745,21 +814,22 @@ class _RegistrarPageState
       );
       String token = response['token'];
       await Provider.of<AuthProvider>(
-        // ignore: use_build_context_synchronously
         context,
         listen: false,
       ).salvarToken(token, usuarioModel);
-      if (Provider.of<AuthProvider>(
-        // ignore: use_build_context_synchronously
-        context,
-        listen: false,
-      ).isAuth) {
-        // ignore: use_build_context_synchronously
-        Navigator.of(context).pushNamedAndRemoveUntil(
-          Rotas.home,
-          (route) => false,
-          arguments: {'sacola': sacola, 'valorTotal': valorTotal},
-        );
+      if (Provider.of<AuthProvider>(context, listen: false).isAuth) {
+        if (Provider.of<AuthProvider>(context, listen: false).usuarioLogado ==
+            "CLIENTE") {
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            Rotas.home,
+            (route) => false,
+            arguments: {'sacola': sacola, 'valorTotal': valorTotal},
+          );
+        } else {
+          Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil(Rotas.entregadorHome, (route) => false);
+        }
       }
     } else {
       showError('Falha ao autenticar usuário');

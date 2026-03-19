@@ -6,7 +6,10 @@ import 'package:nahora/app/core/ui/style/size_extension.dart';
 import 'package:nahora/app/src/admin/home/home_adm_page.dart';
 import 'package:nahora/app/src/admin/login/login_adm_page.dart';
 import 'package:nahora/app/src/client/page/home/home_page.dart';
+import 'package:nahora/app/src/client/page/login/login_page.dart';
+import 'package:nahora/app/src/entregador/pages/home/entregador_home_page.dart';
 import 'package:nahora/app/src/provider/adm_provider.dart';
+import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:provider/provider.dart';
 
 class SplashPage extends StatefulWidget {
@@ -29,7 +32,7 @@ class _SplashPageState extends State<SplashPage> {
       });
     });
 
-    Future.delayed(Duration(seconds: 5), () {
+    Future.delayed(Duration(seconds: 2), () {
       _timer.cancel();
       if (mounted) {
         // Navigator.pushReplacement(
@@ -84,10 +87,33 @@ class _SplashPageState extends State<SplashPage> {
         );
       }
     } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const HomePage()),
-      );
+      if (Provider.of<AuthProvider>(context, listen: false).isAuth) {
+        if (Provider.of<AuthProvider>(context, listen: false).usuarioLogado ==
+            "CLIENTE") {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const HomePage()),
+          );
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const EntregadorHomePage()),
+          );
+        }
+      } else if (!Provider.of<AuthProvider>(context, listen: false).isAuth) {
+        if (Provider.of<AuthProvider>(context, listen: false).usuarioLogado ==
+            "CLIENTE") {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const HomePage()),
+          );
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const LoginPage()),
+          );
+        }
+      }
     }
   }
 }

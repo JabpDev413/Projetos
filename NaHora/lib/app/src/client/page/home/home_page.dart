@@ -2,9 +2,11 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:nahora/app/core/router/rotas.dart';
 import 'package:nahora/app/core/ui/base/base_state.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
+import 'package:nahora/app/core/ui/style/custom_icons.dart';
 import 'package:nahora/app/core/ui/style/custom_images.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
@@ -103,21 +105,28 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                     },
                     child: Stack(
                       children: [
-                        Image.asset(
-                          !isAuth
-                              ? ImageConstants.user
-                              : ImageConstants.notification,
-                          width: 30,
-                          height: 30,
-                          fit: BoxFit.cover,
-                          color: brightness == Brightness.light && isAuth
-                              ? ColorsConstants.letrasColor
-                              : brightness == Brightness.light && !isAuth
-                              ? Colors.transparent
-                              : brightness != Brightness.light && !isAuth
-                              ? null
-                              : ColorsConstants.primaryColor,
+                        Icon(
+                          isAuth
+                              ? Icons.notifications_none
+                              : Icons.person_outline_rounded,
+                          size: 30,
+                          color: ColorsConstants.focusColor,
                         ),
+                        // Image.asset(
+                        //   !isAuth
+                        //       ? ImageConstants.user
+                        //       : ImageConstants.notification,
+                        //   width: 30,
+                        //   height: 30,
+                        //   fit: BoxFit.cover,
+                        //   color: brightness == Brightness.light && isAuth
+                        //       ? ColorsConstants.letrasColor
+                        //       : brightness == Brightness.light && !isAuth
+                        //       ? Colors.transparent
+                        //       : brightness != Brightness.light && !isAuth
+                        //       ? null
+                        //       : ColorsConstants.primaryColor,
+                        // ),
                         if (qtdeNotificacoes > 0)
                           Positioned(
                             right: 0,
@@ -234,6 +243,11 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                     //       : ImageConstants.hamburguer,
                                     //   height: 50,
                                     // ),
+                                    image: FaIcon(
+                                      IconMapper.getIcon(cat.icone),
+                                      color: ColorsConstants.appBarColor,
+                                      size: 30,
+                                    ),
                                   ),
                                   onTap: () {
                                     navegarParaPaginas(cat.categoria);
@@ -288,16 +302,13 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
 
                                               backgroundColor:
                                                   Colors.transparent,
-                                              backgroundImage: Image.network(
+                                              backgroundImage: NetworkImage(
                                                 promo.foto,
-                                                width: 30,
-                                                height: 30,
-                                                fit: BoxFit.scaleDown,
                                                 headers: {
-                                                  'Authorization':
-                                                      'Bearer ${Provider.of<AuthProvider>(context, listen: false).token}',
+                                                  "Authorization":
+                                                      "Bearer ${Provider.of<AuthProvider>(context, listen: false).token}",
                                                 },
-                                              ).image,
+                                              ),
                                             ),
                                             const SizedBox(width: 8),
                                             Column(

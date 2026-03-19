@@ -1,6 +1,7 @@
 package jabp_dev.Delivery.api.repositorios;
 
 import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
+import jabp_dev.Delivery.api.dto.response.entregador.EntregadorPedidoProdutoResponse;
 import jabp_dev.Delivery.api.entity.Pedido;
 import jabp_dev.Delivery.api.entity.Usuario;
 import jabp_dev.Delivery.api.enuns.StatusPedido;
@@ -76,4 +77,21 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
     List<Pedido> findByStatus(List<String> statusLista);
 
     Optional<Pedido> findByCliente(Usuario cliente);
+
+    @Query(value = """
+            select
+            p.id as id,
+            p.codigo as codigo,
+            p.taxa_entrega as valor,
+            u.nome as cliente,
+            count(pp.id) as quantidadeItens,
+            p.status as status,
+            p.endereco_entrega as endereco
+            FROM pedido_na p
+            LEFT JOIN Usuario_na u ON p.cliente = u.id
+            LEFT JOIN Pedido_Produto_na pp ON p.id = pp.pedido
+            WHERE p.entregador IS null AND p.entregar = TRUE AND p.status = 'Pronto' OR p.status = 'Caminho'
+            GROUP BY p.id,u.nome, p.status
+            """,nativeQuery = true)
+    List<EntregadorPedidoProdutoResponse> buscarPorEntregadorEStatus();
 }

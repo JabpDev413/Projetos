@@ -3,6 +3,7 @@ package jabp_dev.Delivery.api.service;
 import jabp_dev.Delivery.api.dto.request.UsuarioRequest;
 import jabp_dev.Delivery.api.dto.response.UsuarioResponse;
 import jabp_dev.Delivery.api.entity.Usuario;
+import jabp_dev.Delivery.api.enuns.TipoUsuario;
 import jabp_dev.Delivery.api.exception.ErrorException;
 import jabp_dev.Delivery.api.repositorios.UsuarioRepository;
 import jabp_dev.Delivery.utils.UtilsService;
@@ -45,7 +46,8 @@ public class AuthServices {
                 usuarioOptional.get().getNome(),
                 usuarioOptional.get().getEndereco(),
                 usuarioOptional.get().getEmail(),
-                utilsService.gerarToken(email)
+                utilsService.gerarToken(email),
+                usuarioOptional.get().getTipo()
         );
     }
 
@@ -67,13 +69,15 @@ public class AuthServices {
         if (usuarioOptional.isPresent()){
             throw new ErrorException("E-mail já cadastrado");
         }
+
         String senha = passwordEncoder.encode(usuario.senha());
+        TipoUsuario tipoUsuario = usuario.tipoUsuario().equals("cliente") ? TipoUsuario.CLIENTE : TipoUsuario.ENTREGADOR;
         Usuario request = Usuario.builder()
                 .nome(usuario.nome())
                 .email(usuario.email())
                 .password(senha)
                 .telefone(usuario.telefone())
-                .adm(false)
+                .tipo(tipoUsuario)
                 .endereco(usuario.endereco())
                 .coordenadas(usuario.coordenadas())
                 .whatsapp(usuario.whatsapp())
@@ -85,7 +89,8 @@ public class AuthServices {
                     response.getNome(),
                     response.getEndereco(),
                     response.getEmail(),
-                    utilsService.gerarToken(response.getEmail())
+                    utilsService.gerarToken(response.getEmail()),
+                    response.getTipo()
             );
         }else{
             throw new ErrorException("Não foi possível realizar o cadastro");
@@ -116,7 +121,7 @@ public class AuthServices {
                 .email(usuario.email())
                 .password(senha)
                 .telefone(usuario.telefone())
-                .adm(true)
+                .tipo(TipoUsuario.ADMIN)
                 .endereco(usuario.endereco())
                 .build();
         Usuario response = usuarioRepository.save(request);
@@ -126,7 +131,8 @@ public class AuthServices {
                     response.getNome(),
                     response.getEndereco(),
                     response.getEmail(),
-                    utilsService.gerarToken(response.getEmail())
+                    utilsService.gerarToken(response.getEmail()),
+                    usuarioOptional.get().getTipo()
             );
         }else{
             throw new ErrorException("Não foi possível realizar o cadastro");

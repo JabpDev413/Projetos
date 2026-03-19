@@ -38,6 +38,10 @@ public class UtilsService {
     private String remoteUrl;
 
     @Getter
+    @Value("${app.upload.dir}")
+    private String saveUrl;
+
+    @Getter
     @Value("${jwt.secret}")
     private String secretKey;
 

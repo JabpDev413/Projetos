@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
@@ -17,7 +19,7 @@ class CustomStackHome extends StatelessWidget {
           child: Container(
             width: 100,
             height: 50,
-            padding: EdgeInsets.only(top: 5),
+            padding: EdgeInsets.only(top: 8),
             child: Text(
               labelText ?? "",
               style: context.cusotomFontes.textBold.copyWith(
@@ -30,16 +32,19 @@ class CustomStackHome extends StatelessWidget {
           ),
         ),
 
-        // Expanded(
-        //   child: Container(
-        //     width: 80,
-        //     height: 50,
-        //     alignment: Alignment.center,
-        //     padding: EdgeInsets.only(bottom: 5),
-        //     decoration: ShapeDecoration(shape: OvalBorder()),
-        //     child: image,
-        //   ),
-        // ),
+        Expanded(
+          child: Container(
+            width: 60, // Ajustado para ser um círculo perfeito
+            height: 60,
+            alignment: Alignment.center,
+            padding: EdgeInsets.only(bottom: 5),
+            decoration: ShapeDecoration(
+              shape: CircleBorder(),
+              // color: ColorsConstants.primaryColor.withOpacity(0.4),
+            ),
+            child: image,
+          ),
+        ),
       ],
     );
   }

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -39,7 +40,7 @@ public class GlobalException {
         bodyPrint.put("timestamp", LocalDateTime.now());
         bodyPrint.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
         bodyPrint.put("error","Recurso não encontrado");
-        bodyPrint.put("message",ex.getMessage());
+        bodyPrint.put("message",Arrays.toString(ex.getStackTrace()));
         bodyPrint.put("fileName", fileName);
         bodyPrint.put("lineNumber", lineNumber);
         bodyPrint.put("methodName", methodName);
@@ -71,7 +72,7 @@ public class GlobalException {
         bodyPrint.put("timestamp", LocalDateTime.now());
         bodyPrint.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
         bodyPrint.put("error","Error interno do servidor");
-        bodyPrint.put("message",ex.getMessage());
+        bodyPrint.put("message",Arrays.toString(ex.getStackTrace()));
         bodyPrint.put("fileName", fileName);
         bodyPrint.put("lineNumber", lineNumber);
         bodyPrint.put("methodName", methodName);

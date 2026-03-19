@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nahora/app/core/router/rotas.dart';
@@ -87,7 +89,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
-                        color: ColorsConstants.cardColor,
+                        color: ColorsConstants.black.withOpacity(0.7),
                       ),
                       width: 300,
                       height: 500,
@@ -105,7 +107,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                             'Faça seu login',
                             style: context.cusotomFontes.textExtraBold.copyWith(
                               fontSize: 18,
-                              color: ColorsConstants.letrasColor,
+                              color: ColorsConstants.primaryColor,
                             ),
                           ),
                           SizedBox(height: 20),
@@ -132,17 +134,10 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             .textRegular
                                             .copyWith(
                                               color:
-                                                  ThemeSistema().temaSistema(
-                                                    context,
-                                                  )
-                                                  ? ColorsConstants.letrasColor
-                                                  : ColorsConstants
-                                                        .primaryColor,
+                                                  ColorsConstants.primaryColor,
                                             ),
-                                        fillColor:
-                                            ThemeSistema().temaSistema(context)
-                                            ? ColorsConstants.primaryColor
-                                            : ColorsConstants.letrasColor,
+                                        fillColor: ColorsConstants.letrasColor
+                                            .withOpacity(0.9),
                                         border: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             12,
@@ -153,7 +148,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             12,
                                           ),
                                           borderSide: BorderSide(
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                         ),
                                         focusedBorder: OutlineInputBorder(
@@ -161,7 +156,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             12,
                                           ),
                                           borderSide: BorderSide(
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                         ),
                                         enabledBorder: OutlineInputBorder(
@@ -169,7 +164,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             12,
                                           ),
                                           borderSide: BorderSide(
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                         ),
                                         errorBorder: OutlineInputBorder(
@@ -183,10 +178,10 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                         ),
                                       ),
                                       cursorHeight: 18,
-                                      cursorColor: ColorsConstants.letrasColor,
+                                      cursorColor: ColorsConstants.primaryColor,
                                       style: context.cusotomFontes.textBold
                                           .copyWith(
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                       validator: (value) {
                                         if (value == null || value.isEmpty) {
@@ -221,17 +216,10 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             .textRegular
                                             .copyWith(
                                               color:
-                                                  ThemeSistema().temaSistema(
-                                                    context,
-                                                  )
-                                                  ? ColorsConstants.letrasColor
-                                                  : ColorsConstants
-                                                        .primaryColor,
+                                                  ColorsConstants.primaryColor,
                                             ),
-                                        fillColor:
-                                            ThemeSistema().temaSistema(context)
-                                            ? ColorsConstants.primaryColor
-                                            : ColorsConstants.letrasColor,
+                                        fillColor: ColorsConstants.letrasColor
+                                            .withOpacity(0.9),
                                         border: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             12,
@@ -242,7 +230,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             12,
                                           ),
                                           borderSide: BorderSide(
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                         ),
                                         focusedBorder: OutlineInputBorder(
@@ -250,7 +238,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             12,
                                           ),
                                           borderSide: BorderSide(
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                         ),
                                         enabledBorder: OutlineInputBorder(
@@ -258,7 +246,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             12,
                                           ),
                                           borderSide: BorderSide(
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                         ),
                                         errorBorder: OutlineInputBorder(
@@ -281,15 +269,15 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                             passwordVissibility
                                                 ? Icons.visibility
                                                 : Icons.visibility_off,
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                         ),
                                       ),
                                       cursorHeight: 18,
-                                      cursorColor: ColorsConstants.letrasColor,
+                                      cursorColor: ColorsConstants.primaryColor,
                                       style: context.cusotomFontes.textBold
                                           .copyWith(
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                       validator: (value) {
                                         if (value == null || value.isEmpty) {
@@ -308,64 +296,28 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                   width: 200,
                                   height: 50,
                                   child: ElevatedButton(
+                                    style: ButtonStyle(
+                                      padding: WidgetStateProperty.all(
+                                        EdgeInsets.zero,
+                                      ),
+                                      backgroundColor: WidgetStateProperty.all(
+                                        ColorsConstants.laranja.withOpacity(
+                                          0.8,
+                                        ),
+                                      ),
+                                    ),
                                     onPressed: () async {
                                       if (formKey.currentState!.validate()) {
                                         await login();
-                                        // final response = await controller.login(
-                                        //   emailController.text,
-                                        //   senhaController.text,
-                                        // );
-
-                                        // if (response.isNotEmpty) {
-                                        //   UsuarioModel usuarioModel =
-                                        //       UsuarioModel(
-                                        //         id: response['id'],
-                                        //         nome: response['nome'],
-                                        //         endereco: response['endereco'],
-                                        //         email: response['email'],
-                                        //       );
-                                        //   String token = response['token'];
-                                        //   if (!mounted) return;
-                                        //   Provider.of<AuthProvider>(
-                                        //     // ignore: use_build_context_synchronously
-                                        //     context,
-                                        //     listen: false,
-                                        //   ).salvarToken(token, usuarioModel);
-                                        //   if (Provider.of<AuthProvider>(
-                                        //     // ignore: use_build_context_synchronously
-                                        //     context,
-                                        //     listen: false,
-                                        //   ).isAuth) {
-                                        //     Navigator.of(
-                                        //       // ignore: use_build_context_synchronously
-                                        //       context,
-                                        //     ).pushNamedAndRemoveUntil(
-                                        //       Rotas.home,
-                                        //       (route) => false,
-                                        //       arguments: {
-                                        //         'sacola': state.sacola ?? [],
-                                        //         'valorTotal': valorTotal,
-                                        //       },
-                                        //     );
-                                        //   } else {
-                                        //     showError(
-                                        //       'Falha ao autenticar usuário',
-                                        //     );
-                                        //   }
-                                        // } else {
-                                        //   showError(
-                                        //     'Falha ao autenticar usuário',
-                                        //   );
-                                        //   return;
-                                        // }
                                       }
                                     },
                                     child: Text(
                                       'Entrar',
+
                                       style: context.cusotomFontes.textExtraBold
                                           .copyWith(
                                             fontSize: 16,
-                                            color: ColorsConstants.letrasColor,
+                                            color: ColorsConstants.primaryColor,
                                           ),
                                       textAlign: TextAlign.center,
                                     ),
@@ -382,7 +334,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
                                 'Não tem uma conta?',
                                 style: context.cusotomFontes.textRegular
                                     .copyWith(
-                                      color: ColorsConstants.letrasColor,
+                                      color: ColorsConstants.primaryColor,
                                     ),
                               ),
                               TextButton(

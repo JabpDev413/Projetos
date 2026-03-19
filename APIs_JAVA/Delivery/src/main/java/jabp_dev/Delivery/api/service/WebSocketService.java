@@ -4,6 +4,7 @@ import jabp_dev.Delivery.api.dto.response.NotificacaoResponse;
 import jabp_dev.Delivery.api.entity.Notificacao;
 import jabp_dev.Delivery.api.entity.Pedido;
 import jabp_dev.Delivery.api.entity.Usuario;
+import jabp_dev.Delivery.api.enuns.TipoUsuario;
 import jabp_dev.Delivery.api.exception.ErrorException;
 import jabp_dev.Delivery.api.repositorios.NotificacaoRepository;
 import jabp_dev.Delivery.api.repositorios.PedidoRepository;
@@ -34,12 +35,16 @@ public class WebSocketService {
         Optional<Usuario> usuarioOptional = usuarioRepository.findByEmail(usuario);
         if (usuarioOptional.isPresent()){
             Usuario user = usuarioOptional.get();
-            if (user.getAdm()){
+            if (user.getTipo().equals(TipoUsuario.ADMIN)){
                 usuariosList.put(user.getNome(),socketSession);
-                System.out.println("Usuario conectado nome: " + user.getNome());
+                System.out.println("ADMIN conectado nome: " + user.getNome());
             }else{
                 usuariosList.put(user.getEmail(),socketSession);
-                System.out.println("Usuario conectado email: " + user.getEmail());
+                if (user.getTipo().equals(TipoUsuario.CLIENTE)){
+                    System.out.println("CLIENTE conectado email: " + user.getEmail());
+                }else{
+                    System.out.println("ENTREGADOR conectado email: " + user.getEmail());
+                }
             }
         }else{
             throw new ErrorException("Problema ao conectar usuário");
@@ -51,7 +56,7 @@ public class WebSocketService {
         Optional<Usuario> usuarioOptional = usuarioRepository.findByEmail(usuario);
         if (usuarioOptional.isPresent()){
             Usuario user = usuarioOptional.get();
-            if (user.getAdm()){
+            if (user.getTipo().equals(TipoUsuario.ADMIN)){
                 usuariosList.remove(user.getNome());
             }else{
                 usuariosList.remove(user.getEmail());
@@ -65,7 +70,7 @@ public class WebSocketService {
     public void sendMessage(NotificacaoResponse notificacaoResponse, String usuario) throws IOException {
         try{
             String user = "";
-            if (usuario.equals("Admin")){
+            if (usuario.equals("ADMIN")){
                 Optional<Usuario> usuarioOptional = usuarioRepository.findByNome(usuario);
                 user = usuarioOptional.get().getNome();
             }else{
@@ -74,16 +79,14 @@ public class WebSocketService {
                 Optional<Usuario> usuarioOptional = usuarioRepository.findByEmail(pedidoOptional.get().getCliente().getEmail());
                 user = usuarioOptional.get().getEmail();
             }
-            System.out.println("Notificacao enviada para user: " + user);
+            System.out.println("Notificacao enviada para: " + user);
             WebSocketSession socketSession = usuariosList.get(user);
             ObjectMapper objectMapper = new ObjectMapper();
             String json = objectMapper.writeValueAsString(notificacaoResponse);
             if (socketSession != null && socketSession.isOpen()) {
-                System.out.println("entrou if" + user);
                 socketSession.sendMessage(new TextMessage(json));
                 salvarNotificacao(user, notificacaoResponse.notificacao());
             }else{
-                System.out.println("entrou else");
                 salvarNotificacao(user, notificacaoResponse.notificacao());
             }
         }catch (IOException ignored){

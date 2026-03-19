@@ -1,3 +1,7 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 sealed class CustomIcons {
   static const dashboardOn = 'assets/ico/dashboard.png';
   static const dashboardOff = 'assets/ico/dashboardOff.png';
@@ -12,4 +16,30 @@ sealed class CustomIcons {
   static const entrega = 'assets/ico/entrega.png';
   static const order = 'assets/ico/order.png';
   static const pagamento = 'assets/ico/pagamento.png';
+}
+
+class IconMapper {
+  static FaIconData getIcon(String? nomeDoBanco) {
+    switch (nomeDoBanco?.toLowerCase().trim()) {
+      case 'burger':
+        return FontAwesomeIcons.burger;
+      case 'pizza':
+        return FontAwesomeIcons.pizzaSlice;
+      case 'drink':
+        return FontAwesomeIcons.glassWater;
+      case 'icecream':
+        return FontAwesomeIcons.iceCream;
+      case 'coffee':
+        return FontAwesomeIcons.coffee;
+      case 'beer':
+        return FontAwesomeIcons.beerMugEmpty;
+      case 'motorcycle':
+        return FontAwesomeIcons.motorcycle;
+      case 'store':
+        return FontAwesomeIcons.store;
+      default:
+        return FontAwesomeIcons
+            .utensils; // Ícone padrão caso venha vazio ou errado
+    }
+  }
 }

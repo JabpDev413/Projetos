@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:nahora/app/core/ui/base/base_state.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
@@ -22,6 +23,19 @@ class CategoriasPage extends StatefulWidget {
 class _CategoriasPageState
     extends BaseState<CategoriasPage, CategoriasController> {
   final nomeController = TextEditingController();
+
+  final List<Map<String, dynamic>> iconesDisponiveis = [
+    {'nome': 'burger', 'icone': FontAwesomeIcons.burger},
+    {'nome': 'pizza', 'icone': FontAwesomeIcons.pizzaSlice},
+    {'nome': 'drink', 'icone': FontAwesomeIcons.glassWater},
+    {'nome': 'icecream', 'icone': FontAwesomeIcons.iceCream},
+    {'nome': 'coffee', 'icone': FontAwesomeIcons.coffee},
+    {'nome': 'utensils', 'icone': FontAwesomeIcons.utensils},
+    {'nome': 'motorcycle', 'icone': FontAwesomeIcons.motorcycle},
+    {'nome': 'store', 'icone': FontAwesomeIcons.store},
+  ];
+
+  String iconeSelecionado = 'burger';
 
   @override
   void dispose() {
@@ -124,6 +138,14 @@ class _CategoriasPageState
                                       widgets: [
                                         WidgestCategoriaDialog(
                                           nomeController: nomeController,
+                                          iconeSelecionado: iconeSelecionado,
+                                          iconesDisponiveis: iconesDisponiveis,
+                                          onChangedIcone: (value) {
+                                            asyncSnapshot(() {
+                                              iconeSelecionado = value!;
+                                            });
+                                          },
+                                          cat: true,
                                         ),
                                       ],
                                       onConfirma: () async {
@@ -213,6 +235,17 @@ class _CategoriasPageState
                                                     WidgestCategoriaDialog(
                                                       nomeController:
                                                           nomeController,
+                                                      iconeSelecionado:
+                                                          iconeSelecionado,
+                                                      iconesDisponiveis:
+                                                          iconesDisponiveis,
+                                                      onChangedIcone: (value) {
+                                                        asyncSnapshot(() {
+                                                          iconeSelecionado =
+                                                              value!;
+                                                        });
+                                                      },
+                                                      cat: true,
                                                     ),
                                                   ],
                                                   onConfirma: () async {
@@ -278,7 +311,10 @@ class _CategoriasPageState
       showInfo("Informe a categoria");
       return false;
     }
-    final response = await controller.incluirCategorias(nomeController.text);
+    final response = await controller.incluirCategorias(
+      nomeController.text,
+      iconeSelecionado,
+    );
     if (response) {
       refrashPage();
     }
@@ -290,7 +326,11 @@ class _CategoriasPageState
       showInfo("Informe a categoria");
       return false;
     }
-    final response = await controller.editarCategorias(nomeController.text, id);
+    final response = await controller.editarCategorias(
+      nomeController.text,
+      id,
+      iconeSelecionado,
+    );
     if (response) {
       refrashPage();
     }

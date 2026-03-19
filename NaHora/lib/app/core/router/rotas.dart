@@ -19,4 +19,6 @@ mixin Rotas {
   static const String dashboardProdutos = "/dashboard/produtos";
   static const String dashboardCategorias = "/dashboard/categorias";
   static const String dashboardPagamento = "/dashboard/pagamento";
+  //!---------------------------------------------------------------------------
+  static const String entregadorHome = "/entregador/home";
 }
