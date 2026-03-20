@@ -146,12 +146,17 @@ class WebSocketChanelProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> sendNotificacao(String notificacao, int pedido) async {
+  Future<void> sendNotificacao(
+    String notificacao,
+    int pedido,
+    String type,
+  ) async {
     // Verificação de segurança para Web
     if (_channel != null && _connected) {
       NotificacaoRequest request = NotificacaoRequest(
         notificacao: notificacao,
-        usuarioTo: pedido.toString(),
+        pedidoId: pedido,
+        type: type,
       );
       _channel?.sink.add(request.toJson());
     }

@@ -12,5 +12,5 @@ sealed class ColorsConstants {
   static const promocoesColor = Color(0xffffeb3b);
   static const cardColor = Color(0xffa7caff);
   static const black = Color(0xFF171C26);
-  static const laranja = Color(0xFFF97115);
+  static const laranja = Color(0xfff97015);
 }

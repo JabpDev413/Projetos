@@ -151,7 +151,7 @@ class AdmPedidosCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  "R\$ ${pedido.total}",
+                  "R\$ ${pedido.total?.toStringAsFixed(2)}",
                   style: TextStyle(
                     color: ColorsConstants.laranja,
                     fontWeight: FontWeight.bold,

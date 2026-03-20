@@ -77,6 +77,7 @@ class AdmWeb extends StatelessWidget {
                       await socketProvider.sendNotificacao(
                         "Seu pedido foi aprovado",
                         pedidosItem.pedidoId ?? 0,
+                        "NOTIFICACAO_CLIENTE",
                       );
                       await controller.listarPedidos();
                     },
@@ -85,6 +86,7 @@ class AdmWeb extends StatelessWidget {
                       await socketProvider.sendNotificacao(
                         "Seu pedido foi cancelado",
                         pedidosItem.pedidoId ?? 0,
+                        "NOTIFICACAO_CLIENTE",
                       );
                       await controller.listarPedidos();
                     },
@@ -158,11 +160,13 @@ class AdmWeb extends StatelessWidget {
                         await socketProvider.sendNotificacao(
                           "Seu pedido já esta pronto",
                           pedidosItem.pedidoId ?? 0,
+                          "NOVO_PEDIDO",
                         );
                       } else {
                         await socketProvider.sendNotificacao(
                           "Aguardando motorista",
                           pedidosItem.pedidoId ?? 0,
+                          "NOTIFICACAO_CLIENTE",
                         );
                         await controller.entrega(pedidosItem.pedidoId ?? 0);
                       }

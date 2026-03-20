@@ -1,6 +1,9 @@
 package jabp_dev.Delivery.api.service;
 
 import jabp_dev.Delivery.api.dto.response.NotificacaoResponse;
+import jabp_dev.Delivery.api.dto.response.entregador.CoordenadasRequest;
+import jabp_dev.Delivery.api.dto.response.entregador.EntregadorManagerDto;
+import jabp_dev.Delivery.api.dto.response.entregador.NotificacaoEntregadorResponse;
 import jabp_dev.Delivery.api.entity.Notificacao;
 import jabp_dev.Delivery.api.entity.Pedido;
 import jabp_dev.Delivery.api.entity.Usuario;
@@ -18,6 +21,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -31,85 +35,124 @@ public class WebSocketService {
     private UsuarioRepository usuarioRepository;
     private PedidoRepository pedidoRepository;
 
-    public void registrarUsuarioSession(String usuario, WebSocketSession socketSession){
+    private DespachoService despachoService;
+
+    public void registrarUsuarioSession(String usuario, WebSocketSession socketSession) {
         Optional<Usuario> usuarioOptional = usuarioRepository.findByEmail(usuario);
-        if (usuarioOptional.isPresent()){
+        if (usuarioOptional.isPresent()) {
             Usuario user = usuarioOptional.get();
-            if (user.getTipo().equals(TipoUsuario.ADMIN)){
-                usuariosList.put(user.getNome(),socketSession);
+            if (user.getTipo().equals(TipoUsuario.ADMIN)) {
+                usuariosList.put(user.getNome(), socketSession);
                 System.out.println("ADMIN conectado nome: " + user.getNome());
-            }else{
-                usuariosList.put(user.getEmail(),socketSession);
-                if (user.getTipo().equals(TipoUsuario.CLIENTE)){
+            } else {
+                usuariosList.put(user.getEmail(), socketSession);
+                if (user.getTipo().equals(TipoUsuario.CLIENTE)) {
                     System.out.println("CLIENTE conectado email: " + user.getEmail());
-                }else{
+                } else {
                     System.out.println("ENTREGADOR conectado email: " + user.getEmail());
                 }
             }
-        }else{
+        } else {
             throw new ErrorException("Problema ao conectar usuário");
         }
 
     }
 
-    public void removerUsuarioSession(String usuario){
+    public void removerUsuarioSession(String usuario) {
         Optional<Usuario> usuarioOptional = usuarioRepository.findByEmail(usuario);
-        if (usuarioOptional.isPresent()){
+        if (usuarioOptional.isPresent()) {
             Usuario user = usuarioOptional.get();
-            if (user.getTipo().equals(TipoUsuario.ADMIN)){
+            if (user.getTipo().equals(TipoUsuario.ADMIN)) {
                 usuariosList.remove(user.getNome());
-            }else{
+            } else {
                 usuariosList.remove(user.getEmail());
             }
-        }else{
+        } else {
             throw new ErrorException("Usuário não conectado");
         }
 
     }
 
     public void sendMessage(NotificacaoResponse notificacaoResponse, String usuario) throws IOException {
-        try{
+        try {
+            System.out.println("Usuario q entra no sendMessage: " + usuario);
             String user = "";
-            if (usuario.equals("ADMIN")){
-                Optional<Usuario> usuarioOptional = usuarioRepository.findByNome(usuario);
-                user = usuarioOptional.get().getNome();
-            }else{
-                Optional<Pedido> pedidoOptional = pedidoRepository.findById(Long.parseLong(usuario));
+            if ("NOTIFICACAO_ADMIN".equals(notificacaoResponse.type())) {
+                Optional<Usuario> usuarioOptional = usuarioRepository.buscarAdmin();
+                user = usuarioOptional.get().getEmail();
+                System.out.println("Notificacao enviada para: " + user);
+                WebSocketSession socketSession = usuariosList.get(user);
+                ObjectMapper objectMapper = new ObjectMapper();
+                String json = objectMapper.writeValueAsString(notificacaoResponse);
+                if (socketSession != null && socketSession.isOpen()) {
+                    socketSession.sendMessage(new TextMessage(json));
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                } else {
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                }
+            } else if("NOTIFICACAO_CLIENTE".equals(notificacaoResponse.type())) {
+                Optional<Pedido> pedidoOptional = pedidoRepository.findById((notificacaoResponse.pedidoId()));
 
                 Optional<Usuario> usuarioOptional = usuarioRepository.findByEmail(pedidoOptional.get().getCliente().getEmail());
                 user = usuarioOptional.get().getEmail();
-            }
-            System.out.println("Notificacao enviada para: " + user);
-            WebSocketSession socketSession = usuariosList.get(user);
-            ObjectMapper objectMapper = new ObjectMapper();
-            String json = objectMapper.writeValueAsString(notificacaoResponse);
-            if (socketSession != null && socketSession.isOpen()) {
+                System.out.println("Notificacao enviada para: " + user);
+                WebSocketSession socketSession = usuariosList.get(user);
+                ObjectMapper objectMapper = new ObjectMapper();
+                String json = objectMapper.writeValueAsString(notificacaoResponse);
+                if (socketSession != null && socketSession.isOpen()) {
+                    socketSession.sendMessage(new TextMessage(json));
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                } else {
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                }
+            }else if("NOVO_PEDIDO".equals(notificacaoResponse.type())){
+                despachoService.despacharPedido(notificacaoResponse.pedidoId());
+            }else if("NOTIFICACAO_ENTREGADOR".equals(notificacaoResponse.type())){
+
+                WebSocketSession socketSession = usuariosList.get(usuario);
+                NotificacaoEntregadorResponse response = new NotificacaoEntregadorResponse(
+                        notificacaoResponse.pedidoId(),
+                        notificacaoResponse.notificacao(),
+                        notificacaoResponse.type()
+                );
+                ObjectMapper objectMapper = new ObjectMapper();
+                String json = objectMapper.writeValueAsString(response);
+                System.out.println("Notificacao enviada para: " + usuario);
                 socketSession.sendMessage(new TextMessage(json));
-                salvarNotificacao(user, notificacaoResponse.notificacao());
-            }else{
-                salvarNotificacao(user, notificacaoResponse.notificacao());
+                salvarNotificacao(usuario, notificacaoResponse.notificacao());
             }
-        }catch (IOException ignored){
+        } catch (IOException ignored) {
             return;
         }
     }
 
     private void salvarNotificacao(String usuarioTo, String notificacao) {
         Optional<Usuario> destinatario = usuarioRepository.findByEmail(usuarioTo);
-        Notificacao notificacaoNova = Notificacao.builder()
-                .usuarioTo(destinatario.get())
-                .notificacao(notificacao)
-                .dataTime(LocalDateTime.now())
-                .visualizado(false)
-                .pedido(pedidoRepository.findByCliente(destinatario.get()).get())
-                .build();
-            try {
-                System.out.println("to: " + destinatario.get().getEmail());
-                notificacaoRepository.save(notificacaoNova);
-            } catch (Exception e) {
-                // Isso evita que o erro de ID duplicado (Sequence) derrube o WebSocket
-                System.err.println("Erro ao salvar notificação no banco: " + e.getMessage());
+
+        if (destinatario.isPresent()) {
+            // CORREÇÃO: Usar findTop... para pegar apenas o pedido mais recente
+            // Isso evita o erro de "48 results were returned"
+            Optional<Pedido> ultimoPedido = pedidoRepository.findTopByClienteOrderByIdDesc(destinatario.get());
+
+            if (ultimoPedido.isPresent()) {
+                Notificacao notificacaoNova = Notificacao.builder()
+                        .usuarioTo(destinatario.get())
+                        .notificacao(notificacao)
+                        .dataTime(LocalDateTime.now())
+                        .visualizado(false)
+                        .pedido(ultimoPedido.get()) // Associa ao último pedido do cliente
+                        .build();
+                try {
+                    System.out.println("Salvando notificação para: " + destinatario.get().getEmail());
+                    notificacaoRepository.save(notificacaoNova);
+                } catch (Exception e) {
+                    System.err.println("Erro ao salvar notificação no banco: " + e.getMessage());
+                }
+            } else {
+                System.err.println("Notificação não salva: Nenhum pedido encontrado para o cliente.");
             }
         }
     }
+
+}
 

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.io.*;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
@@ -37,6 +38,7 @@ public class ADMService {
     private PromocoesRepository promocoesRepository;
     private MetodosPagamentoRepository metodosPagamentoRepository;
     private UsuarioRepository usuarioRepository;
+    private DespachoService despachoService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -183,11 +185,16 @@ public class ADMService {
     }
 
     @Transactional
-    public void pedidoPronto(Long pedidoId){
-        Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
-        Pedido pedido = pedidoOptional.get();
-        pedido.setStatus("Pronto");
-        pedidoRepository.save(pedido);
+    public void pedidoPronto(Long pedidoId) throws IOException {
+        try{
+            Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
+            Pedido pedido = pedidoOptional.get();
+            pedido.setStatus("Pronto");
+            Pedido response = pedidoRepository.save(pedido);
+        }catch (Exception e){
+            System.out.println("Erro ao notificar ao entregador: " + Arrays.toString(e.getStackTrace()));
+            throw new ErrorException("Não foi possível notificar aos entregadores");
+        }
     }
 
     @Transactional

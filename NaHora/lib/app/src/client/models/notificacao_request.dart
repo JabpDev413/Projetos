@@ -4,12 +4,26 @@ import 'dart:convert';
 class NotificacaoRequest {
   String? notificacao;
   String? usuarioTo;
-  NotificacaoRequest({this.notificacao, this.usuarioTo});
+  String? type;
+  int? pedidoId;
+  NotificacaoRequest({
+    this.notificacao,
+    this.usuarioTo,
+    this.type,
+    this.pedidoId,
+  });
 
-  NotificacaoRequest copyWith({String? notificacao, String? usuarioTo}) {
+  NotificacaoRequest copyWith({
+    String? notificacao,
+    String? usuarioTo,
+    String? type,
+    int? pedidoId,
+  }) {
     return NotificacaoRequest(
       notificacao: notificacao ?? this.notificacao,
       usuarioTo: usuarioTo ?? this.usuarioTo,
+      type: type ?? this.type,
+      pedidoId: pedidoId ?? this.pedidoId,
     );
   }
 
@@ -17,6 +31,8 @@ class NotificacaoRequest {
     return <String, dynamic>{
       'notificacao': notificacao,
       'usuarioTo': usuarioTo,
+      'type': type,
+      'pedidoId': pedidoId,
     };
   }
 
@@ -24,6 +40,8 @@ class NotificacaoRequest {
     return NotificacaoRequest(
       notificacao: map['notificacao'] ?? "",
       usuarioTo: map['usuarioTo'] ?? "",
+      type: map['type'] ?? "",
+      pedidoId: map['pedidoId'] ?? 0,
     );
   }
 
@@ -33,16 +51,25 @@ class NotificacaoRequest {
       NotificacaoRequest.fromMap(json.decode(source) as Map<String, dynamic>);
 
   @override
-  String toString() =>
-      'NotificacaoRequest(notificacao: $notificacao, usuarioTo: $usuarioTo)';
+  String toString() {
+    return 'NotificacaoRequest(notificacao: $notificacao, usuarioTo: $usuarioTo, type: $type, pedidoId: $pedidoId)';
+  }
 
   @override
   bool operator ==(covariant NotificacaoRequest other) {
     if (identical(this, other)) return true;
 
-    return other.notificacao == notificacao && other.usuarioTo == usuarioTo;
+    return other.notificacao == notificacao &&
+        other.usuarioTo == usuarioTo &&
+        other.type == type &&
+        other.pedidoId == pedidoId;
   }
 
   @override
-  int get hashCode => notificacao.hashCode ^ usuarioTo.hashCode;
+  int get hashCode {
+    return notificacao.hashCode ^
+        usuarioTo.hashCode ^
+        type.hashCode ^
+        pedidoId.hashCode;
+  }
 }

@@ -78,11 +78,13 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
 
     Optional<Pedido> findByCliente(Usuario cliente);
 
+    Optional<Pedido> findTopByClienteOrderByIdDesc(Usuario cliente);
+
     @Query(value = """
             select
             p.id as id,
             p.codigo as codigo,
-            p.taxa_entrega as valor,
+            p.total as valor,
             u.nome as cliente,
             count(pp.id) as quantidadeItens,
             p.status as status,
@@ -90,8 +92,8 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
             FROM pedido_na p
             LEFT JOIN Usuario_na u ON p.cliente = u.id
             LEFT JOIN Pedido_Produto_na pp ON p.id = pp.pedido
-            WHERE p.entregador IS null AND p.entregar = TRUE AND p.status = 'Pronto' OR p.status = 'Caminho'
-            GROUP BY p.id,u.nome, p.status
+            WHERE p.id = :pedidoId
+            GROUP BY p.id, p.codigo, p.total, u.nome, p.status, p.endereco_entrega
             """,nativeQuery = true)
-    List<EntregadorPedidoProdutoResponse> buscarPorEntregadorEStatus();
+    EntregadorPedidoProdutoResponse buscarPorEntregadorEStatus(Long pedidoId);
 }

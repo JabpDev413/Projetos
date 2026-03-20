@@ -61,7 +61,9 @@ class AuthProvider extends ChangeNotifier {
   Future<void> logout() async {
     _isAuthenticated = false;
     _token = "";
+    _usuarioLogado = "";
     _usuarioModel = UsuarioModel();
+    await _sharedPreferences.remove(Keys.usuarioLogado);
     await _sharedPreferences.remove(Keys.token);
     await _sharedPreferences.remove(Keys.userModel);
     await _sharedPreferences.clear();

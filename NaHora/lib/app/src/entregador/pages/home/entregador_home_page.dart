@@ -1,9 +1,13 @@
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: use_build_context_synchronously, deprecated_member_use
+
+import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:nahora/app/core/router/rotas.dart';
 import 'package:nahora/app/core/ui/base/base_state.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
@@ -14,6 +18,7 @@ import 'package:nahora/app/src/entregador/pages/home/entregador_state.dart';
 import 'package:nahora/app/src/entregador/pages/home/models/entregador_pedido_response.dart';
 import 'package:nahora/app/src/entregador/pages/home/widgets/entregador_card_pedidos.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
+import 'package:nahora/app/src/provider/web_socket_provider.dart';
 import 'package:provider/provider.dart';
 
 class EntregadorHomePage extends StatefulWidget {
@@ -30,10 +35,22 @@ class _EntregadorHomePageState
   List<EntregadorPedidoResponse> pedidos = [];
   UsuarioModel usuarioModel = UsuarioModel();
 
+  late StreamSubscription _subscription;
+
   @override
   void onReady() async {
     super.onReady();
-    await controller.listarPedidos();
+
+    final socketProvider = Provider.of<WebSocketProvider>(
+      context,
+      listen: false,
+    );
+    socketProvider.conectar();
+
+    _subscription = socketProvider.atualizarDashboardStream.listen((_) async {
+      await controller.listarPedidos(socketProvider.pedidoIde);
+    });
+
     setState(() {
       pedidos = controller.state.pedidos!
           .where((p) => p.status == "Pronto")
@@ -46,7 +63,20 @@ class _EntregadorHomePageState
   }
 
   @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final socketProvider = Provider.of<WebSocketProvider>(
+      context,
+      listen: false,
+    );
+    _subscription = socketProvider.atualizarDashboardStream.listen((_) {
+      controller.listarPedidos(socketProvider.pedidoIde);
+    });
     return Scaffold(
       // appBar: AppBar(title: const Text('home entregador')),
       body: BlocConsumer<EntregadorController, EntregadorState>(
@@ -66,7 +96,7 @@ class _EntregadorHomePageState
         builder: (context, state) {
           return RefreshIndicator(
             onRefresh: () async {
-              await controller.listarPedidos();
+              // await controller.listarPedidos(socketProvider.pedidoIde);
             },
             child: CustomScrollView(
               slivers: [
@@ -154,7 +184,14 @@ class _EntregadorHomePageState
                           const SizedBox(height: 50),
                           Row(
                             children: [
-                              CircleAvatar(child: Icon(Icons.person)),
+                              CircleAvatar(
+                                backgroundColor: ColorsConstants.laranja
+                                    .withOpacity(0.2),
+                                child: Icon(
+                                  Icons.person_2_outlined,
+                                  color: ColorsConstants.laranja,
+                                ),
+                              ),
                               const SizedBox(width: 10),
                               Row(
                                 children: [
@@ -173,34 +210,85 @@ class _EntregadorHomePageState
                                     ],
                                   ),
                                   SizedBox(width: context.percentWidth(0.25)),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(12),
-                                      color: ColorsConstants.appBarVeganColor
-                                          .withOpacity(0.2),
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: Row(
-                                        children: [
-                                          FaIcon(
-                                            FontAwesomeIcons.solidCircle,
-                                            size: 10,
-                                            color: ColorsConstants
-                                                .appBarVeganColor,
-                                          ),
-                                          const SizedBox(width: 5),
-                                          Text(
-                                            "Online",
-                                            style: context
-                                                .cusotomFontes
-                                                .textBold
-                                                .copyWith(
-                                                  color: ColorsConstants
-                                                      .appBarVeganColor,
-                                                ),
-                                          ),
-                                        ],
+                                  InkWell(
+                                    onTap: () {
+                                      log(
+                                        "${Provider.of<WebSocketProvider>(context, listen: false).conectado}",
+                                      );
+                                      if (Provider.of<WebSocketProvider>(
+                                        context,
+                                        listen: false,
+                                      ).conectado) {
+                                        Provider.of<WebSocketProvider>(
+                                          context,
+                                          listen: false,
+                                        ).alternarStatusOnline(true);
+                                      } else {
+                                        Provider.of<WebSocketProvider>(
+                                          context,
+                                          listen: false,
+                                        ).alternarStatusOnline(false);
+                                      }
+                                      setState(() {});
+                                    },
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color:
+                                            Provider.of<WebSocketProvider>(
+                                              context,
+                                              listen: false,
+                                            ).conectado
+                                            ? ColorsConstants.appBarVeganColor
+                                                  .withOpacity(0.2)
+                                            : ColorsConstants.black.withOpacity(
+                                                0.2,
+                                              ),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: Row(
+                                          children: [
+                                            FaIcon(
+                                              FontAwesomeIcons.solidCircle,
+                                              size: 10,
+                                              color:
+                                                  Provider.of<
+                                                        WebSocketProvider
+                                                      >(context, listen: false)
+                                                      .conectado
+                                                  ? ColorsConstants
+                                                        .appBarVeganColor
+                                                  : ColorsConstants.focusColor,
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Text(
+                                              Provider.of<WebSocketProvider>(
+                                                    context,
+                                                    listen: false,
+                                                  ).conectado
+                                                  ? "Online"
+                                                  : "Offline",
+                                              style: context
+                                                  .cusotomFontes
+                                                  .textBold
+                                                  .copyWith(
+                                                    color:
+                                                        Provider.of<
+                                                              WebSocketProvider
+                                                            >(
+                                                              context,
+                                                              listen: false,
+                                                            )
+                                                            .conectado
+                                                        ? ColorsConstants
+                                                              .appBarVeganColor
+                                                        : ColorsConstants
+                                                              .focusColor,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -216,10 +304,23 @@ class _EntregadorHomePageState
                                       ),
                                     ),
                                     child: IconButton(
-                                      onPressed: () {},
+                                      onPressed: () async {
+                                        await Provider.of<AuthProvider>(
+                                          context,
+                                          listen: false,
+                                        ).logout();
+                                        Navigator.of(
+                                          context,
+                                        ).pushNamedAndRemoveUntil(
+                                          Rotas.login,
+                                          (route) => false,
+                                        );
+                                      },
                                       icon: FaIcon(
                                         FontAwesomeIcons.signOutAlt,
                                         size: 15,
+                                        color: ColorsConstants.primaryColor
+                                            .withOpacity(0.4),
                                       ),
                                     ),
                                   ),
@@ -267,6 +368,17 @@ class _EntregadorHomePageState
                                             .where((p) => p.status == "Caminho")
                                             .length
                                             .toString(),
+                                        style: TextStyle(
+                                          color:
+                                              state.pedidos!
+                                                  .where(
+                                                    (p) =>
+                                                        p.status == "Caminho",
+                                                  )
+                                                  .isNotEmpty
+                                              ? ColorsConstants.laranja
+                                              : ColorsConstants.primaryColor,
+                                        ),
                                       ),
                                       Text("Em andamento"),
                                     ],
@@ -283,7 +395,20 @@ class _EntregadorHomePageState
                                   padding: const EdgeInsets.all(8.0),
                                   child: Column(
                                     children: [
-                                      Text(state.pedidos!.length.toString()),
+                                      Text(
+                                        state.pedidos!.length.toString(),
+                                        style: TextStyle(
+                                          color:
+                                              state.pedidos!
+                                                  .where(
+                                                    (p) =>
+                                                        p.status == "Caminho",
+                                                  )
+                                                  .isNotEmpty
+                                              ? ColorsConstants.appBarVeganColor
+                                              : ColorsConstants.primaryColor,
+                                        ),
+                                      ),
                                       Text("Entregues"),
                                     ],
                                   ),
@@ -306,7 +431,19 @@ class _EntregadorHomePageState
                         left: 15,
                         right: 15,
                       ),
-                      child: EntregadorCardPedidos(pedido: pedido),
+                      child: EntregadorCardPedidos(
+                        pedido: pedido,
+                        onPressed: () async {
+                          if (pedido.status == "Pronto") {
+                            await controller.aceitarEntrega(pedido.id ?? 0);
+                          }
+                        },
+                        styleButton: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(
+                            ColorsConstants.laranja,
+                          ),
+                        ),
+                      ),
                     );
                   }, childCount: pedidos.length),
                 ),

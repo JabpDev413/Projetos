@@ -11,6 +11,7 @@ import jabp_dev.Delivery.utils.UtilsService;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -104,7 +105,7 @@ public class ADMController {
     }
 
     @GetMapping("/pedidoPronto")
-    public void pedidoPronto(@RequestParam Long pedidoId){
+    public void pedidoPronto(@RequestParam Long pedidoId) throws IOException {
         admService.pedidoPronto(pedidoId);
     }
 

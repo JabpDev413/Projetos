@@ -2,8 +2,7 @@ package jabp_dev.Delivery.api.controller;
 
 import jabp_dev.Delivery.api.dto.request.NotificacaoRequest;
 import jabp_dev.Delivery.api.dto.response.NotificacaoResponse;
-import jabp_dev.Delivery.api.entity.Usuario;
-import jabp_dev.Delivery.api.exception.ErrorException;
+import jabp_dev.Delivery.api.service.EntregadorManager;
 import jabp_dev.Delivery.api.service.WebSocketService;
 import jabp_dev.Delivery.utils.UtilsService;
 import lombok.AllArgsConstructor;
@@ -16,7 +15,6 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,6 +26,7 @@ public class WebSocketController extends TextWebSocketHandler {
     private WebSocketService webSocketService;
     private ObjectMapper objectMapper = new ObjectMapper();
     private UtilsService utilsService;
+    private EntregadorManager entregadorManager;
 
     @Override
     public void afterConnectionEstablished(WebSocketSession socketSession) throws IOException {
@@ -41,17 +40,36 @@ public class WebSocketController extends TextWebSocketHandler {
 
     @Override
     public void handleTextMessage(WebSocketSession socketSession, TextMessage notificacao) throws IOException {
-        String usuario = utilsService.getTokenForHeaders(socketSession);
+
+        String usuarioLogado = utilsService.getTokenForHeaders(socketSession);
         NotificacaoRequest requestNotificacao = objectMapper.readValue(notificacao.getPayload(), NotificacaoRequest.class);
-        NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
-                requestNotificacao.notificacao()
-        );
-        webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
+        System.out.println("handleTextMessage: " + requestNotificacao);
+        if ("LOCATION".equals(requestNotificacao.type())){
+            entregadorManager.atualizarLocalizacao(usuarioLogado, "DISPONIVEL", requestNotificacao.lat(), requestNotificacao.lng());
+            System.out.println("Entregador " + usuarioLogado + " está em: " + requestNotificacao.lat() + ", " + requestNotificacao.lng());
+        }else if("NOTIFICACAO_CLIENTE".equals(requestNotificacao.type())){
+            NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
+                    requestNotificacao.notificacao(),
+                    requestNotificacao.type(),
+                    0L
+
+            );
+            webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
+        }else{
+            NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
+                    requestNotificacao.notificacao(),
+                    requestNotificacao.type(),
+                    requestNotificacao.pedidoId()
+
+            );
+            webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
+        }
     }
 
     @Override
     public void afterConnectionClosed(WebSocketSession socketSession, CloseStatus closeStatus){
         String usuario = utilsService.getTokenForHeaders(socketSession);
+        entregadorManager.removerEntregador(usuario);
         webSocketService.removerUsuarioSession(usuario);
     }
 }
