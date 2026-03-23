@@ -15,10 +15,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -48,11 +45,21 @@ public class DespachoService {
         String coordendasLoja = usuario.get().getCoordenadas();
         String entregador = "";
 
+        Optional<Pedido> pedidoAtual = pedidoRepository.findById(pedidoId);
+
         String[] partes = coordendasLoja.split(",");
+        String[] partesP = pedidoAtual.get().getCliente().getCoordenadas().split(",");
 
         // 2. Converte para Double removendo espaços em branco extras
         double latLoja = Double.parseDouble(partes[0].trim());
         double lngLoja = Double.parseDouble(partes[1].trim());
+
+        double latPAtual = Double.parseDouble(partesP[0].trim());
+        double lngPAtual = Double.parseDouble(partesP[1].trim());
+
+        List<Long> idsParaDespachar = buscarPedidosProximos(pedidoId, latPAtual,lngPAtual);
+//        Object payloadFinal = (idsParaDespachar.size() == 1) ? pedidoId : idsParaDespachar;
+        List<Long> payloadFinal = idsParaDespachar;
 
 
         List<EntregadorManagerDto> candidatos = online.entrySet().stream()
@@ -66,26 +73,33 @@ public class DespachoService {
 
         // 4. Fluxo de convite (igual ao anterior)
         for (EntregadorManagerDto emailEntregador : candidatos) {
-            if ("DISPONIVEL".equals(emailEntregador.status())){
-                entregador = emailEntregador.entregador();
-                boolean aceito = esperarAceite(pedidoId);
+            NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
+                    "Novo pedido",
+                    "NOTIFICACAO_ENTREGADOR",
+                    0L,
+                    payloadFinal
+            );
+            webSocketService.sendMessage(notificacaoResponse,emailEntregador.entregador());
+            System.out.println("Convite enviado para: " + emailEntregador);
 
-                if (aceito) {
-                    System.out.println("O entregador " + emailEntregador + " aceitou o pedido!");
-                    // Para o loop, pois o pedido já tem dono
-                    return;
-                }
+            boolean aceito = esperarAceite(pedidoId);
+            System.err.println("esperarAceite " + aceito);
+            if (aceito) {
+                System.out.println("O entregador " + emailEntregador + " aceitou o pedido!");
+                // Para o loop, pois o pedido já tem dono
+                return;
             }else{
-                entregador = "";
+                System.err.println("O entregador " + emailEntregador + " não aceitou o pedido!");
+                NotificacaoResponse notificacaoResponseCancelado = new NotificacaoResponse(
+                        "Pedido indisponível",
+                        "NOTIFICACAO_ENTREGADOR",
+                        0L,
+                        new ArrayList<>()
+                );
+                webSocketService.sendMessage(notificacaoResponseCancelado,emailEntregador.entregador());
+                entregadorManager.mudaStatusEntregador(emailEntregador.entregador(), "INDISPONIVEL");
             }
         }
-        NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
-                "Novo pedido",
-                "NOTIFICACAO_ENTREGADOR",
-                pedidoId
-        );
-        webSocketService.sendMessage(notificacaoResponse,entregador);
-        esperarAceite(pedidoId);
     }
 
     private double calcularDistancia(double lat1, double lon1, double lat2, double lon2) {
@@ -110,5 +124,31 @@ public class DespachoService {
             Thread.currentThread().interrupt();
         }
         return false;
+    }
+
+    private List<Long> buscarPedidosProximos(Long pedidoId, double latBase, double lngBase){
+        List<Long> grupoIds = new ArrayList<>();
+        grupoIds.add(pedidoId);
+
+        List<Pedido> outrosPedidos = pedidoRepository.buscarPedidosProntos("Pronto").stream()
+                .filter(p -> !p.getId().equals(pedidoId))
+                .toList();
+
+        for(Pedido p : outrosPedidos){
+            if (grupoIds.size() >= 3) break;
+
+            String[] partes = p.getCliente().getCoordenadas().split(",");
+
+            // 2. Converte para Double removendo espaços em branco extras
+            double latP = Double.parseDouble(partes[0].trim());
+            double lngP = Double.parseDouble(partes[1].trim());
+
+            double dist = calcularDistancia(latBase, lngBase, latP, lngP);
+
+            if (dist <= 1.5){
+                grupoIds.add(p.getId());
+            }
+        }
+        return grupoIds;
     }
 }

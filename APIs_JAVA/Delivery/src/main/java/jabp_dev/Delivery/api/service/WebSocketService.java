@@ -111,7 +111,61 @@ public class WebSocketService {
 
                 WebSocketSession socketSession = usuariosList.get(usuario);
                 NotificacaoEntregadorResponse response = new NotificacaoEntregadorResponse(
-                        notificacaoResponse.pedidoId(),
+                        notificacaoResponse.idsPedidos(),
+                        notificacaoResponse.notificacao(),
+                        notificacaoResponse.type()
+
+                );
+                ObjectMapper objectMapper = new ObjectMapper();
+                String json = objectMapper.writeValueAsString(response);
+                System.out.println("Notificacao enviada para: " + usuario);
+                socketSession.sendMessage(new TextMessage(json));
+                salvarNotificacao(usuario, notificacaoResponse.notificacao());
+            }
+        } catch (IOException ignored) {
+            return;
+        }
+    }
+
+    public void sendMessageEntregador(NotificacaoResponse notificacaoResponse, String usuario) throws IOException {
+        try {
+            System.out.println("Usuario q entra no sendMessage: " + usuario);
+            String user = "";
+            if ("NOTIFICACAO_ADMIN".equals(notificacaoResponse.type())) {
+                Optional<Usuario> usuarioOptional = usuarioRepository.buscarAdmin();
+                user = usuarioOptional.get().getEmail();
+                System.out.println("Notificacao enviada para: " + user);
+                WebSocketSession socketSession = usuariosList.get(user);
+                ObjectMapper objectMapper = new ObjectMapper();
+                String json = objectMapper.writeValueAsString(notificacaoResponse);
+                if (socketSession != null && socketSession.isOpen()) {
+                    socketSession.sendMessage(new TextMessage(json));
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                } else {
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                }
+            } else if("NOTIFICACAO_CLIENTE".equals(notificacaoResponse.type())) {
+                Optional<Pedido> pedidoOptional = pedidoRepository.findById((notificacaoResponse.pedidoId()));
+
+                Optional<Usuario> usuarioOptional = usuarioRepository.findByEmail(pedidoOptional.get().getCliente().getEmail());
+                user = usuarioOptional.get().getEmail();
+                System.out.println("Notificacao enviada para: " + user);
+                WebSocketSession socketSession = usuariosList.get(user);
+                ObjectMapper objectMapper = new ObjectMapper();
+                String json = objectMapper.writeValueAsString(notificacaoResponse);
+                if (socketSession != null && socketSession.isOpen()) {
+                    socketSession.sendMessage(new TextMessage(json));
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                } else {
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                }
+            }else if("NOVO_PEDIDO".equals(notificacaoResponse.type())){
+                despachoService.despacharPedido(notificacaoResponse.pedidoId());
+            }else if("NOTIFICACAO_ENTREGADOR".equals(notificacaoResponse.type())){
+
+                WebSocketSession socketSession = usuariosList.get(usuario);
+                NotificacaoEntregadorResponse response = new NotificacaoEntregadorResponse(
+                        notificacaoResponse.idsPedidos(),
                         notificacaoResponse.notificacao(),
                         notificacaoResponse.type()
                 );

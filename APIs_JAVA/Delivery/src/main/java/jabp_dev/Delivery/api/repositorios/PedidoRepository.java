@@ -88,12 +88,20 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
             u.nome as cliente,
             count(pp.id) as quantidadeItens,
             p.status as status,
-            p.endereco_entrega as endereco
+            p.endereco_entrega as endereco,
+            p.taxa_entrega as taxaEntrega
             FROM pedido_na p
             LEFT JOIN Usuario_na u ON p.cliente = u.id
             LEFT JOIN Pedido_Produto_na pp ON p.id = pp.pedido
-            WHERE p.id = :pedidoId
+            WHERE p.id IN :idsPedidos
             GROUP BY p.id, p.codigo, p.total, u.nome, p.status, p.endereco_entrega
             """,nativeQuery = true)
-    EntregadorPedidoProdutoResponse buscarPorEntregadorEStatus(Long pedidoId);
+    List<EntregadorPedidoProdutoResponse> buscarPorIdsPedidos(List<Long> idsPedidos);
+
+    @Query(value = """
+            select p.*
+            from pedido_na p
+            where p.status = :status
+            """,nativeQuery = true)
+    List<Pedido> buscarPedidosProntos(String status);
 }

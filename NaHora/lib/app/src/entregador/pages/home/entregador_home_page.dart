@@ -48,18 +48,20 @@ class _EntregadorHomePageState
     socketProvider.conectar();
 
     _subscription = socketProvider.atualizarDashboardStream.listen((_) async {
-      await controller.listarPedidos(socketProvider.pedidoIde);
+      socketProvider.pedidoIde != [] && socketProvider.pedidoIde.isNotEmpty
+          ? await controller.listarPedidos(socketProvider.pedidoIde)
+          : controller.setPedidos();
     });
 
-    setState(() {
-      pedidos = controller.state.pedidos!
-          .where((p) => p.status == "Pronto")
-          .toList();
-      usuarioModel = Provider.of<AuthProvider>(
-        context,
-        listen: false,
-      ).usuarioModel;
-    });
+    // setState(() {
+    //   pedidos = controller.state.pedidos!
+    //       .where((p) => p.status == "Pronto")
+    //       .toList();
+    //   usuarioModel = Provider.of<AuthProvider>(
+    //     context,
+    //     listen: false,
+    //   ).usuarioModel;
+    // });
   }
 
   @override
@@ -70,13 +72,17 @@ class _EntregadorHomePageState
 
   @override
   Widget build(BuildContext context) {
-    final socketProvider = Provider.of<WebSocketProvider>(
-      context,
-      listen: false,
-    );
-    _subscription = socketProvider.atualizarDashboardStream.listen((_) {
-      controller.listarPedidos(socketProvider.pedidoIde);
-    });
+    // final socketProvider = Provider.of<WebSocketProvider>(
+    //   context,
+    //   listen: false,
+    // );
+
+    // _subscription = socketProvider.atualizarDashboardStream.listen((_) {
+    //   socketProvider.pedidoIde != []
+    //       ? controller.listarPedidos(socketProvider.pedidoIde)
+    //       : controller.setPedidos();
+    // });
+
     return Scaffold(
       // appBar: AppBar(title: const Text('home entregador')),
       body: BlocConsumer<EntregadorController, EntregadorState>(
@@ -94,6 +100,26 @@ class _EntregadorHomePageState
           );
         },
         builder: (context, state) {
+          List<List<EntregadorPedidoResponse>> agruparPedidos(
+            List<EntregadorPedidoResponse> pedidos,
+            int tamanho,
+          ) {
+            List<List<EntregadorPedidoResponse>> grupos = [];
+            for (var i = 0; i < state.pedidos!.length; i += tamanho) {
+              grupos.add(
+                state.pedidos!.sublist(
+                  i,
+                  i + tamanho > state.pedidos!.length
+                      ? state.pedidos!.length
+                      : i + tamanho,
+                ),
+              );
+            }
+            return grupos;
+          }
+
+          final grupoDePedidos = agruparPedidos(state.pedidos ?? [], 3);
+
           return RefreshIndicator(
             onRefresh: () async {
               // await controller.listarPedidos(socketProvider.pedidoIde);
@@ -212,22 +238,19 @@ class _EntregadorHomePageState
                                   SizedBox(width: context.percentWidth(0.25)),
                                   InkWell(
                                     onTap: () {
-                                      log(
-                                        "${Provider.of<WebSocketProvider>(context, listen: false).conectado}",
-                                      );
                                       if (Provider.of<WebSocketProvider>(
                                         context,
                                         listen: false,
-                                      ).conectado) {
-                                        Provider.of<WebSocketProvider>(
-                                          context,
-                                          listen: false,
-                                        ).alternarStatusOnline(true);
-                                      } else {
+                                      ).entregadorOnline) {
                                         Provider.of<WebSocketProvider>(
                                           context,
                                           listen: false,
                                         ).alternarStatusOnline(false);
+                                      } else {
+                                        Provider.of<WebSocketProvider>(
+                                          context,
+                                          listen: false,
+                                        ).alternarStatusOnline(true);
                                       }
                                       setState(() {});
                                     },
@@ -238,7 +261,7 @@ class _EntregadorHomePageState
                                             Provider.of<WebSocketProvider>(
                                               context,
                                               listen: false,
-                                            ).conectado
+                                            ).entregadorOnline
                                             ? ColorsConstants.appBarVeganColor
                                                   .withOpacity(0.2)
                                             : ColorsConstants.black.withOpacity(
@@ -256,7 +279,7 @@ class _EntregadorHomePageState
                                                   Provider.of<
                                                         WebSocketProvider
                                                       >(context, listen: false)
-                                                      .conectado
+                                                      .entregadorOnline
                                                   ? ColorsConstants
                                                         .appBarVeganColor
                                                   : ColorsConstants.focusColor,
@@ -266,7 +289,7 @@ class _EntregadorHomePageState
                                               Provider.of<WebSocketProvider>(
                                                     context,
                                                     listen: false,
-                                                  ).conectado
+                                                  ).entregadorOnline
                                                   ? "Online"
                                                   : "Offline",
                                               style: context
@@ -280,7 +303,7 @@ class _EntregadorHomePageState
                                                               context,
                                                               listen: false,
                                                             )
-                                                            .conectado
+                                                            .entregadorOnline
                                                         ? ColorsConstants
                                                               .appBarVeganColor
                                                         : ColorsConstants
@@ -423,29 +446,41 @@ class _EntregadorHomePageState
                 ),
                 // Aqui entraria sua lista de categorias e produtos
                 SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    EntregadorPedidoResponse pedido = pedidos[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(
-                        top: 15.0,
-                        left: 15,
-                        right: 15,
-                      ),
-                      child: EntregadorCardPedidos(
-                        pedido: pedido,
-                        onPressed: () async {
-                          if (pedido.status == "Pronto") {
-                            await controller.aceitarEntrega(pedido.id ?? 0);
-                          }
-                        },
-                        styleButton: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all(
-                            ColorsConstants.laranja,
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      // EntregadorPedidoResponse pedido = _value == "disponiveis"
+                      //     ? (grupoDePedidos)[index]
+                      //     : pedidos[index];
+
+                      if (index >= grupoDePedidos.length)
+                        return const SizedBox.shrink();
+
+                      final subLista = grupoDePedidos[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(
+                          top: 15.0,
+                          left: 15,
+                          right: 15,
+                        ),
+                        child: EntregadorCardPedidos(
+                          pedido: subLista,
+                          onPressed: () async {
+                            // if (subLista. == "Pronto") {
+                            //   await controller.aceitarEntrega(pedido.id ?? 0);
+                            // }
+                          },
+                          styleButton: ButtonStyle(
+                            backgroundColor: WidgetStateProperty.all(
+                              ColorsConstants.laranja,
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  }, childCount: pedidos.length),
+                      );
+                    },
+                    childCount: _value == "disponiveis"
+                        ? (grupoDePedidos).length
+                        : pedidos.length,
+                  ),
                 ),
               ],
             ),

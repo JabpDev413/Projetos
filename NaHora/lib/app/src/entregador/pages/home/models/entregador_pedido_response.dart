@@ -8,7 +8,8 @@ class EntregadorPedidoResponse {
   String? cliente;
   int? quantidadeItens;
   String? status;
-  String? enderec;
+  String? endereco;
+  double? taxaEntrega;
   EntregadorPedidoResponse({
     this.id,
     this.codigo,
@@ -16,7 +17,8 @@ class EntregadorPedidoResponse {
     this.cliente,
     this.quantidadeItens,
     this.status,
-    this.enderec,
+    this.endereco,
+    this.taxaEntrega,
   });
 
   EntregadorPedidoResponse copyWith({
@@ -26,7 +28,8 @@ class EntregadorPedidoResponse {
     String? cliente,
     int? quantidadeItens,
     String? status,
-    String? enderec,
+    String? endereco,
+    double? taxaEntrega,
   }) {
     return EntregadorPedidoResponse(
       id: id ?? this.id,
@@ -35,7 +38,8 @@ class EntregadorPedidoResponse {
       cliente: cliente ?? this.cliente,
       quantidadeItens: quantidadeItens ?? this.quantidadeItens,
       status: status ?? this.status,
-      enderec: enderec ?? this.enderec,
+      endereco: endereco ?? this.endereco,
+      taxaEntrega: taxaEntrega ?? this.taxaEntrega,
     );
   }
 
@@ -47,7 +51,8 @@ class EntregadorPedidoResponse {
       'cliente': cliente,
       'quantidadeItens': quantidadeItens,
       'status': status,
-      'enderec': enderec,
+      'endereco': endereco,
+      'taxaEntrega': taxaEntrega,
     };
   }
 
@@ -59,7 +64,8 @@ class EntregadorPedidoResponse {
       cliente: map['cliente'] ?? "",
       quantidadeItens: map['quantidadeItens'] ?? 0,
       status: map['status'] ?? "",
-      enderec: map['enderec'] ?? "",
+      endereco: map['endereco'] ?? "",
+      taxaEntrega: map['taxaEntrega'] ?? 0.0,
     );
   }
 
@@ -72,7 +78,7 @@ class EntregadorPedidoResponse {
 
   @override
   String toString() {
-    return 'EntregadorPedidoResponse(id: $id, codigo: $codigo, valor: $valor, cliente: $cliente, quantidadeItens: $quantidadeItens, status: $status, enderec: $enderec)';
+    return 'EntregadorPedidoResponse(id: $id, codigo: $codigo, valor: $valor, cliente: $cliente, quantidadeItens: $quantidadeItens, status: $status, endereco: $endereco, taxaEntrega: $taxaEntrega)';
   }
 
   @override
@@ -85,7 +91,8 @@ class EntregadorPedidoResponse {
         other.cliente == cliente &&
         other.quantidadeItens == quantidadeItens &&
         other.status == status &&
-        other.enderec == enderec;
+        other.endereco == endereco &&
+        other.taxaEntrega == taxaEntrega;
   }
 
   @override
@@ -96,6 +103,7 @@ class EntregadorPedidoResponse {
         cliente.hashCode ^
         quantidadeItens.hashCode ^
         status.hashCode ^
-        enderec.hashCode;
+        endereco.hashCode ^
+        taxaEntrega.hashCode;
   }
 }

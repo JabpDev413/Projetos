@@ -19,8 +19,8 @@ public class EntregadorService {
     private PedidoRepository pedidoRepository;
     private UtilsService utilsService;
 
-    public EntregadorPedidoProdutoResponse listarPedidos(Long pedidoId){
-        return pedidoRepository.buscarPorEntregadorEStatus(pedidoId);
+    public List<EntregadorPedidoProdutoResponse> listarPedidos(List<Long> idsPedidos){
+        return pedidoRepository.buscarPorIdsPedidos(idsPedidos);
     }
 
     @Transactional

@@ -2,13 +2,12 @@ import 'package:bloc/bloc.dart';
 import 'package:nahora/app/core/exceptions/repository_exception.dart';
 import 'package:nahora/app/src/entregador/pages/home/entregador_repository.dart';
 import 'package:nahora/app/src/entregador/pages/home/entregador_state.dart';
-import 'package:nahora/app/src/entregador/pages/home/models/entregador_pedido_response.dart';
 
 class EntregadorController extends Cubit<EntregadorState> {
   final EntregadorRepository _repository;
   EntregadorController(this._repository) : super(EntregadorState.initial());
-  List<EntregadorPedidoResponse> pedido = [];
-  Future<void> listarPedidos(int pedidoId) async {
+
+  Future<void> listarPedidos(List<int> pedidoId) async {
     try {
       emit(
         state.copyWith(
@@ -19,9 +18,7 @@ class EntregadorController extends Cubit<EntregadorState> {
 
       final response = await _repository.listarPedidos(pedidoId);
 
-      pedido.add(response);
-
-      emit(state.copyWith(status: EntregadorStatus.loaded, pedidos: pedido));
+      emit(state.copyWith(status: EntregadorStatus.loaded, pedidos: response));
     } on RepositoryException catch (e) {
       emit(
         state.copyWith(
@@ -49,5 +46,10 @@ class EntregadorController extends Cubit<EntregadorState> {
       );
       return false;
     }
+  }
+
+  void setPedidos() {
+    emit(state.copyWith(status: EntregadorStatus.loading));
+    emit(state.copyWith(status: EntregadorStatus.loaded, pedidos: []));
   }
 }

@@ -8,7 +8,7 @@ import 'package:nahora/app/src/entregador/pages/home/models/entregador_pedido_re
 class EntregadorCardPedidos extends StatelessWidget {
   final ButtonStyle? styleButton;
   final Function()? onPressed;
-  final EntregadorPedidoResponse pedido;
+  final List<EntregadorPedidoResponse> pedido;
   const EntregadorCardPedidos({
     super.key,
     this.styleButton,
@@ -32,98 +32,140 @@ class EntregadorCardPedidos extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      numeroMascarado(pedido.codigo),
-                      style: context.cusotomFontes.textExtraBold.copyWith(
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: ColorsConstants.appBarVeganColor.withOpacity(
-                          0.1,
-                        ),
-                      ),
-
-                      child: Padding(
-                        padding: const EdgeInsets.all(5.0),
-                        child: Text(
-                          pedido.status ?? "",
-                          style: context.cusotomFontes.textRegular.copyWith(
-                            color: ColorsConstants.appBarVeganColor.withOpacity(
-                              0.8,
+            ...pedido.map((p) {
+              return Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            numeroMascarado(p.codigo),
+                            style: context.cusotomFontes.textExtraBold.copyWith(
+                              fontSize: 16,
                             ),
-                            fontSize: 10,
                           ),
-                        ),
+                          const SizedBox(width: 5),
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: ColorsConstants.appBarVeganColor
+                                  .withOpacity(0.1),
+                            ),
+
+                            child: Padding(
+                              padding: const EdgeInsets.all(5.0),
+                              child: Text(
+                                p.status ?? "",
+                                style: context.cusotomFontes.textRegular
+                                    .copyWith(
+                                      color: ColorsConstants.appBarVeganColor
+                                          .withOpacity(0.8),
+                                      fontSize: 10,
+                                    ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  "R\$ ${pedido.valor?.toStringAsFixed(2)}",
-                  style: context.cusotomFontes.textExtraBold.copyWith(
-                    fontSize: 14,
-                    color: ColorsConstants.laranja.withOpacity(0.4),
+                      const SizedBox(width: 5),
+                      Row(
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: ColorsConstants.laranja.withOpacity(0.1),
+                            ),
+
+                            child: Padding(
+                              padding: const EdgeInsets.all(5.0),
+                              child: Text(
+                                "Taxa entrega",
+                                style: context.cusotomFontes.textRegular
+                                    .copyWith(
+                                      color: ColorsConstants.laranja
+                                          .withOpacity(0.8),
+                                      fontSize: 10,
+                                    ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            "R\$ ${p.taxaEntrega?.toStringAsFixed(2)}",
+                            style: context.cusotomFontes.textExtraBold.copyWith(
+                              fontSize: 14,
+                              color: ColorsConstants.laranja,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 5),
+                ],
+              );
+            }),
 
             const SizedBox(height: 8),
 
-            Text(
-              pedido.cliente ?? "",
-              style: context.cusotomFontes.textExtraBold.copyWith(fontSize: 14),
-            ),
+            ...pedido.map((p) {
+              return Text(
+                p.cliente ?? "",
+                style: context.cusotomFontes.textExtraBold.copyWith(
+                  fontSize: 14,
+                ),
+              );
+            }),
 
             const SizedBox(height: 14),
 
-            Row(
-              children: [
-                Icon(
-                  Icons.location_on_outlined,
-                  color: ColorsConstants.primaryColor.withOpacity(0.4),
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  "endereço",
-                  style: context.cusotomFontes.textItalic.copyWith(
-                    fontSize: 14,
+            ...pedido.map((p) {
+              return Row(
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
                     color: ColorsConstants.primaryColor.withOpacity(0.4),
+                    size: 20,
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      p.endereco ?? "",
+                      style: context.cusotomFontes.textItalic.copyWith(
+                        fontSize: 14,
+                        color: ColorsConstants.primaryColor.withOpacity(0.4),
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              );
+            }),
             const SizedBox(height: 10),
-            Row(
-              children: [
-                Icon(
-                  Icons.inventory_2_outlined,
-                  color: ColorsConstants.primaryColor.withOpacity(0.4),
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  pedido.quantidadeItens != 1
-                      ? "${pedido.quantidadeItens} Itens"
-                      : "${pedido.quantidadeItens} Item",
-                  style: context.cusotomFontes.textItalic.copyWith(
-                    fontSize: 14,
+            ...pedido.map((p) {
+              return Row(
+                children: [
+                  Icon(
+                    Icons.inventory_2_outlined,
                     color: ColorsConstants.primaryColor.withOpacity(0.4),
+                    size: 20,
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 8),
+                  Text(
+                    // ignore: unrelated_type_equality_checks
+                    p.quantidadeItens != 1
+                        ? "${p.quantidadeItens} Itens"
+                        : "${p.quantidadeItens} Item",
+                    style: context.cusotomFontes.textItalic.copyWith(
+                      fontSize: 14,
+                      color: ColorsConstants.primaryColor.withOpacity(0.4),
+                    ),
+                  ),
+                ],
+              );
+            }),
             const SizedBox(height: 14),
 
             ElevatedButton(

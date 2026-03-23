@@ -10,13 +10,19 @@ class EntregadorRepository {
   EntregadorRepository({required this.restClient});
   String path = "/entregador";
 
-  Future<EntregadorPedidoResponse> listarPedidos(int pedidoId) async {
+  Future<List<EntregadorPedidoResponse>> listarPedidos(
+    List<int> idsPedidos,
+  ) async {
     try {
       Response response = await restClient.auth.dio.get(
         "$path/listarPedidos",
-        queryParameters: {"pedidoId": pedidoId},
+        queryParameters: {"idsPedidos": idsPedidos},
       );
-      return EntregadorPedidoResponse.fromMap(response.data);
+      return response.data
+          .map<EntregadorPedidoResponse>(
+            (e) => EntregadorPedidoResponse.fromMap(e),
+          )
+          .toList();
     } catch (e, s) {
       log("ExceptionErrorListarPedidos: StrackTrace: $s");
       throw CreateException.dioException(e);

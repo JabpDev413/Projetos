@@ -15,6 +15,7 @@ import org.springframework.web.socket.handler.TextWebSocketHandler;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -51,15 +52,19 @@ public class WebSocketController extends TextWebSocketHandler {
             NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
                     requestNotificacao.notificacao(),
                     requestNotificacao.type(),
-                    0L
+                    0L,
+                    new ArrayList<>()
+
 
             );
             webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
         }else{
+
             NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
                     requestNotificacao.notificacao(),
                     requestNotificacao.type(),
-                    requestNotificacao.pedidoId()
+                    requestNotificacao.pedidoId(),
+                    new ArrayList<>()
 
             );
             webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());

@@ -15,8 +15,8 @@ public class EntregadorController {
     private EntregadorService entregadorService;
 
     @GetMapping("/listarPedidos")
-    public EntregadorPedidoProdutoResponse listarPedidos(@RequestParam Long pedidoId){
-        return entregadorService.listarPedidos(pedidoId);
+    public List<EntregadorPedidoProdutoResponse> listarPedidos(@RequestParam List<Long> idsPedidos){
+        return entregadorService.listarPedidos(idsPedidos);
     }
 
     @PostMapping("/aceitarEntrega")

@@ -119,7 +119,7 @@ class WebSocketProvider extends ChangeNotifier {
   bool _entregadorOnline = false; // Controle do botão Online/Offline
   final AuthProvider authProvider;
   int _notificacoesSemVisualizar = 0;
-  int _pedidoId = 0;
+  List<int> _pedidoId = [];
 
   final _controller = StreamController<void>.broadcast();
   Stream<void> get atualizarDashboardStream => _controller.stream;
@@ -224,7 +224,7 @@ class WebSocketProvider extends ChangeNotifier {
       body: "",
       payload: "",
     );
-    _pedidoId = json['pedidoId'];
+    _pedidoId = (json['idsPedidos'] as List).cast<int>();
     _controller.add(null);
     notifyListeners();
   }
@@ -251,6 +251,6 @@ class WebSocketProvider extends ChangeNotifier {
   int get notificacoesSemVisualizar => _notificacoesSemVisualizar;
   set notificacao(int ntf) => _notificacoesSemVisualizar = ntf;
 
-  int get pedidoIde => _pedidoId;
-  set pedido(int p) => _pedidoId = p;
+  List<int> get pedidoIde => _pedidoId;
+  set pedido(List<int> p) => _pedidoId = p;
 }

@@ -7,7 +7,8 @@ public record EntregadorPedidoProdutoResponse(
         String cliente,
         Long quantidadeItens,
         String status,
-        String endereco
+        String endereco,
+        Double taxaEntrega
 
 ) {
 }
