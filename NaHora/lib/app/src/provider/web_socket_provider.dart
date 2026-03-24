@@ -150,12 +150,14 @@ class WebSocketProvider extends ChangeNotifier {
       onError: (err) {
         log("event Error: $err");
         _connected = false;
+        _entregadorOnline = false;
         _pararRastreioGps(); // Para o GPS se a conexão cair
         notifyListeners();
       },
       onDone: () {
         log("event D");
         _connected = false;
+        _entregadorOnline = false;
         _pararRastreioGps();
         Future.delayed(const Duration(seconds: 5), conectar);
         notifyListeners();

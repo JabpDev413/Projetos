@@ -14,6 +14,7 @@ class UsuarioModel {
   final String? senha;
   final bool? whatsapp;
   final TipoUsuario? tipoUsuario;
+  final String? token;
   UsuarioModel({
     this.id,
     this.nome,
@@ -25,6 +26,7 @@ class UsuarioModel {
     this.senha,
     this.whatsapp,
     this.tipoUsuario,
+    this.token,
   });
 
   UsuarioModel copyWith({
@@ -38,6 +40,7 @@ class UsuarioModel {
     String? senha,
     bool? whatsapp,
     TipoUsuario? tipoUsuario,
+    String? token,
   }) {
     return UsuarioModel(
       id: id ?? this.id,
@@ -50,6 +53,7 @@ class UsuarioModel {
       senha: senha ?? this.senha,
       whatsapp: whatsapp ?? this.whatsapp,
       tipoUsuario: tipoUsuario ?? this.tipoUsuario,
+      token: token ?? this.token,
     );
   }
 
@@ -65,6 +69,7 @@ class UsuarioModel {
       'senha': senha,
       'whatsapp': whatsapp,
       'tipoUsuario': tipoUsuario?.name.toUpperCase(),
+      'token': token,
     };
   }
 
@@ -82,8 +87,15 @@ class UsuarioModel {
       senha: map['senha'] != null ? map['senha'] as String : null,
       whatsapp: map['whatsapp'] != null ? map['whatsapp'] as bool : null,
       tipoUsuario: map['tipoUsuario'] != null
-          ? TipoUsuario.values.byName(map['tipoUsuario'] as String)
+          ? TipoUsuario.values.firstWhere(
+              (e) =>
+                  e.name.toUpperCase() ==
+                  map['tipoUsuario'].toString().toUpperCase(),
+              orElse: () =>
+                  TipoUsuario.CLIENTE, // Valor padrão caso não encontre
+            )
           : null,
+      token: map['token'] ?? "",
     );
   }
 
@@ -94,7 +106,7 @@ class UsuarioModel {
 
   @override
   String toString() {
-    return 'UsuarioModel(id: $id, nome: $nome, email: $email, foto: $foto, endereco: $endereco, telefone: $telefone, coordenadas: $coordenadas, senha: $senha, whatsapp: $whatsapp, tipoUsuario: $tipoUsuario)';
+    return 'UsuarioModel(id: $id, nome: $nome, email: $email, foto: $foto, endereco: $endereco, telefone: $telefone, coordenadas: $coordenadas, senha: $senha, whatsapp: $whatsapp, tipoUsuario: $tipoUsuario, token: $token)';
   }
 
   @override
@@ -110,7 +122,8 @@ class UsuarioModel {
         other.coordenadas == coordenadas &&
         other.senha == senha &&
         other.whatsapp == whatsapp &&
-        other.tipoUsuario == tipoUsuario;
+        other.tipoUsuario == tipoUsuario &&
+        other.token == token;
   }
 
   @override
@@ -124,6 +137,7 @@ class UsuarioModel {
         coordenadas.hashCode ^
         senha.hashCode ^
         whatsapp.hashCode ^
-        tipoUsuario.hashCode;
+        tipoUsuario.hashCode ^
+        token.hashCode;
   }
 }

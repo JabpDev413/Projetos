@@ -29,11 +29,11 @@ class EntregadorController extends Cubit<EntregadorState> {
     }
   }
 
-  Future<bool> aceitarEntrega(int pedidoId) async {
+  Future<bool> aceitarEntrega(List<int> idsPedidos) async {
     try {
       emit(state.copyWith(status: EntregadorStatus.loading));
 
-      await _repository.aceitarEntrega(pedidoId);
+      await _repository.aceitarEntrega(idsPedidos);
 
       emit(state.copyWith(status: EntregadorStatus.success));
       return true;
@@ -45,6 +45,86 @@ class EntregadorController extends Cubit<EntregadorState> {
         ),
       );
       return false;
+    }
+  }
+
+  Future<bool> recusarEntrega(List<int> idsPedidos) async {
+    try {
+      emit(state.copyWith(status: EntregadorStatus.loading));
+
+      await _repository.recusarEntrega(idsPedidos);
+
+      emit(state.copyWith(status: EntregadorStatus.success));
+      return true;
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: EntregadorStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+      return false;
+    }
+  }
+
+  Future<void> pedidosAceitos() async {
+    try {
+      emit(state.copyWith(status: EntregadorStatus.loading));
+
+      final response = await _repository.pedidosAceitos();
+
+      emit(
+        state.copyWith(
+          status: EntregadorStatus.loaded,
+          pedidosAceitos: response,
+        ),
+      );
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: EntregadorStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> pedidosEmROta() async {
+    try {
+      emit(state.copyWith(status: EntregadorStatus.loading));
+
+      final response = await _repository.pedidosEmRota();
+
+      emit(
+        state.copyWith(
+          status: EntregadorStatus.loaded,
+          pedidosEmRota: response,
+        ),
+      );
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: EntregadorStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+    }
+  }
+
+  Future<void> pedidosTotais() async {
+    try {
+      emit(state.copyWith(status: EntregadorStatus.loading));
+
+      final response = await _repository.pedidosTotais();
+
+      emit(state.copyWith(status: EntregadorStatus.loaded, totais: response));
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: EntregadorStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
     }
   }
 

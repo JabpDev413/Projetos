@@ -7,13 +7,23 @@ import 'package:nahora/app/src/entregador/pages/home/models/entregador_pedido_re
 
 class EntregadorCardPedidos extends StatelessWidget {
   final ButtonStyle? styleButton;
-  final Function()? onPressed;
+  final Function(List<EntregadorPedidoResponse> pedidos)? onPressed;
+  final ButtonStyle? styleButtonCancelar;
+  final Function(List<EntregadorPedidoResponse> pedidos)? onPressedCancelar;
+  final bool disponivel;
   final List<EntregadorPedidoResponse> pedido;
+  final double? widthAceitar;
+  final String labelBotao;
   const EntregadorCardPedidos({
     super.key,
     this.styleButton,
     this.onPressed,
     required this.pedido,
+    this.styleButtonCancelar,
+    this.onPressedCancelar,
+    required this.disponivel,
+    this.widthAceitar,
+    required this.labelBotao,
   });
 
   @override
@@ -168,25 +178,53 @@ class EntregadorCardPedidos extends StatelessWidget {
             }),
             const SizedBox(height: 14),
 
-            ElevatedButton(
-              style: styleButton,
-              onPressed: onPressed,
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    style: styleButton,
+                    onPressed: () {
+                      onPressed?.call(pedido);
+                    },
 
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.delivery_dining_outlined,
-                    size: 20,
-                    color: ColorsConstants.primaryColor,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.delivery_dining_outlined,
+                          size: 20,
+                          color: ColorsConstants.primaryColor,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          labelBotao,
+                          style: TextStyle(color: ColorsConstants.primaryColor),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 5),
-                  Text(
-                    "Aceitar Entrega",
-                    style: TextStyle(color: ColorsConstants.primaryColor),
+                ),
+                const SizedBox(width: 5),
+                Visibility(
+                  visible: disponivel,
+                  child: SizedBox(
+                    width: 70,
+                    height: 55,
+                    child: ElevatedButton(
+                      style: styleButtonCancelar,
+                      onPressed: () {
+                        onPressedCancelar?.call(pedido);
+                      },
+
+                      child: Icon(
+                        Icons.cancel_outlined,
+                        size: 25,
+                        color: ColorsConstants.appBarMeatColor,
+                      ),
+                    ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),

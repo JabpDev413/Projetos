@@ -802,7 +802,7 @@ class _RegistrarPageState
           : coordenadasController.text,
       senha: senhaController.text.trim(),
       whatsapp: whatssap,
-      tipoUsuario: tipoUsuario ? TipoUsuario.cliente : TipoUsuario.entregador,
+      tipoUsuario: tipoUsuario ? TipoUsuario.CLIENTE : TipoUsuario.ENTREGADOR,
     );
     final response = await controller.registrar(usuario);
     if (response.isNotEmpty) {

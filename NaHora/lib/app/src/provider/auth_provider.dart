@@ -35,11 +35,13 @@ class AuthProvider extends ChangeNotifier {
   Future<void> salvarToken(String tokenRequest, UsuarioModel usuario) async {
     if (tokenRequest.isNotEmpty && usuario.email!.isNotEmpty) {
       _token = tokenRequest;
+      _usuarioLogado = usuario.tipoUsuario!.name;
+      _usuarioModel = usuario;
       _isAuthenticated = true;
       await _sharedPreferences.setString(Keys.token, tokenRequest);
       await _sharedPreferences.setString(
         Keys.usuarioLogado,
-        usuario.tipoUsuario?.name ?? "",
+        usuario.tipoUsuario!.name,
       );
       _usuarioModel = usuario;
       await _sharedPreferences.setString(Keys.userModel, usuario.toJson());
@@ -61,9 +63,9 @@ class AuthProvider extends ChangeNotifier {
   Future<void> logout() async {
     _isAuthenticated = false;
     _token = "";
-    _usuarioLogado = "";
+    // _usuarioLogado = "";
     _usuarioModel = UsuarioModel();
-    await _sharedPreferences.remove(Keys.usuarioLogado);
+    // await _sharedPreferences.remove(Keys.usuarioLogado);
     await _sharedPreferences.remove(Keys.token);
     await _sharedPreferences.remove(Keys.userModel);
     await _sharedPreferences.clear();

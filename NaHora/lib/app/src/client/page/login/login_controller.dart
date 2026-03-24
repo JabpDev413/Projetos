@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:nahora/app/core/exceptions/repository_exception.dart';
 import 'package:nahora/app/src/client/models/sacola_model.dart';
+import 'package:nahora/app/src/client/models/usuario_model.dart';
 import 'package:nahora/app/src/client/page/login/login_repository.dart';
 import 'package:nahora/app/src/client/page/login/login_state.dart';
 
@@ -8,7 +9,7 @@ class LoginController extends Cubit<LoginState> {
   final LoginRepository _repository;
   LoginController(this._repository) : super(LoginState.initial());
 
-  Future<Map<String, dynamic>> login(String email, String password) async {
+  Future<UsuarioModel> login(String email, String password) async {
     try {
       emit(state.copyWith(status: LoginStatus.loading));
 
@@ -20,7 +21,7 @@ class LoginController extends Cubit<LoginState> {
       emit(
         state.copyWith(status: LoginStatus.failure, errorMessage: e.message),
       );
-      return {};
+      return UsuarioModel();
     }
   }
 

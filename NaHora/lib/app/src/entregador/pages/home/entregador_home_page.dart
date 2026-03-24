@@ -16,6 +16,7 @@ import 'package:nahora/app/src/client/models/usuario_model.dart';
 import 'package:nahora/app/src/entregador/pages/home/entregador_controller.dart';
 import 'package:nahora/app/src/entregador/pages/home/entregador_state.dart';
 import 'package:nahora/app/src/entregador/pages/home/models/entregador_pedido_response.dart';
+import 'package:nahora/app/src/entregador/pages/home/models/relatorios_totais_pedidos_entregador.dart';
 import 'package:nahora/app/src/entregador/pages/home/widgets/entregador_card_pedidos.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:nahora/app/src/provider/web_socket_provider.dart';
@@ -32,7 +33,6 @@ class _EntregadorHomePageState
     extends BaseState<EntregadorHomePage, EntregadorController> {
   String _value = "disponiveis";
 
-  List<EntregadorPedidoResponse> pedidos = [];
   UsuarioModel usuarioModel = UsuarioModel();
 
   late StreamSubscription _subscription;
@@ -47,21 +47,25 @@ class _EntregadorHomePageState
     );
     socketProvider.conectar();
 
+    await controller.pedidosAceitos();
+    await controller.pedidosEmROta();
+    await controller.pedidosTotais();
+
     _subscription = socketProvider.atualizarDashboardStream.listen((_) async {
       socketProvider.pedidoIde != [] && socketProvider.pedidoIde.isNotEmpty
           ? await controller.listarPedidos(socketProvider.pedidoIde)
           : controller.setPedidos();
     });
 
-    // setState(() {
-    //   pedidos = controller.state.pedidos!
-    //       .where((p) => p.status == "Pronto")
-    //       .toList();
-    //   usuarioModel = Provider.of<AuthProvider>(
-    //     context,
-    //     listen: false,
-    //   ).usuarioModel;
-    // });
+    setState(() {
+      // pedidos = controller.state.pedidos!
+      //     .where((p) => p.status == "Pronto")
+      //     .toList();
+      usuarioModel = Provider.of<AuthProvider>(
+        context,
+        listen: false,
+      ).usuarioModel;
+    });
   }
 
   @override
@@ -72,17 +76,6 @@ class _EntregadorHomePageState
 
   @override
   Widget build(BuildContext context) {
-    // final socketProvider = Provider.of<WebSocketProvider>(
-    //   context,
-    //   listen: false,
-    // );
-
-    // _subscription = socketProvider.atualizarDashboardStream.listen((_) {
-    //   socketProvider.pedidoIde != []
-    //       ? controller.listarPedidos(socketProvider.pedidoIde)
-    //       : controller.setPedidos();
-    // });
-
     return Scaffold(
       // appBar: AppBar(title: const Text('home entregador')),
       body: BlocConsumer<EntregadorController, EntregadorState>(
@@ -118,7 +111,20 @@ class _EntregadorHomePageState
             return grupos;
           }
 
-          final grupoDePedidos = agruparPedidos(state.pedidos ?? [], 3);
+          List<List<EntregadorPedidoResponse>> grupoDePedidos = [];
+
+          if (_value == "emrota") {
+            grupoDePedidos.add(state.pedidosEmRota!);
+          } else if (_value == "aceitos") {
+            grupoDePedidos.add(state.pedidosAceitos!);
+          } else {
+            grupoDePedidos = agruparPedidos(
+              state.pedidos ?? [],
+              state.pedidos!.length,
+            );
+          }
+
+          log(state.pedidosEmRota.toString());
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -149,7 +155,16 @@ class _EntregadorHomePageState
                           "disponiveis": Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              "Disponíveis (${state.pedidos!.where((p) => p.status == "Pronto").length.toString()})",
+                              "Disponíveis",
+                              style: TextStyle(
+                                color: ColorsConstants.primaryColor,
+                              ),
+                            ),
+                          ),
+                          "aceitos": Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              "Aceitos",
                               style: TextStyle(
                                 color: ColorsConstants.primaryColor,
                               ),
@@ -158,16 +173,7 @@ class _EntregadorHomePageState
                           "emrota": Padding(
                             padding: EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              "Em rota (${state.pedidos!.where((p) => p.status == "Caminho").length.toString()})",
-                              style: TextStyle(
-                                color: ColorsConstants.primaryColor,
-                              ),
-                            ),
-                          ),
-                          "entregues": Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              "Entregues (${state.pedidos!.length.toString()})",
+                              "Em rota",
                               style: TextStyle(
                                 color: ColorsConstants.primaryColor,
                               ),
@@ -179,23 +185,6 @@ class _EntregadorHomePageState
                             setState(() {
                               _value = value;
                             });
-                            if (_value == "emrota") {
-                              setState(() {
-                                pedidos = controller.state.pedidos!
-                                    .where((p) => p.status == "Caminho")
-                                    .toList();
-                              });
-                            } else if (_value == "disponiveis") {
-                              setState(() {
-                                pedidos = controller.state.pedidos!
-                                    .where((p) => p.status == "Pronto")
-                                    .toList();
-                              });
-                            } else {
-                              setState(() {
-                                pedidos = controller.state.pedidos ?? [];
-                              });
-                            }
                           }
                         },
                       ),
@@ -366,12 +355,9 @@ class _EntregadorHomePageState
                                   child: Column(
                                     children: [
                                       Text(
-                                        state.pedidos!
-                                            .where((p) => p.status == "Pronto")
-                                            .length
-                                            .toString(),
+                                        state.totais!.totalAceitos.toString(),
                                       ),
-                                      Text("Disponiveis"),
+                                      Text("Aceitos"),
                                     ],
                                   ),
                                 ),
@@ -387,23 +373,15 @@ class _EntregadorHomePageState
                                   child: Column(
                                     children: [
                                       Text(
-                                        state.pedidos!
-                                            .where((p) => p.status == "Caminho")
-                                            .length
-                                            .toString(),
+                                        state.totais!.totalRecusados.toString(),
                                         style: TextStyle(
                                           color:
-                                              state.pedidos!
-                                                  .where(
-                                                    (p) =>
-                                                        p.status == "Caminho",
-                                                  )
-                                                  .isNotEmpty
-                                              ? ColorsConstants.laranja
+                                              state.totais!.totalRecusados != 0
+                                              ? ColorsConstants.appBarMeatColor
                                               : ColorsConstants.primaryColor,
                                         ),
                                       ),
-                                      Text("Em andamento"),
+                                      Text("Recusados"),
                                     ],
                                   ),
                                 ),
@@ -419,15 +397,10 @@ class _EntregadorHomePageState
                                   child: Column(
                                     children: [
                                       Text(
-                                        state.pedidos!.length.toString(),
+                                        "${state.totais!.totalEntregados ?? 0}",
                                         style: TextStyle(
                                           color:
-                                              state.pedidos!
-                                                  .where(
-                                                    (p) =>
-                                                        p.status == "Caminho",
-                                                  )
-                                                  .isNotEmpty
+                                              state.totais!.totalEntregados != 0
                                               ? ColorsConstants.appBarVeganColor
                                               : ColorsConstants.primaryColor,
                                         ),
@@ -446,41 +419,69 @@ class _EntregadorHomePageState
                 ),
                 // Aqui entraria sua lista de categorias e produtos
                 SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      // EntregadorPedidoResponse pedido = _value == "disponiveis"
-                      //     ? (grupoDePedidos)[index]
-                      //     : pedidos[index];
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    // EntregadorPedidoResponse pedido = _value == "disponiveis"
+                    //     ? (grupoDePedidos)[index]
+                    //     : pedidos[index];
 
-                      if (index >= grupoDePedidos.length)
-                        return const SizedBox.shrink();
+                    // if (index >= grupoDePedidos.length)
+                    //   return const SizedBox.shrink();
 
-                      final subLista = grupoDePedidos[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(
-                          top: 15.0,
-                          left: 15,
-                          right: 15,
-                        ),
-                        child: EntregadorCardPedidos(
-                          pedido: subLista,
-                          onPressed: () async {
-                            // if (subLista. == "Pronto") {
-                            //   await controller.aceitarEntrega(pedido.id ?? 0);
-                            // }
-                          },
-                          styleButton: ButtonStyle(
-                            backgroundColor: WidgetStateProperty.all(
-                              ColorsConstants.laranja,
-                            ),
+                    final subLista = grupoDePedidos[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(
+                        top: 15.0,
+                        left: 15,
+                        right: 15,
+                      ),
+                      child: EntregadorCardPedidos(
+                        pedido: subLista,
+                        labelBotao: _value == "disponiveis"
+                            ? "Aceitar entrega"
+                            : "Começar rota",
+                        onPressed:
+                            (List<EntregadorPedidoResponse> idspedidos) async {
+                              List<int> idsPedidos = idspedidos
+                                  .map((p) => p.id ?? 0)
+                                  .toList();
+                              final response = await controller.aceitarEntrega(
+                                idsPedidos,
+                              );
+                              await controller.pedidosAceitos();
+                              await controller.pedidosEmROta();
+                              await controller.pedidosTotais();
+                              if (response == true) {
+                                controller.setPedidos();
+                                await controller.pedidosAceitos();
+                                await controller.pedidosEmROta();
+                                await controller.pedidosTotais();
+                              } else {
+                                showInfo("Não foi possível aceitar o pedido.");
+                                return;
+                              }
+                            },
+                        onPressedCancelar:
+                            (List<EntregadorPedidoResponse> idspedidos) async {
+                              controller.setPedidos();
+                              await controller.pedidosAceitos();
+                              await controller.pedidosEmROta();
+                              await controller.pedidosTotais();
+                            },
+
+                        styleButton: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(
+                            ColorsConstants.laranja,
                           ),
                         ),
-                      );
-                    },
-                    childCount: _value == "disponiveis"
-                        ? (grupoDePedidos).length
-                        : pedidos.length,
-                  ),
+                        disponivel: _value == "disponiveis" ? true : false,
+                        styleButtonCancelar: ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(
+                            ColorsConstants.appBarMeatColor.withOpacity(0.4),
+                          ),
+                        ),
+                      ),
+                    );
+                  }, childCount: (grupoDePedidos).length),
                 ),
               ],
             ),

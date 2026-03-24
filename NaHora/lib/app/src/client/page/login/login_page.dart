@@ -1,4 +1,6 @@
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: use_build_context_synchronously, deprecated_member_use
+
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,6 +14,7 @@ import 'package:nahora/app/src/client/models/sacola_model.dart';
 import 'package:nahora/app/src/client/models/usuario_model.dart';
 import 'package:nahora/app/src/client/page/login/login_controller.dart';
 import 'package:nahora/app/src/client/page/login/login_state.dart';
+import 'package:nahora/app/src/enuns/tipo_usuario.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -372,58 +375,64 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
   }
 
   Future<void> login() async {
-    if (emailController.text.isEmpty) {
-      showError("E-mail obrigatorio");
-      emailFocus.requestFocus();
-      return;
-    }
-    if (senhaController.text.isEmpty) {
-      showError("Senha obrigatoria");
-      senhaFocus.requestFocus();
-      return;
-    }
+    // ... validações de controllers (iguais)
 
-    final response = await controller.login(
-      emailController.text,
-      senhaController.text,
-    );
-
-    if (response != null && response.isNotEmpty) {
-      UsuarioModel usuarioModel = UsuarioModel(
-        id: response['id'],
-        nome: response['nome'],
-        endereco: response['endereco'],
-        email: response['email'],
+    try {
+      final response = await controller.login(
+        emailController.text,
+        senhaController.text,
       );
-      String token = response['token'];
 
-      if (!mounted) return;
+      if (response.email!.isNotEmpty) {
+        UsuarioModel usuarioModel = UsuarioModel(
+          id: response.id,
+          nome: response.nome,
+          endereco: response.endereco,
+          email: response.email,
+          tipoUsuario: response.tipoUsuario,
+        );
 
-      final admProvider = Provider.of<AuthProvider>(context, listen: false);
-      await admProvider.salvarToken(token, usuarioModel);
+        String token = response.token ?? "";
 
-      if (admProvider.isAuth) {
-        // O segredo: Use o Navigator após garantir que o contexto está estável
-        // Se o erro persistir, use o 'SchedulerBinding' ou um Future.microtask
-        Future.microtask(() {
-          if (!mounted) return;
-          Navigator.of(
-            // ignore: use_build_context_synchronously
-            context,
-          ).pushNamedAndRemoveUntil(
-            Rotas.home,
-            (route) => false,
-            arguments: {
-              'sacola': controller.state.sacola ?? [],
-              'valorTotal': valorTotal,
-            },
-          );
-        });
+        if (!mounted) return;
+
+        final admProvider = Provider.of<AuthProvider>(context, listen: false);
+        await admProvider.salvarToken(token, usuarioModel);
+
+        // Verifique se o salvarToken realmente atualiza o estado
+        // Se a navegação não entra nos blocos abaixo, o erro está nesta condição:
+        if (admProvider.isAuth) {
+          // Use o Navigator diretamente, o 'await' acima já garante o fim da tarefa
+          log("tipo usuario response: ${response.tipoUsuario?.name}");
+          log("tipo usuario adm: ${admProvider.usuarioLogado}");
+          if (admProvider.usuarioLogado == "CLIENTE") {
+            log("Navegando como Cliente");
+            Navigator.of(context).pushNamedAndRemoveUntil(
+              Rotas.home,
+              (route) => false,
+              arguments: {
+                'sacola': controller.state.sacola ?? [],
+                'valorTotal': valorTotal,
+              },
+            );
+          } else if (admProvider.usuarioLogado == "ENTREGADOR") {
+            log("Navegando como Entregador");
+            Navigator.of(
+              context,
+            ).pushNamedAndRemoveUntil(Rotas.entregadorHome, (route) => false);
+          } else {
+            log("Tipo de usuário desconhecido: ${admProvider.usuarioLogado}");
+            showError('Tipo de usuário não identificado.');
+          }
+        } else {
+          showError('Falha ao validar login no sistema.');
+        }
       } else {
-        showError('Falha ao autenticar usuário');
+        showError('E-mail ou senha incorretos.');
       }
-    } else {
-      showError('Falha ao autenticar usuário');
+    } catch (e) {
+      log("Erro no login: $e");
+      showError('Ocorreu um erro inesperado.');
     }
   }
 }

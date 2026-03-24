@@ -46,7 +46,7 @@ public class WebSocketController extends TextWebSocketHandler {
         NotificacaoRequest requestNotificacao = objectMapper.readValue(notificacao.getPayload(), NotificacaoRequest.class);
         System.out.println("handleTextMessage: " + requestNotificacao);
         if ("LOCATION".equals(requestNotificacao.type())){
-            entregadorManager.atualizarLocalizacao(usuarioLogado, "DISPONIVEL", requestNotificacao.lat(), requestNotificacao.lng());
+            entregadorManager.atualizarLocalizacao(usuarioLogado, "ONLINE", requestNotificacao.lat(), requestNotificacao.lng());
             System.out.println("Entregador " + usuarioLogado + " está em: " + requestNotificacao.lat() + ", " + requestNotificacao.lng());
         }else if("NOTIFICACAO_CLIENTE".equals(requestNotificacao.type())){
             NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
@@ -58,8 +58,29 @@ public class WebSocketController extends TextWebSocketHandler {
 
             );
             webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
-        }else{
+        }else if("NOTIFICACAO_ENTREGADOR".equals(requestNotificacao.type())){
 
+            NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
+                    requestNotificacao.notificacao(),
+                    requestNotificacao.type(),
+                    requestNotificacao.pedidoId(),
+                    new ArrayList<>()
+
+            );
+            webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
+        }else if("OFFLINE".equals(requestNotificacao.type())){
+            System.out.println("Entregador offline: " + usuarioLogado);
+            entregadorManager.mudaStatusEntregador(usuarioLogado, "OFFLINE");
+            System.out.println("Entregador offline: " + entregadorManager.getEntregadorOffline());
+        }else if("NOTIFICACAO_ADMIN".equals(requestNotificacao.type())){
+            NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
+                    requestNotificacao.notificacao(),
+                    requestNotificacao.type(),
+                    0L,
+                    new ArrayList<>()
+            );
+            webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
+        }else{
             NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
                     requestNotificacao.notificacao(),
                     requestNotificacao.type(),

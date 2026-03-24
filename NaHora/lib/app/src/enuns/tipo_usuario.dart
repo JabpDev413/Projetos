@@ -1,1 +1,3 @@
-enum TipoUsuario { admin, cliente, entregador }
+// ignore_for_file: constant_identifier_names
+
+enum TipoUsuario { ADMIN, CLIENTE, ENTREGADOR }

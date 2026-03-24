@@ -2,6 +2,7 @@ package jabp_dev.Delivery.api.repositorios;
 
 import jabp_dev.Delivery.api.dto.response.ClientePedidosResponse;
 import jabp_dev.Delivery.api.dto.response.entregador.EntregadorPedidoProdutoResponse;
+import jabp_dev.Delivery.api.dto.response.entregador.RelatoriosTotaisPedidosEntregador;
 import jabp_dev.Delivery.api.entity.Pedido;
 import jabp_dev.Delivery.api.entity.Usuario;
 import jabp_dev.Delivery.api.enuns.StatusPedido;
@@ -104,4 +105,33 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
             where p.status = :status
             """,nativeQuery = true)
     List<Pedido> buscarPedidosProntos(String status);
+
+    @Query(value = """
+            select
+            p.id as id,
+            p.codigo as codigo,
+            p.total as valor,
+            u.nome as cliente,
+            count(pp.id) as quantidadeItens,
+            p.status as status,
+            p.endereco_entrega as endereco,
+            p.taxa_entrega as taxaEntrega
+            FROM pedido_na p
+            LEFT JOIN Usuario_na u ON p.cliente = u.id
+            LEFT JOIN Pedido_Produto_na pp ON p.id = pp.pedido
+            WHERE p.entregador = :entregador AND p.status = :status
+            GROUP BY p.id, p.codigo, p.total, u.nome, p.status, p.endereco_entrega
+            """,nativeQuery = true)
+    List<EntregadorPedidoProdutoResponse> buscarPedidosAceitos(Long entregador, String status);
+
+    @Query(value = """
+            select
+            CAST(SUM(CASE WHEN p.status = 'Pronto' AND p.entregador = :entregador THEN 1 ELSE 0 END) as Integer) as totalAceitos,
+            CAST(SUM(CASE WHEN pr.entregador = :entregador THEN 1 ELSE 0 END) as Integer) as totalRecusados,
+            CAST(SUM(CASE WHEN p.status = 'Finalizado' AND p.entregador = :entregador THEN 1 ELSE 0 END) as Integer) as totalEntregados
+            from pedido_na p
+            LEFT JOIN pedidos_recusado_entregador_na pr ON p.entregador = pr.entregador
+            WHERE p.entregador = :entregador
+            """, nativeQuery = true)
+    RelatoriosTotaisPedidosEntregador pedidosEntregadorTotais(Long entregador);
 }

@@ -1,6 +1,7 @@
 package jabp_dev.Delivery.api.controller;
 
 import jabp_dev.Delivery.api.dto.response.entregador.EntregadorPedidoProdutoResponse;
+import jabp_dev.Delivery.api.dto.response.entregador.RelatoriosTotaisPedidosEntregador;
 import jabp_dev.Delivery.api.service.EntregadorService;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +21,27 @@ public class EntregadorController {
     }
 
     @PostMapping("/aceitarEntrega")
-    public void aceitarEntrega(@RequestBody Long pedidoId){
-        entregadorService.aceitarEntrega(pedidoId);
+    public void aceitarEntrega(@RequestBody List<Long> idsPedidos){
+        entregadorService.aceitarEntrega(idsPedidos);
+    }
+
+    @PostMapping("/recusarEntrega")
+    public void recusarEntrega(@RequestBody List<Long> idsPedidos){
+        entregadorService.recusarEntrega(idsPedidos);
+    }
+
+    @GetMapping("/pedidosAceitos")
+    public List<EntregadorPedidoProdutoResponse> pedidosAceitos(){
+        return entregadorService.pedidosAceitos();
+    }
+
+    @GetMapping("/pedidosEmRota")
+    public List<EntregadorPedidoProdutoResponse> pedidosEmRota(){
+        return entregadorService.pedidosEmRota();
+    }
+
+    @GetMapping("/pedidosTotais")
+    public RelatoriosTotaisPedidosEntregador pedidosTotais(){
+        return entregadorService.pedidosEntregadorTotais();
     }
 }

@@ -1,13 +1,14 @@
 import 'package:bloc/bloc.dart';
 import 'package:nahora/app/core/exceptions/repository_exception.dart';
 import 'package:nahora/app/src/admin/login/login_adm_state.dart';
+import 'package:nahora/app/src/client/models/usuario_model.dart';
 import 'package:nahora/app/src/client/page/login/login_repository.dart';
 
 class LoginAdmController extends Cubit<LoginAdmState> {
   final LoginRepository _repository;
   LoginAdmController(this._repository) : super(LoginAdmState.initial());
 
-  Future<Map<String, dynamic>> login(String email, String password) async {
+  Future<UsuarioModel> login(String email, String password) async {
     try {
       emit(state.copyWith(status: LoginAdmStatus.loading));
 
@@ -19,7 +20,7 @@ class LoginAdmController extends Cubit<LoginAdmState> {
       emit(
         state.copyWith(status: LoginAdmStatus.failure, errorMessage: e.message),
       );
-      return {};
+      return UsuarioModel();
     }
   }
 }

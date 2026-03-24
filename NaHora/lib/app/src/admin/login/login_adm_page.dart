@@ -278,14 +278,14 @@ class _LoginAdmPageState extends BaseState<LoginAdmPage, LoginAdmController> {
       passwordController.text,
     );
 
-    if (response != null && response.isNotEmpty) {
+    if (response.email!.isNotEmpty) {
       UsuarioModel usuarioModel = UsuarioModel(
-        id: response['id'],
-        nome: response['nome'],
-        endereco: response['endereco'],
-        email: response['email'],
+        id: response.id,
+        nome: response.nome,
+        endereco: response.endereco,
+        email: response.email,
       );
-      String token = response['token'];
+      String token = response.token ?? "";
 
       if (!mounted) return;
 

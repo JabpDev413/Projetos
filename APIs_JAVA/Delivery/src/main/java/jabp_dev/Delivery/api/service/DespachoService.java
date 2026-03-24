@@ -4,8 +4,11 @@ import jabp_dev.Delivery.api.dto.response.NotificacaoResponse;
 import jabp_dev.Delivery.api.dto.response.entregador.CoordenadasRequest;
 import jabp_dev.Delivery.api.dto.response.entregador.EntregadorManagerDto;
 import jabp_dev.Delivery.api.entity.Pedido;
+import jabp_dev.Delivery.api.entity.PedidosRecusadosEntregador;
 import jabp_dev.Delivery.api.entity.Usuario;
+import jabp_dev.Delivery.api.exception.ErrorException;
 import jabp_dev.Delivery.api.repositorios.PedidoRepository;
+import jabp_dev.Delivery.api.repositorios.PedidosRecusadosEntregadorRepository;
 import jabp_dev.Delivery.api.repositorios.UsuarioRepository;
 import jabp_dev.Delivery.utils.UtilsService;
 import org.apache.logging.log4j.util.PropertySource;
@@ -15,7 +18,11 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,6 +41,12 @@ public class DespachoService {
     private WebSocketService webSocketService;
     @Autowired
     UsuarioRepository usuarioRepository;
+    @Autowired
+    private PedidosRecusadosEntregadorRepository pedidosRecusadosEntregadorRepository;
+
+    @Autowired
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(5);
+
 
 
     @Async
@@ -44,6 +57,18 @@ public class DespachoService {
         // 1. Converte a String de endereço do pedido em Coordenadas
         String coordendasLoja = usuario.get().getCoordenadas();
         String entregador = "";
+
+
+        if (online.isEmpty()){
+            NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
+                    "Nenhum entregador online",
+                    "NOTIFICACAO_ADMIN",
+                    0L,
+                    new ArrayList<>()
+            );
+            webSocketService.sendMessage(notificacaoResponse, "Admin");
+            return;
+        }
 
         Optional<Pedido> pedidoAtual = pedidoRepository.findById(pedidoId);
 
@@ -64,7 +89,7 @@ public class DespachoService {
 
         List<EntregadorManagerDto> candidatos = online.entrySet().stream()
                 // Filtra por distância (7km) E se o status é EXATAMENTE "DISPONIVEL"
-                .filter(e -> "DISPONIVEL".equals(e.getKey().status()) &&
+                .filter(e -> "ONLINE".equals(e.getKey().status()) &&
                         calcularDistancia(latLoja, lngLoja, e.getValue().latitude(), e.getValue().longitude()) <= 7.0)
                 .sorted(Comparator.comparingDouble(e ->
                         calcularDistancia(latLoja, lngLoja, e.getValue().latitude(), e.getValue().longitude())))
@@ -88,7 +113,8 @@ public class DespachoService {
                 System.out.println("O entregador " + emailEntregador + " aceitou o pedido!");
                 // Para o loop, pois o pedido já tem dono
                 return;
-            }else{
+            }
+            else{
                 System.err.println("O entregador " + emailEntregador + " não aceitou o pedido!");
                 NotificacaoResponse notificacaoResponseCancelado = new NotificacaoResponse(
                         "Pedido indisponível",
@@ -96,8 +122,11 @@ public class DespachoService {
                         0L,
                         new ArrayList<>()
                 );
+
                 webSocketService.sendMessage(notificacaoResponseCancelado,emailEntregador.entregador());
-                entregadorManager.mudaStatusEntregador(emailEntregador.entregador(), "INDISPONIVEL");
+                entregadorManager.mudaStatusEntregador(emailEntregador.entregador(), "BLOQUEADO");
+                salvarPedidoRecusadosEntregador(emailEntregador,payloadFinal);
+                agendarDesbloqueio();
             }
         }
     }
@@ -135,7 +164,7 @@ public class DespachoService {
                 .toList();
 
         for(Pedido p : outrosPedidos){
-            if (grupoIds.size() >= 3) break;
+            if (grupoIds.size() >= 5) break;
 
             String[] partes = p.getCliente().getCoordenadas().split(",");
 
@@ -150,5 +179,31 @@ public class DespachoService {
             }
         }
         return grupoIds;
+    }
+
+    private void agendarDesbloqueio() {
+        scheduler.schedule(() -> {
+            EntregadorManagerDto entregadorBloquado = entregadorManager.getEntregadorBloqueado();
+
+            if ("BLOQUEADO".equals(entregadorBloquado.status())) {
+                entregadorManager.mudaStatusEntregador(entregadorBloquado.entregador(), "DISPONIVEL");
+                System.out.println("Entregador " + entregadorBloquado.entregador() + " liberado!");
+            }
+        }, 5, TimeUnit.MINUTES);
+    }
+
+    private void salvarPedidoRecusadosEntregador(EntregadorManagerDto entregadoDto, List<Long> idsPedidos){
+        Optional<Usuario> entregador = usuarioRepository.findByEmail(entregadoDto.entregador());
+        for (Long pedidoId : idsPedidos){
+            Optional<Pedido> pedido = pedidoRepository.findById(pedidoId);
+            if (pedido.isPresent()){
+                PedidosRecusadosEntregador recusa = PedidosRecusadosEntregador.builder()
+                        .entregador(entregador.orElse(null))
+                        .pedido(pedido.get())
+                        .dataCancelamento(LocalDateTime.now())
+                        .build();
+                pedidosRecusadosEntregadorRepository.save(recusa);
+            }
+        }
     }
 }

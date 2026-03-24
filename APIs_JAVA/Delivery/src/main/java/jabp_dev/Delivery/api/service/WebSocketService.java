@@ -79,15 +79,16 @@ public class WebSocketService {
             String user = "";
             if ("NOTIFICACAO_ADMIN".equals(notificacaoResponse.type())) {
                 Optional<Usuario> usuarioOptional = usuarioRepository.buscarAdmin();
-                user = usuarioOptional.get().getEmail();
-                System.out.println("Notificacao enviada para: " + user);
+                user = usuarioOptional.get().getNome();
                 WebSocketSession socketSession = usuariosList.get(user);
                 ObjectMapper objectMapper = new ObjectMapper();
                 String json = objectMapper.writeValueAsString(notificacaoResponse);
                 if (socketSession != null && socketSession.isOpen()) {
+                    System.err.println("Notificacao enviada para: " + user);
                     socketSession.sendMessage(new TextMessage(json));
                     salvarNotificacao(user, notificacaoResponse.notificacao());
                 } else {
+                    System.err.println("Notificacao gravada no banco para: " + user);
                     salvarNotificacao(user, notificacaoResponse.notificacao());
                 }
             } else if("NOTIFICACAO_CLIENTE".equals(notificacaoResponse.type())) {
@@ -106,6 +107,20 @@ public class WebSocketService {
                     salvarNotificacao(user, notificacaoResponse.notificacao());
                 }
             }else if("NOVO_PEDIDO".equals(notificacaoResponse.type())){
+                Optional<Pedido> pedidoOptional = pedidoRepository.findById((notificacaoResponse.pedidoId()));
+
+                Optional<Usuario> usuarioOptional = usuarioRepository.findByEmail(pedidoOptional.get().getCliente().getEmail());
+                user = usuarioOptional.get().getEmail();
+                System.out.println("Notificacao enviada para: " + user);
+                WebSocketSession socketSession = usuariosList.get(user);
+                ObjectMapper objectMapper = new ObjectMapper();
+                String json = objectMapper.writeValueAsString(notificacaoResponse);
+                if (socketSession != null && socketSession.isOpen()) {
+                    socketSession.sendMessage(new TextMessage(json));
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                } else {
+                    salvarNotificacao(user, notificacaoResponse.notificacao());
+                }
                 despachoService.despacharPedido(notificacaoResponse.pedidoId());
             }else if("NOTIFICACAO_ENTREGADOR".equals(notificacaoResponse.type())){
 
