@@ -90,12 +90,13 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
             count(pp.id) as quantidadeItens,
             p.status as status,
             p.endereco_entrega as endereco,
-            p.taxa_entrega as taxaEntrega
+            p.taxa_entrega as taxaEntrega,
+            u.coordenadas as coordenadas
             FROM pedido_na p
             LEFT JOIN Usuario_na u ON p.cliente = u.id
             LEFT JOIN Pedido_Produto_na pp ON p.id = pp.pedido
             WHERE p.id IN :idsPedidos
-            GROUP BY p.id, p.codigo, p.total, u.nome, p.status, p.endereco_entrega
+            GROUP BY p.id, p.codigo, p.total, u.nome, p.status, p.endereco_entrega,u.coordenadas
             """,nativeQuery = true)
     List<EntregadorPedidoProdutoResponse> buscarPorIdsPedidos(List<Long> idsPedidos);
 
@@ -115,22 +116,23 @@ public interface PedidoRepository extends JpaRepository<Pedido,Long> {
             count(pp.id) as quantidadeItens,
             p.status as status,
             p.endereco_entrega as endereco,
-            p.taxa_entrega as taxaEntrega
+            p.taxa_entrega as taxaEntrega,
+            u.coordenadas as coordenadas
             FROM pedido_na p
             LEFT JOIN Usuario_na u ON p.cliente = u.id
             LEFT JOIN Pedido_Produto_na pp ON p.id = pp.pedido
             WHERE p.entregador = :entregador AND p.status = :status
-            GROUP BY p.id, p.codigo, p.total, u.nome, p.status, p.endereco_entrega
+            GROUP BY p.id, p.codigo, p.total, u.nome, p.status, p.endereco_entrega,u.coordenadas
             """,nativeQuery = true)
     List<EntregadorPedidoProdutoResponse> buscarPedidosAceitos(Long entregador, String status);
 
     @Query(value = """
             select
-            CAST(SUM(CASE WHEN p.status = 'Pronto' AND p.entregador = :entregador THEN 1 ELSE 0 END) as Integer) as totalAceitos,
+            CAST(SUM(CASE WHEN p.entregador = :entregador THEN 1 ELSE 0 END) as Integer) as totalAceitos,
             CAST(SUM(CASE WHEN pr.entregador = :entregador THEN 1 ELSE 0 END) as Integer) as totalRecusados,
             CAST(SUM(CASE WHEN p.status = 'Finalizado' AND p.entregador = :entregador THEN 1 ELSE 0 END) as Integer) as totalEntregados
             from pedido_na p
-            LEFT JOIN pedidos_recusado_entregador_na pr ON p.entregador = pr.entregador
+            INNER JOIN pedidos_recusado_entregador_na pr ON p.id = pr.pedido and p.entregador = pr.entregador
             WHERE p.entregador = :entregador
             """, nativeQuery = true)
     RelatoriosTotaisPedidosEntregador pedidosEntregadorTotais(Long entregador);

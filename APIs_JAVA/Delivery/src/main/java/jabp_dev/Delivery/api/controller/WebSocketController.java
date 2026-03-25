@@ -68,9 +68,9 @@ public class WebSocketController extends TextWebSocketHandler {
 
             );
             webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
-        }else if("OFFLINE".equals(requestNotificacao.type())){
-            System.out.println("Entregador offline: " + usuarioLogado);
-            entregadorManager.mudaStatusEntregador(usuarioLogado, "OFFLINE");
+        }else if("OFFLINE".equals(requestNotificacao.type()) || "EMROTA".equals(requestNotificacao.type())){
+            System.out.println("Entregador " + usuarioLogado + "esta " + requestNotificacao.type());
+            entregadorManager.mudaStatusEntregador(usuarioLogado, requestNotificacao.type());
             System.out.println("Entregador offline: " + entregadorManager.getEntregadorOffline());
         }else if("NOTIFICACAO_ADMIN".equals(requestNotificacao.type())){
             NotificacaoResponse notificacaoResponse = new NotificacaoResponse(

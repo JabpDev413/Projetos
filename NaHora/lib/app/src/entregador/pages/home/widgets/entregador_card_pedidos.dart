@@ -14,6 +14,7 @@ class EntregadorCardPedidos extends StatelessWidget {
   final List<EntregadorPedidoResponse> pedido;
   final double? widthAceitar;
   final String labelBotao;
+  final IconData? icon;
   const EntregadorCardPedidos({
     super.key,
     this.styleButton,
@@ -24,6 +25,7 @@ class EntregadorCardPedidos extends StatelessWidget {
     required this.disponivel,
     this.widthAceitar,
     required this.labelBotao,
+    this.icon,
   });
 
   @override
@@ -191,7 +193,7 @@ class EntregadorCardPedidos extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.delivery_dining_outlined,
+                          icon,
                           size: 20,
                           color: ColorsConstants.primaryColor,
                         ),

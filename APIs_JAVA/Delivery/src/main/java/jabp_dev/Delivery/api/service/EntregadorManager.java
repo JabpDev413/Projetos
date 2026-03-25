@@ -51,6 +51,6 @@ public class EntregadorManager {
     }
 
     public EntregadorManagerDto getEntregadorOffline(){
-        return entregadorOnlie.keySet().stream().filter(e -> e.status().equals("OFFLINE")).findFirst().orElse(null);
+        return entregadorOnlie.keySet().stream().filter(e -> e.status().equals("OFFLINE") || e.status().equals("EMROTA")).findFirst().orElse(null);
     }
 }

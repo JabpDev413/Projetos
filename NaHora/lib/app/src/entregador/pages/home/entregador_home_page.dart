@@ -18,8 +18,11 @@ import 'package:nahora/app/src/entregador/pages/home/entregador_state.dart';
 import 'package:nahora/app/src/entregador/pages/home/models/entregador_pedido_response.dart';
 import 'package:nahora/app/src/entregador/pages/home/models/relatorios_totais_pedidos_entregador.dart';
 import 'package:nahora/app/src/entregador/pages/home/widgets/entregador_card_pedidos.dart';
+import 'package:nahora/app/src/page/rastreio/rastreio_page.dart';
 import 'package:nahora/app/src/provider/auth_provider.dart';
 import 'package:nahora/app/src/provider/web_socket_provider.dart';
+import 'package:nahora/app/src/widgets/adm_show_dialog.dart';
+import 'package:nahora/app/src/widgets/custom_qr_scanner.dart';
 import 'package:provider/provider.dart';
 
 class EntregadorHomePage extends StatefulWidget {
@@ -36,6 +39,8 @@ class _EntregadorHomePageState
   UsuarioModel usuarioModel = UsuarioModel();
 
   late StreamSubscription _subscription;
+
+  String qrCodePedido = "";
 
   @override
   void onReady() async {
@@ -98,12 +103,16 @@ class _EntregadorHomePageState
             int tamanho,
           ) {
             List<List<EntregadorPedidoResponse>> grupos = [];
-            for (var i = 0; i < state.pedidos!.length; i += tamanho) {
+            for (
+              var i = 0;
+              i < controller.state.pedidos!.length;
+              i += tamanho
+            ) {
               grupos.add(
-                state.pedidos!.sublist(
+                controller.state.pedidos!.sublist(
                   i,
-                  i + tamanho > state.pedidos!.length
-                      ? state.pedidos!.length
+                  i + tamanho > controller.state.pedidos!.length
+                      ? controller.state.pedidos!.length
                       : i + tamanho,
                 ),
               );
@@ -112,23 +121,51 @@ class _EntregadorHomePageState
           }
 
           List<List<EntregadorPedidoResponse>> grupoDePedidos = [];
+          List<List<EntregadorPedidoResponse>> grupoDePedidosEmRota = [];
+          List<List<EntregadorPedidoResponse>> grupoDePedidosAceitos = [];
+          int totalAceitos = 0;
+          int totalEmRota = 0;
+          int totalDisponiveis = 0;
 
           if (_value == "emrota") {
-            grupoDePedidos.add(state.pedidosEmRota!);
+            if (state.pedidosEmRota != null &&
+                state.pedidosEmRota!.isNotEmpty) {
+              grupoDePedidos.add(state.pedidosEmRota ?? []);
+              // totalEmRota = grupoDePedidos.length;
+            }
           } else if (_value == "aceitos") {
-            grupoDePedidos.add(state.pedidosAceitos!);
+            if (state.pedidosAceitos != null &&
+                state.pedidosAceitos!.isNotEmpty) {
+              grupoDePedidos.add(state.pedidosAceitos ?? []);
+              // totalAceitos = grupoDePedidos.length;
+            }
           } else {
             grupoDePedidos = agruparPedidos(
               state.pedidos ?? [],
               state.pedidos!.length,
             );
+            totalDisponiveis = grupoDePedidos.length;
           }
 
-          log(state.pedidosEmRota.toString());
+          if (state.pedidosEmRota != null && state.pedidosEmRota!.isNotEmpty) {
+            grupoDePedidosEmRota.add(state.pedidosEmRota ?? []);
+            totalEmRota = grupoDePedidosEmRota.length;
+          }
+
+          if (state.pedidosAceitos != null &&
+              state.pedidosAceitos!.isNotEmpty) {
+            grupoDePedidosAceitos.add(state.pedidosAceitos ?? []);
+            totalAceitos = grupoDePedidosAceitos.length;
+          }
 
           return RefreshIndicator(
             onRefresh: () async {
-              // await controller.listarPedidos(socketProvider.pedidoIde);
+              if (_value == "emrota") {
+                await controller.pedidosEmROta();
+              } else if (_value == "aceitos") {
+                await controller.pedidosAceitos();
+              }
+              await controller.pedidosTotais();
             },
             child: CustomScrollView(
               slivers: [
@@ -155,7 +192,7 @@ class _EntregadorHomePageState
                           "disponiveis": Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              "Disponíveis",
+                              "Disponíveis ($totalDisponiveis)",
                               style: TextStyle(
                                 color: ColorsConstants.primaryColor,
                               ),
@@ -164,7 +201,7 @@ class _EntregadorHomePageState
                           "aceitos": Padding(
                             padding: EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              "Aceitos",
+                              "Aceitos ($totalAceitos)",
                               style: TextStyle(
                                 color: ColorsConstants.primaryColor,
                               ),
@@ -173,7 +210,7 @@ class _EntregadorHomePageState
                           "emrota": Padding(
                             padding: EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              "Em rota",
+                              "Em rota ($totalEmRota)",
                               style: TextStyle(
                                 color: ColorsConstants.primaryColor,
                               ),
@@ -438,26 +475,24 @@ class _EntregadorHomePageState
                         pedido: subLista,
                         labelBotao: _value == "disponiveis"
                             ? "Aceitar entrega"
+                            : _value == "aceitos"
+                            ? "Visualizar código/s de retira"
                             : "Começar rota",
                         onPressed:
                             (List<EntregadorPedidoResponse> idspedidos) async {
-                              List<int> idsPedidos = idspedidos
-                                  .map((p) => p.id ?? 0)
-                                  .toList();
-                              final response = await controller.aceitarEntrega(
-                                idsPedidos,
-                              );
-                              await controller.pedidosAceitos();
-                              await controller.pedidosEmROta();
-                              await controller.pedidosTotais();
-                              if (response == true) {
-                                controller.setPedidos();
-                                await controller.pedidosAceitos();
-                                await controller.pedidosEmROta();
-                                await controller.pedidosTotais();
+                              if (_value == "disponiveis") {
+                                aceitarPedido(idspedidos);
+                              } else if (_value == "aceitos") {
+                                liberarPedido(idspedidos);
                               } else {
-                                showInfo("Não foi possível aceitar o pedido.");
-                                return;
+                                // await Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder: (context) =>
+                                //         RastreioPage(listaPedidos: idspedidos),
+                                //   ),
+                                // );
+                                navegarRastreioPage(idspedidos);
                               }
                             },
                         onPressedCancelar:
@@ -479,6 +514,11 @@ class _EntregadorHomePageState
                             ColorsConstants.appBarMeatColor.withOpacity(0.4),
                           ),
                         ),
+                        icon: _value == "disponiveis"
+                            ? Icons.delivery_dining_outlined
+                            : _value == "aceitos"
+                            ? Icons.password_outlined
+                            : Icons.route_rounded,
                       ),
                     );
                   }, childCount: (grupoDePedidos).length),
@@ -489,5 +529,72 @@ class _EntregadorHomePageState
         },
       ),
     );
+  }
+
+  void aceitarPedido(List<EntregadorPedidoResponse> idspedidos) async {
+    List<int> idsPedidos = idspedidos.map((p) => p.id ?? 0).toList();
+    final response = await controller.aceitarEntrega(idsPedidos);
+    if (response == true) {
+      controller.setPedidos();
+      await controller.pedidosAceitos();
+      await controller.pedidosEmROta();
+      await controller.pedidosTotais();
+    } else {
+      showInfo("Não foi possível aceitar o pedido.");
+      return;
+    }
+  }
+
+  void liberarPedido(List<EntregadorPedidoResponse> pedido) async {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, asyncSnapshot) {
+            return AdmShowDialog(
+              titleDialog: "Código do/s Pedidos",
+              titleButton: "Já informe o/s códigos",
+              widgets: [
+                ...pedido.map((p) {
+                  return Text(p.codigo.toString());
+                }),
+              ],
+              onConfirma: () async {
+                List<int> idsPedidos = pedido.map((p) => p.id ?? 0).toList();
+                final response = await controller.liberarPedidos(idsPedidos);
+                if (response) {
+                  await controller.pedidosAceitos();
+                  await controller.pedidosEmROta();
+                  await controller.pedidosTotais();
+                  Provider.of<WebSocketProvider>(
+                    context,
+                    listen: false,
+                  ).alternarStatusEmRota(true);
+                  Navigator.pop(context);
+                }
+              },
+              width: context.percentWidth(0.6),
+              onPressedClose: () {
+                Navigator.pop(context);
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void navegarRastreioPage(List<EntregadorPedidoResponse> listaPedidos) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (ctx) => Provider.value(
+          value: Provider.of<EntregadorController>(context, listen: false),
+          child: RastreioPage(listaPedidos: listaPedidos),
+        ),
+      ),
+    );
+    await controller.pedidosAceitos();
+    await controller.pedidosEmROta();
+    await controller.pedidosTotais();
   }
 }

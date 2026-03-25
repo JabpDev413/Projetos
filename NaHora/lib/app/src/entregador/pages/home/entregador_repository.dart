@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:nahora/app/core/exceptions/create_exception.dart';
 import 'package:nahora/app/core/rest_client/rest_client.dart';
+import 'package:nahora/app/src/entregador/pages/home/models/entregador_pedido_finalizar.dart';
 import 'package:nahora/app/src/entregador/pages/home/models/entregador_pedido_response.dart';
 import 'package:nahora/app/src/entregador/pages/home/models/relatorios_totais_pedidos_entregador.dart';
 
@@ -82,6 +83,27 @@ class EntregadorRepository {
       return RelatoriosTotaisPedidosEntregador.fromMap(response.data);
     } catch (e, s) {
       log("ExceptionErrorPedidosTotais: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+
+  Future<void> liberarPedidos(List<int> idsPedidos) async {
+    try {
+      await restClient.auth.dio.post("$path/liberarPedido", data: idsPedidos);
+    } catch (e, s) {
+      log("ExceptionErrorLiberarPedidos: StrackTrace: $s");
+      throw CreateException.dioException(e);
+    }
+  }
+
+  Future<void> entregarPedido(EntregadorPedidoFinalizar pedido) async {
+    try {
+      await restClient.auth.dio.post(
+        "$path/entregarPedido",
+        data: pedido.toJson(),
+      );
+    } catch (e, s) {
+      log("ExceptionErrorEntregarPedidos: StrackTrace: $s");
       throw CreateException.dioException(e);
     }
   }

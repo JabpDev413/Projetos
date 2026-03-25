@@ -16,6 +16,7 @@ sealed class CustomIcons {
   static const entrega = 'assets/ico/entrega.png';
   static const order = 'assets/ico/order.png';
   static const pagamento = 'assets/ico/pagamento.png';
+  static const entregador = 'assets/ico/entregador.png';
 }
 
 class IconMapper {

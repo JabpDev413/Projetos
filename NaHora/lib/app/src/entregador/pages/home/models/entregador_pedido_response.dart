@@ -10,6 +10,7 @@ class EntregadorPedidoResponse {
   String? status;
   String? endereco;
   double? taxaEntrega;
+  String? coordenadas;
   EntregadorPedidoResponse({
     this.id,
     this.codigo,
@@ -19,6 +20,7 @@ class EntregadorPedidoResponse {
     this.status,
     this.endereco,
     this.taxaEntrega,
+    this.coordenadas,
   });
 
   EntregadorPedidoResponse copyWith({
@@ -30,6 +32,7 @@ class EntregadorPedidoResponse {
     String? status,
     String? endereco,
     double? taxaEntrega,
+    String? coordenadas,
   }) {
     return EntregadorPedidoResponse(
       id: id ?? this.id,
@@ -40,6 +43,7 @@ class EntregadorPedidoResponse {
       status: status ?? this.status,
       endereco: endereco ?? this.endereco,
       taxaEntrega: taxaEntrega ?? this.taxaEntrega,
+      coordenadas: coordenadas ?? this.coordenadas,
     );
   }
 
@@ -53,6 +57,7 @@ class EntregadorPedidoResponse {
       'status': status,
       'endereco': endereco,
       'taxaEntrega': taxaEntrega,
+      'coordenadas': coordenadas,
     };
   }
 
@@ -66,6 +71,7 @@ class EntregadorPedidoResponse {
       status: map['status'] ?? "",
       endereco: map['endereco'] ?? "",
       taxaEntrega: map['taxaEntrega'] ?? 0.0,
+      coordenadas: map['coordenadas'] ?? "",
     );
   }
 
@@ -78,7 +84,7 @@ class EntregadorPedidoResponse {
 
   @override
   String toString() {
-    return 'EntregadorPedidoResponse(id: $id, codigo: $codigo, valor: $valor, cliente: $cliente, quantidadeItens: $quantidadeItens, status: $status, endereco: $endereco, taxaEntrega: $taxaEntrega)';
+    return 'EntregadorPedidoResponse(id: $id, codigo: $codigo, valor: $valor, cliente: $cliente, quantidadeItens: $quantidadeItens, status: $status, endereco: $endereco, taxaEntrega: $taxaEntrega, coordenadas: $coordenadas)';
   }
 
   @override
@@ -92,7 +98,8 @@ class EntregadorPedidoResponse {
         other.quantidadeItens == quantidadeItens &&
         other.status == status &&
         other.endereco == endereco &&
-        other.taxaEntrega == taxaEntrega;
+        other.taxaEntrega == taxaEntrega &&
+        other.coordenadas == coordenadas;
   }
 
   @override
@@ -104,6 +111,7 @@ class EntregadorPedidoResponse {
         quantidadeItens.hashCode ^
         status.hashCode ^
         endereco.hashCode ^
-        taxaEntrega.hashCode;
+        taxaEntrega.hashCode ^
+        coordenadas.hashCode;
   }
 }

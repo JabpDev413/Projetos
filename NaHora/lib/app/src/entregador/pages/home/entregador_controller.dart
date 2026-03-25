@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:nahora/app/core/exceptions/repository_exception.dart';
 import 'package:nahora/app/src/entregador/pages/home/entregador_repository.dart';
 import 'package:nahora/app/src/entregador/pages/home/entregador_state.dart';
+import 'package:nahora/app/src/entregador/pages/home/models/entregador_pedido_finalizar.dart';
 
 class EntregadorController extends Cubit<EntregadorState> {
   final EntregadorRepository _repository;
@@ -125,6 +126,44 @@ class EntregadorController extends Cubit<EntregadorState> {
           errorMessage: e.message,
         ),
       );
+    }
+  }
+
+  Future<bool> liberarPedidos(List<int> idsPedidos) async {
+    try {
+      emit(state.copyWith(status: EntregadorStatus.loading));
+
+      await _repository.liberarPedidos(idsPedidos);
+
+      emit(state.copyWith(status: EntregadorStatus.success));
+      return true;
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: EntregadorStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+      return false;
+    }
+  }
+
+  Future<bool> entregarPedido(EntregadorPedidoFinalizar pedido) async {
+    try {
+      emit(state.copyWith(status: EntregadorStatus.loading));
+
+      await _repository.entregarPedido(pedido);
+
+      emit(state.copyWith(status: EntregadorStatus.success));
+      return true;
+    } on RepositoryException catch (e) {
+      emit(
+        state.copyWith(
+          status: EntregadorStatus.failure,
+          errorMessage: e.message,
+        ),
+      );
+      return false;
     }
   }
 

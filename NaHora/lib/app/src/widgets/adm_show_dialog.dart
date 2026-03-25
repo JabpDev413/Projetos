@@ -12,6 +12,7 @@ class AdmShowDialog extends StatelessWidget {
   final VoidCallback? onConfirma;
   final VoidCallback? onCancel;
   final Function()? onPressedClose;
+  final double? width;
   const AdmShowDialog({
     super.key,
     required this.titleDialog,
@@ -20,6 +21,7 @@ class AdmShowDialog extends StatelessWidget {
     this.onCancel,
     required this.titleButton,
     this.onPressedClose,
+    this.width,
   });
 
   @override
@@ -65,7 +67,7 @@ class AdmShowDialog extends StatelessWidget {
         Align(
           alignment: Alignment.center,
           child: SizedBox(
-            width: context.percentWidth(0.4),
+            width: width ?? context.percentWidth(0.4),
             child: ElevatedButton(
               style: TextButton.styleFrom(
                 minimumSize: Size(60, 20),

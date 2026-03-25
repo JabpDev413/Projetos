@@ -117,6 +117,7 @@ class WebSocketProvider extends ChangeNotifier {
 
   bool _connected = false;
   bool _entregadorOnline = false; // Controle do botão Online/Offline
+  bool _emRota = false;
   final AuthProvider authProvider;
   int _notificacoesSemVisualizar = 0;
   List<int> _pedidoId = [];
@@ -128,6 +129,7 @@ class WebSocketProvider extends ChangeNotifier {
 
   bool get conectado => _connected;
   bool get entregadorOnline => _entregadorOnline;
+  bool get emRota => _emRota;
 
   Future<void> conectar() async {
     _channel = IOWebSocketChannel.connect(
@@ -176,6 +178,16 @@ class WebSocketProvider extends ChangeNotifier {
       await _pararRastreioGps();
       // Avisa o Java para limpar do mapa imediatamente
       _enviarMensagemParaSocket({"type": "OFFLINE"});
+    }
+    notifyListeners();
+  }
+
+  Future<void> alternarStatusEmRota(bool status) async {
+    _emRota = status;
+    if (_emRota) {
+      _enviarMensagemParaSocket({"type": "EMROTA"});
+    } else {
+      await _iniciarRastreioGps();
     }
     notifyListeners();
   }

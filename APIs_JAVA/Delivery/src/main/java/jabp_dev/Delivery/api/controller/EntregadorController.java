@@ -1,5 +1,6 @@
 package jabp_dev.Delivery.api.controller;
 
+import jabp_dev.Delivery.api.dto.response.entregador.EntregadorFinalizarPedido;
 import jabp_dev.Delivery.api.dto.response.entregador.EntregadorPedidoProdutoResponse;
 import jabp_dev.Delivery.api.dto.response.entregador.RelatoriosTotaisPedidosEntregador;
 import jabp_dev.Delivery.api.service.EntregadorService;
@@ -43,5 +44,15 @@ public class EntregadorController {
     @GetMapping("/pedidosTotais")
     public RelatoriosTotaisPedidosEntregador pedidosTotais(){
         return entregadorService.pedidosEntregadorTotais();
+    }
+
+    @PostMapping("/liberarPedido")
+    public void liberarPedidos(@RequestBody List<Long> idsPedidos){
+        entregadorService.liberarPedidos(idsPedidos);
+    }
+
+    @PostMapping("/entregarPedido")
+    public void entregarPedido(@RequestBody EntregadorFinalizarPedido pedido){
+        entregadorService.entregarPedido(pedido);
     }
 }

@@ -1,5 +1,6 @@
 package jabp_dev.Delivery.api.service;
 
+import jabp_dev.Delivery.api.dto.response.entregador.EntregadorFinalizarPedido;
 import jabp_dev.Delivery.api.dto.response.entregador.EntregadorManagerDto;
 import jabp_dev.Delivery.api.dto.response.entregador.EntregadorPedidoProdutoResponse;
 import jabp_dev.Delivery.api.dto.response.entregador.RelatoriosTotaisPedidosEntregador;
@@ -12,6 +13,7 @@ import jabp_dev.Delivery.api.repositorios.PedidosRecusadosEntregadorRepository;
 import jabp_dev.Delivery.utils.UtilsService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -78,6 +80,38 @@ public class EntregadorService {
     public RelatoriosTotaisPedidosEntregador pedidosEntregadorTotais(){
         Usuario entregador = utilsService.getUsuario();
         return pedidoRepository.pedidosEntregadorTotais(entregador.getId());
+    }
+
+
+    public void liberarPedidos(List<Long> idsPedidos){
+        Usuario usuario = utilsService.getUsuario();
+        for (Long pedidoId : idsPedidos){
+            Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedidoId);
+            if (pedidoOptional.isPresent()){
+                Pedido pedido = pedidoOptional.get();
+                if (!pedido.getStatus().equals("Caminho")){
+                    throw new ErrorException("O pedido " + pedido.getCodigo() + " não foi liberado");
+                }
+            }
+        }
+    }
+
+    @Transactional
+    public void entregarPedido(EntregadorFinalizarPedido pedido){
+        Usuario usuario = utilsService.getUsuario();
+        Optional<Pedido> pedidoOptional = pedidoRepository.findById(pedido.idPedido());
+        if (pedidoOptional.isPresent() ){
+            if (pedidoOptional.get().getCodigo().equals(pedido.codigo())){
+                Pedido recusa = pedidoOptional.get();
+                recusa.setDateFinalizacao(LocalDateTime.now());
+                recusa.setStatus("Finalizado");
+                recusa.setStatusPagamento("Aprovado");
+                pedidoRepository.save(recusa);
+            }else{
+                throw new ErrorException("O código informado não esta correto");
+            }
+
+        }
     }
 
 }
