@@ -279,3 +279,5 @@ class WebSocketProvider extends ChangeNotifier {
   bool get isFinalizado => _isFinalizado;
   set finalizado(bool fin) => _isFinalizado = fin;
 }
+
+
