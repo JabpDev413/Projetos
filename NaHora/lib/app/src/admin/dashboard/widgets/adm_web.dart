@@ -222,6 +222,12 @@ class AdmWeb extends StatelessWidget {
                       await controller.finalizar(pedidosItem.pedidoId ?? 0);
 
                       await controller.listarPedidos();
+
+                      await socketProvider.sendNotificacao(
+                        "Pedido finalizado",
+                        pedidosItem.pedidoId ?? 0,
+                        "FINALIZADO",
+                      );
                     },
                   );
                 },

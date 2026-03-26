@@ -396,7 +396,8 @@ public class ADMService {
                 "",
                 response.getEmail(),
                 "",
-                response.getTipo()
+                response.getTipo(),
+                response.getCoordenadas()
         );
     }
 

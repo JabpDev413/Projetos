@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -68,7 +70,6 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = MediaQuery.of(context).platformBrightness;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -92,7 +93,7 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                         setState(() {
                           qtdeNotificacoes = value.notificacoesSemVisualizar;
                         });
-                        Navigator.of(context).pushNamed(Rotas.notificacao);
+                        // Navigator.of(context).pushNamed(Rotas.notificacao);
                       } else {
                         Navigator.of(context).pushNamed(
                           Rotas.login,
@@ -259,19 +260,25 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                         ),
                         const SizedBox(height: 14),
                         state.homeResponse?.produtosPromocoes != null
-                            ? Container(
-                                padding: EdgeInsets.all(8),
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  "Promoções do dia.",
-                                  style: context.cusotomFontes.textExtraBold
-                                      .copyWith(
-                                        fontSize: 20,
-                                        color:
-                                            ThemeSistema().temaSistema(context)
-                                            ? ColorsConstants.cardColor
-                                            : ColorsConstants.letrasColor,
-                                      ),
+                            ? Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Container(
+                                  padding: EdgeInsets.all(8),
+                                  alignment: Alignment.centerLeft,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: ColorsConstants.laranja.withOpacity(
+                                      0.3,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    "Promoções do dia.",
+                                    style: context.cusotomFontes.textExtraBold
+                                        .copyWith(
+                                          fontSize: 20,
+                                          color: ColorsConstants.laranja,
+                                        ),
+                                  ),
                                 ),
                               )
                             : SizedBox.shrink(),
@@ -324,7 +331,7 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                                       .copyWith(
                                                         fontSize: 18,
                                                         color: ColorsConstants
-                                                            .promocoesColor,
+                                                            .laranja,
                                                       ),
                                                 ),
                                                 SizedBox(
@@ -352,8 +359,8 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                                                 .lineThrough,
                                                         decorationColor:
                                                             ColorsConstants
-                                                                .cardColor,
-                                                        decorationThickness: 2,
+                                                                .appBarMeatColor,
+                                                        decorationThickness: 4,
                                                         decorationStyle:
                                                             TextDecorationStyle
                                                                 .solid,
@@ -362,6 +369,11 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                                     const SizedBox(width: 15),
                                                     Text(
                                                       "R\$ ${promo.precoPromocional}",
+                                                      style: TextStyle(
+                                                        color: ColorsConstants
+                                                            .laranja,
+                                                        fontSize: 16,
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
@@ -547,7 +559,7 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                     children: [
                       SizedBox(
                         width: context.percentWidth(0.9),
-                        height: 200,
+                        height: context.percentHeight(0.13),
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount:
@@ -561,7 +573,7 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                               padding: const EdgeInsets.all(8.0),
                               child: CustomRectangle(
                                 width: 120,
-                                height: 150,
+                                height: 100,
                                 child: CustomStackHome(
                                   labelText: cat.categoria,
                                   // image: Image.asset(
@@ -576,7 +588,13 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                                   //       : cat.categoria == 'Pizzas'
                                   //       ? ImageConstants.pizza
                                   //       : ImageConstants.hamburguer,
+                                  //   height: 50,
                                   // ),
+                                  image: FaIcon(
+                                    IconMapper.getIcon(cat.icone),
+                                    color: ColorsConstants.appBarColor,
+                                    size: 30,
+                                  ),
                                 ),
                                 onTap: () {
                                   navegarParaPaginas(cat.categoria);
@@ -588,18 +606,25 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                       ),
                       const SizedBox(height: 14),
                       state.homeResponse?.produtosPromocoes != null
-                          ? Container(
-                              padding: EdgeInsets.all(8),
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                "Promoções do dia.",
-                                style: context.cusotomFontes.textExtraBold
-                                    .copyWith(
-                                      fontSize: 20,
-                                      color: ThemeSistema().temaSistema(context)
-                                          ? ColorsConstants.cardColor
-                                          : ColorsConstants.letrasColor,
-                                    ),
+                          ? Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Container(
+                                padding: EdgeInsets.all(8),
+                                alignment: Alignment.centerLeft,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: ColorsConstants.laranja.withOpacity(
+                                    0.3,
+                                  ),
+                                ),
+                                child: Text(
+                                  "Promoções do dia.",
+                                  style: context.cusotomFontes.textExtraBold
+                                      .copyWith(
+                                        fontSize: 20,
+                                        color: ColorsConstants.laranja,
+                                      ),
+                                ),
                               ),
                             )
                           : SizedBox.shrink(),
@@ -612,133 +637,172 @@ class _HomePageState extends BaseState<HomePage, HomeController> {
                           itemBuilder: (context, index) {
                             PromocoesModel promo =
                                 state.homeResponse!.produtosPromocoes[index];
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            return Column(
                               children: [
-                                SizedBox(
-                                  width: context.percentWidth(0.6),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 25,
-
-                                        backgroundColor: Colors.transparent,
-                                        backgroundImage: Image.network(
-                                          promo.foto,
-                                          width: 30,
-                                          height: 30,
-                                          fit: BoxFit.scaleDown,
-                                        ).image,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    SizedBox(
+                                      width: context.percentWidth(0.6),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
                                         children: [
-                                          Text(
-                                            promo.nome,
+                                          CircleAvatar(
+                                            radius: 25,
 
-                                            style: context
-                                                .cusotomFontes
-                                                .textExtraBold
-                                                .copyWith(
-                                                  fontSize: 18,
-                                                  color: ColorsConstants
-                                                      .promocoesColor,
+                                            backgroundColor: Colors.transparent,
+                                            backgroundImage: NetworkImage(
+                                              promo.foto,
+                                              headers: {
+                                                "Authorization":
+                                                    "Bearer ${Provider.of<AuthProvider>(context, listen: false).token}",
+                                              },
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                promo.nome,
+
+                                                style: context
+                                                    .cusotomFontes
+                                                    .textExtraBold
+                                                    .copyWith(
+                                                      fontSize: 18,
+                                                      color: ColorsConstants
+                                                          .laranja,
+                                                    ),
+                                              ),
+                                              SizedBox(
+                                                width: context.percentWidth(
+                                                  0.45,
                                                 ),
+                                                child: Text(
+                                                  promo.descricao,
+                                                  style: context
+                                                      .cusotomFontes
+                                                      .textExtraBold
+                                                      .copyWith(fontSize: 12),
+                                                  // maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.visible,
+                                                ),
+                                              ),
+                                              Row(
+                                                children: [
+                                                  Text(
+                                                    "R\$ ${promo.precoOriginal}",
+                                                    style: TextStyle(
+                                                      decoration: TextDecoration
+                                                          .lineThrough,
+                                                      decorationColor:
+                                                          ColorsConstants
+                                                              .appBarMeatColor,
+                                                      decorationThickness: 4,
+                                                      decorationStyle:
+                                                          TextDecorationStyle
+                                                              .solid,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 15),
+                                                  Text(
+                                                    "R\$ ${promo.precoPromocional}",
+                                                    style: TextStyle(
+                                                      color: ColorsConstants
+                                                          .laranja,
+                                                      fontSize: 16,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 14),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    SizedBox(
+                                      width: context.percentWidth(0.3),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          IconButton(
+                                            onPressed: () {
+                                              controller.removeProdutoSacola(
+                                                promo.id,
+                                              );
+                                            },
+                                            icon: Image.asset(
+                                              ImageConstants.remove,
+                                              width: 20,
+                                              height: 20,
+                                              color:
+                                                  ThemeSistema().temaSistema(
+                                                    context,
+                                                  )
+                                                  ? ColorsConstants.cardColor
+                                                  : ColorsConstants.letrasColor,
+                                              fit: BoxFit.cover,
+                                            ),
                                           ),
                                           SizedBox(
-                                            width: context.percentWidth(0.45),
+                                            width: 5,
                                             child: Text(
-                                              promo.descricao,
+                                              controller.state.sacola
+                                                      ?.firstWhere(
+                                                        (item) =>
+                                                            item.produtoId ==
+                                                            promo.id,
+                                                        orElse: () => SacolaModel(
+                                                          produtoId: promo.id,
+                                                          quantidade: 0,
+                                                          preco: promo
+                                                              .precoPromocional,
+                                                        ),
+                                                      )
+                                                      .quantidade
+                                                      .toString() ??
+                                                  '0',
                                               style: context
                                                   .cusotomFontes
                                                   .textExtraBold
-                                                  .copyWith(fontSize: 12),
-                                              // maxLines: 2,
-                                              overflow: TextOverflow.visible,
+                                                  .copyWith(fontSize: 18),
+                                            ),
+                                          ),
+                                          IconButton(
+                                            onPressed: () {
+                                              ProdutoModel produtoModel =
+                                                  ProdutoModel(
+                                                    id: promo.id,
+                                                    nome: promo.nome,
+                                                    preco:
+                                                        promo.precoPromocional,
+                                                    foto: '',
+                                                    descricao: '',
+                                                  );
+                                              controller.adicionaProdutoSacola(
+                                                produtoModel,
+                                              );
+                                            },
+                                            icon: Image.asset(
+                                              ImageConstants.addGeral,
+                                              width: 20,
+                                              height: 20,
+
+                                              fit: BoxFit.cover,
                                             ),
                                           ),
                                         ],
                                       ),
-                                    ],
-                                  ),
-                                ),
-
-                                SizedBox(
-                                  width: context.percentWidth(0.3),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      IconButton(
-                                        onPressed: () {
-                                          controller.removeProdutoSacola(
-                                            promo.id,
-                                          );
-                                        },
-                                        icon: Image.asset(
-                                          ImageConstants.remove,
-                                          width: 20,
-                                          height: 20,
-                                          color:
-                                              ThemeSistema().temaSistema(
-                                                context,
-                                              )
-                                              ? ColorsConstants.appBarMeatColor
-                                              : ColorsConstants.letrasColor,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                      SizedBox(
-                                        width: 5,
-                                        child: Text(
-                                          controller.state.sacola
-                                                  ?.firstWhere(
-                                                    (item) =>
-                                                        item.produtoId ==
-                                                        promo.id,
-                                                    orElse: () => SacolaModel(
-                                                      produtoId: promo.id,
-                                                      quantidade: 0,
-                                                      preco: promo
-                                                          .precoPromocional,
-                                                    ),
-                                                  )
-                                                  .quantidade
-                                                  .toString() ??
-                                              '0',
-                                          style: context
-                                              .cusotomFontes
-                                              .textExtraBold
-                                              .copyWith(fontSize: 18),
-                                        ),
-                                      ),
-                                      IconButton(
-                                        onPressed: () {
-                                          ProdutoModel produtoModel =
-                                              ProdutoModel(
-                                                id: promo.id,
-                                                nome: promo.nome,
-                                                preco: promo.precoPromocional,
-                                                foto: '',
-                                                descricao: '',
-                                              );
-                                          controller.adicionaProdutoSacola(
-                                            produtoModel,
-                                          );
-                                        },
-                                        icon: Image.asset(
-                                          ImageConstants.addGeral,
-                                          width: 20,
-                                          height: 20,
-
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             );

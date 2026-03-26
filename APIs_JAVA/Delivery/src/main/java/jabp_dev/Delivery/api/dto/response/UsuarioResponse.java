@@ -8,6 +8,7 @@ public record UsuarioResponse(
         String endereco,
         String email,
         String token,
-        TipoUsuario tipoUsuario
+        TipoUsuario tipoUsuario,
+        String coordenadas
 ) {
 }

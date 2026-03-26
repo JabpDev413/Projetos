@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'dart:convert';
 import 'dart:developer';
 
@@ -604,5 +606,6 @@ class _PagamentoPageState
     } else {
       await controller.criarPedido(request);
     }
+    Provider.of<WebSocketProvider>(context, listen: false).sendNotificacao();
   }
 }

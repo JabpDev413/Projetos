@@ -250,7 +250,8 @@ public class ClienteService {
                 response.getEndereco(),
                 response.getEmail(),
                 "",
-                response.getTipo()
+                response.getTipo(),
+                response.getCoordenadas()
         );
     }
 

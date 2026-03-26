@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nahora/app/core/ui/base/base_state.dart';
@@ -149,8 +147,7 @@ class _MenuPageState extends BaseState<MenuPage, MenuControllers> {
                                       style: context.cusotomFontes.textExtraBold
                                           .copyWith(
                                             fontSize: 18,
-                                            color:
-                                                ColorsConstants.promocoesColor,
+                                            color: ColorsConstants.laranja,
                                           ),
                                     ),
                                     SizedBox(

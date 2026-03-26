@@ -80,7 +80,19 @@ public class WebSocketController extends TextWebSocketHandler {
                     new ArrayList<>()
             );
             webSocketService.sendMessage(notificacaoResponse, requestNotificacao.usuarioTo());
-        }else{
+
+        }else if("LOCATION_UPDATE".equals(requestNotificacao.type())){
+            entregadorManager.atualizarLocalizacao(usuarioLogado, "EMROTA", requestNotificacao.lat(), requestNotificacao.lng());
+            System.out.println("Entregador " + usuarioLogado + " está em: "+ requestNotificacao.type() + " na posição: " + requestNotificacao.lat() + ", " + requestNotificacao.lng());
+            NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
+                    requestNotificacao.lat() + ", " + requestNotificacao.lng(),
+                    "LOCATION_MOTO",
+                    requestNotificacao.pedidoId(),
+                    new ArrayList<>()
+            );
+            webSocketService.sendMessage(notificacaoResponse, "");
+        }
+        else{
             NotificacaoResponse notificacaoResponse = new NotificacaoResponse(
                     requestNotificacao.notificacao(),
                     requestNotificacao.type(),

@@ -21,6 +21,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -136,6 +137,64 @@ public class WebSocketService {
                 System.out.println("Notificacao enviada para: " + usuario);
                 socketSession.sendMessage(new TextMessage(json));
                 salvarNotificacao(usuario, notificacaoResponse.notificacao());
+            }else if ("LOCATION_MOTO".equals(notificacaoResponse.type())){
+                Optional<Pedido> pedidoOptional = pedidoRepository.findById(notificacaoResponse.pedidoId());
+                if (pedidoOptional.isPresent()){
+                    Pedido pedido = pedidoOptional.get();
+                    if (pedido.getStatus().equals("Caminho")){
+                        WebSocketSession socketSession = usuariosList.get(pedido.getCliente().getEmail());
+                        NotificacaoResponse response = new NotificacaoResponse(
+                                notificacaoResponse.notificacao(),
+                                "LOCATION_MOTO",
+                                pedido.getId(),
+                                new ArrayList<>()
+                        );
+                        ObjectMapper objectMapper = new ObjectMapper();
+                        String json = objectMapper.writeValueAsString(response);
+                        System.out.println("Notificacao enviada para: " + pedido.getCliente().getEmail());
+                        if (socketSession != null && socketSession.isOpen()){
+                            socketSession.sendMessage(new TextMessage(json));
+                            salvarNotificacao(pedido.getCliente().getEmail(), notificacaoResponse.type());
+                        }else{
+                            salvarNotificacao(pedido.getCliente().getEmail(), notificacaoResponse.type());
+                        }
+
+                    }
+                }
+            }else if("FINALIZADO".equals(notificacaoResponse.type())){
+                Optional<Pedido> optionalPedido = pedidoRepository.findById(notificacaoResponse.pedidoId());
+                if (optionalPedido.isPresent()){
+                    Pedido pedido = optionalPedido.get();
+                    WebSocketSession socketSessionCliente = usuariosList.get(pedido.getCliente().getEmail());
+                    WebSocketSession socketSessionAdmin = usuariosList.get("Admin");
+                    NotificacaoResponse response = new NotificacaoResponse(
+                            "Pedido finalizado",
+                            "FINALIZADO",
+                            pedido.getId(),
+                            new ArrayList<>()
+                    );
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String json = objectMapper.writeValueAsString(response);
+                    System.out.println("Notificacao enviada para: " + pedido.getCliente().getEmail());
+                    if (socketSessionCliente != null && socketSessionCliente.isOpen()){
+                        socketSessionCliente.sendMessage(new TextMessage(json));
+                        socketSessionAdmin.sendMessage(new TextMessage(json));
+                        salvarNotificacao(pedido.getCliente().getEmail(), notificacaoResponse.notificacao());
+                    }else{
+                        salvarNotificacao(pedido.getCliente().getEmail(), notificacaoResponse.notificacao());
+                    }
+                }
+            }else{
+                WebSocketSession socketSessionAdmin = usuariosList.get("Admin");
+                ObjectMapper objectMapper = new ObjectMapper();
+                String json = objectMapper.writeValueAsString(notificacaoResponse);
+                if (socketSessionAdmin != null && socketSessionAdmin.isOpen()){
+                    socketSessionAdmin.sendMessage(new TextMessage(json));
+                    socketSessionAdmin.sendMessage(new TextMessage(json));
+                    salvarNotificacao("Admin", notificacaoResponse.notificacao());
+                }else{
+                    salvarNotificacao("Admin", notificacaoResponse.notificacao());
+                }
             }
         } catch (IOException ignored) {
             return;

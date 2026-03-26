@@ -390,6 +390,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
           endereco: response.endereco,
           email: response.email,
           tipoUsuario: response.tipoUsuario,
+          coordenadas: response.coordenadas,
         );
 
         String token = response.token ?? "";
@@ -405,6 +406,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
           // Use o Navigator diretamente, o 'await' acima já garante o fim da tarefa
           log("tipo usuario response: ${response.tipoUsuario?.name}");
           log("tipo usuario adm: ${admProvider.usuarioLogado}");
+          log("tipo usuario adm: ${response.coordenadas}");
           if (admProvider.usuarioLogado == "CLIENTE") {
             log("Navegando como Cliente");
             Navigator.of(context).pushNamedAndRemoveUntil(

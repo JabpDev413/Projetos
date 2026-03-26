@@ -121,6 +121,8 @@ class WebSocketProvider extends ChangeNotifier {
   final AuthProvider authProvider;
   int _notificacoesSemVisualizar = 0;
   List<int> _pedidoId = [];
+  String _coordenadas = "";
+  bool _isFinalizado = false;
 
   final _controller = StreamController<void>.broadcast();
   Stream<void> get atualizarDashboardStream => _controller.stream;
@@ -130,6 +132,7 @@ class WebSocketProvider extends ChangeNotifier {
   bool get conectado => _connected;
   bool get entregadorOnline => _entregadorOnline;
   bool get emRota => _emRota;
+  String get coordendasEntregador => _coordenadas;
 
   Future<void> conectar() async {
     _channel = IOWebSocketChannel.connect(
@@ -177,7 +180,7 @@ class WebSocketProvider extends ChangeNotifier {
     } else {
       await _pararRastreioGps();
       // Avisa o Java para limpar do mapa imediatamente
-      _enviarMensagemParaSocket({"type": "OFFLINE"});
+      enviarMensagemParaSocket({"type": "OFFLINE"});
     }
     notifyListeners();
   }
@@ -185,7 +188,7 @@ class WebSocketProvider extends ChangeNotifier {
   Future<void> alternarStatusEmRota(bool status) async {
     _emRota = status;
     if (_emRota) {
-      _enviarMensagemParaSocket({"type": "EMROTA"});
+      enviarMensagemParaSocket({"type": "EMROTA"});
     } else {
       await _iniciarRastreioGps();
     }
@@ -205,7 +208,7 @@ class WebSocketProvider extends ChangeNotifier {
 
     _gpsSubscription = Geolocator.getPositionStream(locationSettings: settings)
         .listen((Position position) {
-          _enviarMensagemParaSocket({
+          enviarMensagemParaSocket({
             "type": "LOCATION",
             "lat": position.latitude,
             "lng": position.longitude,
@@ -222,7 +225,7 @@ class WebSocketProvider extends ChangeNotifier {
   }
 
   // Função auxiliar para enviar qualquer JSON para o Socket
-  void _enviarMensagemParaSocket(Map<String, dynamic> data) {
+  void enviarMensagemParaSocket(Map<String, dynamic> data) {
     if (_channel != null && _connected) {
       _channel?.sink.add(jsonEncode(data));
     }
@@ -233,12 +236,17 @@ class WebSocketProvider extends ChangeNotifier {
   void receberNotificacao(final json) async {
     _notificacoesSemVisualizar = _notificacoesSemVisualizar + 1;
 
-    await LocalNotificacaoProvider.show(
-      title: json["notificacao"] ?? "Nova Notificação",
-      body: "",
-      payload: "",
-    );
-    _pedidoId = (json['idsPedidos'] as List).cast<int>();
+    if (json["type"] == "LOCATION_MOTO") {
+      _coordenadas = json["notificacao"];
+    } else {
+      await LocalNotificacaoProvider.show(
+        title: json["notificacao"] ?? "Nova Notificação",
+        body: "",
+        payload: "",
+      );
+      _pedidoId = (json['idsPedidos'] as List).cast<int>();
+    }
+
     _controller.add(null);
     notifyListeners();
   }
@@ -267,4 +275,7 @@ class WebSocketProvider extends ChangeNotifier {
 
   List<int> get pedidoIde => _pedidoId;
   set pedido(List<int> p) => _pedidoId = p;
+
+  bool get isFinalizado => _isFinalizado;
+  set finalizado(bool fin) => _isFinalizado = fin;
 }

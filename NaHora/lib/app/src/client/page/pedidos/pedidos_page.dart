@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +11,7 @@ import 'package:nahora/app/src/client/page/pedidos/models/pedido_produto_respons
 import 'package:nahora/app/src/client/page/pedidos/models/pedidos_model.dart';
 import 'package:nahora/app/src/client/page/pedidos/pedidos_controller.dart';
 import 'package:nahora/app/src/client/page/pedidos/pedidos_state.dart';
+import 'package:nahora/app/src/provider/web_socket_provider.dart';
 import 'package:nahora/app/src/widgets/custom_card_item.dart';
 import 'package:provider/provider.dart';
 
@@ -22,11 +25,15 @@ class PedidosPage extends StatefulWidget {
 class _PedidosPageState extends BaseState<PedidosPage, PedidosController> {
   String _value = "todos";
   bool favorite = false;
+  bool isFinalizado = false;
   List<PedidosModel>? pedidosModel = [];
+
+  late StreamSubscription _subscription;
 
   @override
   void onReady() async {
     super.onReady();
+
     await controller.listarPedidos();
     setState(() {
       pedidosModel = controller.state.pedidos;
@@ -34,7 +41,25 @@ class _PedidosPageState extends BaseState<PedidosPage, PedidosController> {
   }
 
   @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final socketProvider = Provider.of<WebSocketProvider>(
+      context,
+      listen: false,
+    );
+    _subscription = socketProvider.atualizarDashboardStream.listen((_) async {
+      await controller.listarPedidos();
+      filtrarPedidos();
+      if (socketProvider.isFinalizado) {
+        _exibirDialogoAvaliacao();
+        socketProvider.finalizado = false;
+      }
+    });
     return BlocConsumer<PedidosController, PedidosState>(
       listener: (context, state) {
         state.status.matchAny(
@@ -113,12 +138,12 @@ class _PedidosPageState extends BaseState<PedidosPage, PedidosController> {
                       });
                     },
                     favorite: pedido.favorito,
-                    preco: "R\$ ${pedido.produtoPreco}",
+                    preco: "R\$ ${pedido.produtoPreco!.toStringAsFixed(2)}",
                     nomeProduto: produtos!
                         .map((e) => "- ${e.produtoNome}")
                         .join("\n"),
-                    numeroPedido:
-                        "Pedido ${numeroMascarado(pedido.pedidoNumero)}",
+                    numeroPedido: "Pedido ${pedido.pedidoNumero}",
+                    // "Pedido ${numeroMascarado(pedido.pedidoNumero)}",
                     tempoEstimado: pedido.tempoEstimado != null
                         ? "~ ${pedido.tempoEstimado} min"
                         : "~",
@@ -129,7 +154,7 @@ class _PedidosPageState extends BaseState<PedidosPage, PedidosController> {
                     horaEntrega:
                         "Hoje ${DateFormat('HH:mm').format(pedido.horaEntrega ?? DateTime.now())}",
                     onPressedAcompanharPedido: () {
-                      navegarAcompanharPedidoPage(pedido.pedidoId ?? 0);
+                      navegarAcompanharPedidoPage(pedido);
                     },
                     titleButtom: "Acompanhar pedido",
                   );
@@ -182,14 +207,88 @@ class _PedidosPageState extends BaseState<PedidosPage, PedidosController> {
     return '$primeiros$restoMascarado';
   }
 
-  void navegarAcompanharPedidoPage(int pedidoId) async {
+  void navegarAcompanharPedidoPage(PedidosModel pedido) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (ctx) => Provider.value(
           value: Provider.of<PedidosController>(context, listen: false),
-          child: AcompanharPedidoPage(pedidoId: pedidoId),
+          child: AcompanharPedidoPage(pedido: pedido),
         ),
       ),
+    );
+  }
+
+  void _exibirDialogoAvaliacao() {
+    int nota = 5; // Valor inicial
+
+    showDialog(
+      context: context,
+      barrierDismissible: false, // Obriga o cliente a interagir
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          // Necessário para mudar as estrelas dentro do dialog
+          builder: (context, setState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              title: const Text(
+                "Pedido Entregue!",
+                textAlign: TextAlign.center,
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text("Como foi sua experiência com o entregador?"),
+                  const SizedBox(height: 20),
+                  // Linha de Estrelas
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      return IconButton(
+                        icon: Icon(
+                          index < nota ? Icons.star : Icons.star_border,
+                          color: const Color(0xFF246BFD),
+                          size: 32,
+                        ),
+                        onPressed: () {
+                          setState(() => nota = index + 1);
+                        },
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    decoration: InputDecoration(
+                      hintText: "Deixe um comentário (opcional)",
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    maxLines: 2,
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    // Aqui você enviaria a nota para sua API Spring Boot
+                    Navigator.pop(context); // Fecha o Dialog
+                    Navigator.pop(context); // Volta para a Home (Sair do Mapa)
+                  },
+                  child: const Text(
+                    "ENVIAR",
+                    style: TextStyle(
+                      color: Color(0xFF246BFD),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }

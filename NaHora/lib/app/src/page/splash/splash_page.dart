@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:nahora/app/core/ui/style/custom_images.dart';
@@ -101,7 +102,19 @@ class _SplashPageState extends State<SplashPage> {
           );
         }
       } else if (!Provider.of<AuthProvider>(context, listen: false).isAuth) {
-        if (Provider.of<AuthProvider>(context, listen: false).usuarioLogado ==
+        log(Provider.of<AuthProvider>(context, listen: false).usuarioLogado);
+        if (Provider.of<AuthProvider>(
+          context,
+          listen: false,
+        ).usuarioLogado.isEmpty) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const HomePage()),
+          );
+        } else if (Provider.of<AuthProvider>(
+              context,
+              listen: false,
+            ).usuarioLogado ==
             "CLIENTE") {
           Navigator.pushReplacement(
             context,

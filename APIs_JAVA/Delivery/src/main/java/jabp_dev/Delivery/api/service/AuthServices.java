@@ -47,7 +47,8 @@ public class AuthServices {
                 usuarioOptional.get().getEndereco(),
                 usuarioOptional.get().getEmail(),
                 utilsService.gerarToken(email),
-                usuarioOptional.get().getTipo()
+                usuarioOptional.get().getTipo(),
+                usuario.getCoordenadas()
         );
     }
 
@@ -90,7 +91,8 @@ public class AuthServices {
                     response.getEndereco(),
                     response.getEmail(),
                     utilsService.gerarToken(response.getEmail()),
-                    response.getTipo()
+                    response.getTipo(),
+                    response.getCoordenadas()
             );
         }else{
             throw new ErrorException("Não foi possível realizar o cadastro");
@@ -132,7 +134,8 @@ public class AuthServices {
                     response.getEndereco(),
                     response.getEmail(),
                     utilsService.gerarToken(response.getEmail()),
-                    usuarioOptional.get().getTipo()
+                    usuarioOptional.get().getTipo(),
+                    response.getCoordenadas()
             );
         }else{
             throw new ErrorException("Não foi possível realizar o cadastro");

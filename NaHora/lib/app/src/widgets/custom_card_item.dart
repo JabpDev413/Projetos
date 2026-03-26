@@ -150,7 +150,7 @@ class CustomCardItem extends StatelessWidget {
                                 : status == "Finalizado"
                                 ? Icons.inventory_2_outlined
                                 : status == "Cancelado"
-                                ? Icons.local_shipping_rounded
+                                ? Icons.cancel_outlined
                                 : null,
                             size: 20,
                             color: status == "Pendente"

@@ -30,7 +30,7 @@ class RastreioPage extends StatefulWidget {
 
 class _RastreioPageState extends BaseState<RastreioPage, EntregadorController> {
   final Completer<GoogleMapController> _mapController = Completer();
-  Set<Marker> _markers = {};
+  final Set<Marker> _markers = {};
   StreamSubscription<Position>? _gpsSubscription;
 
   late EntregadorPedidoResponse _pedidoAtual;
@@ -182,8 +182,13 @@ class _RastreioPageState extends BaseState<RastreioPage, EntregadorController> {
   }
 
   void _enviarMensagemParaSocket(Map<String, dynamic> data) {
-    // Exemplo: context.read<SocketProvider>().send(jsonEncode(data));
-    log("Enviando Socket: ${data['lat']}, ${data['lng']}");
+    Provider.of<WebSocketProvider>(
+      context,
+      listen: false,
+    ).enviarMensagemParaSocket(data);
+    log(
+      "Enviando localização do motorista em rota para Socket: ${data['lat']}, ${data['lng']}",
+    );
   }
 
   Future<void> _animarCameraPara(LatLng pos) async {
@@ -205,7 +210,7 @@ class _RastreioPageState extends BaseState<RastreioPage, EntregadorController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isCliente ? "Acompanhando Pedido" : "Próxima Entrega"),
+        title: Text("Próxima Entrega"),
         elevation: 0,
         backgroundColor: ColorsConstants.black,
       ),
@@ -246,23 +251,65 @@ class _RastreioPageState extends BaseState<RastreioPage, EntregadorController> {
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(
                       backgroundColor: ColorsConstants.laranja.withOpacity(0.2),
-                      child: IconButton(
-                        onPressed: () {
-                          _iniciarNavegacaoExterna();
-                        },
-                        icon: Icon(
-                          Icons.near_me_rounded,
-                          color: ColorsConstants.laranja,
-                          textDirection: TextDirection.rtl,
-                        ),
+                      child: Icon(
+                        Icons.person,
+                        color: ColorsConstants.laranja,
+                        textDirection: TextDirection.rtl,
                       ),
                     ),
-                    title: Text(
-                      _pedidoAtual.cliente ?? "",
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    title: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          _pedidoAtual.cliente ?? "",
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        InkWell(
+                          onTap: () {
+                            _iniciarNavegacaoExterna();
+                          },
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: ColorsConstants.laranja.withOpacity(
+                                    0.2,
+                                  ),
+                                ),
+
+                                child: Text(
+                                  "Começar rota",
+                                  style: TextStyle(
+                                    color: ColorsConstants.laranja,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 3),
+                              CircleAvatar(
+                                backgroundColor: ColorsConstants.laranja
+                                    .withOpacity(0.2),
+                                child: IconButton(
+                                  onPressed: () {
+                                    _iniciarNavegacaoExterna();
+                                  },
+                                  icon: Icon(
+                                    Icons.near_me_rounded,
+                                    color: ColorsConstants.laranja,
+                                    textDirection: TextDirection.rtl,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                     subtitle: Text(_pedidoAtual.endereco ?? ""),
                   ),
+
                   if (!_isCliente)
                     SizedBox(
                       width: double.infinity,
