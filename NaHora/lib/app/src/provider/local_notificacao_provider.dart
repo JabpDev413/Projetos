@@ -129,7 +129,7 @@ class LocalNotificacaoProvider {
 
     // Inicialização do Plugin
     await _plugin.initialize(
-      settings,
+      settings: settings,
       onDidReceiveNotificationResponse: (details) async {
         if (details.payload != null && details.payload!.isNotEmpty) {
           debugPrint("Usuário clicou na notificação: ${details.payload}");
@@ -184,10 +184,10 @@ class LocalNotificacaoProvider {
     );
 
     await _plugin.show(
-      DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      title,
-      body,
-      notificacaoDetails,
+      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      title: title,
+      body: body,
+      notificationDetails: notificacaoDetails,
       payload: payload,
     );
   }
