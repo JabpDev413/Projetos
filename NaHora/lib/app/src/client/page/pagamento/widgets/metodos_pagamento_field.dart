@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_awesome_select/flutter_awesome_select.dart';
+import 'package:awesome_select/awesome_select.dart';
 import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/core/ui/style/fontes_letras.dart';
 import 'package:nahora/app/core/ui/style/size_extension.dart';
