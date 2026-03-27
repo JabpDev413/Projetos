@@ -21,64 +21,50 @@ public class GlobalException {
 
     @ExceptionHandler(ErrorException.class)
     public ResponseEntity<?> handleErrorException(ErrorException ex, HttpServletRequest request){
-        Map<String, Object> bodyException = new LinkedHashMap<>();
-        Map<String, Object> bodyPrint = new LinkedHashMap<>();
-        StackTraceElement[] stack = ex.getStackTrace();
-        String fileName = stack.length > 0 ? stack[0].getFileName() : null;
-        Integer lineNumber = stack.length > 0 ? stack[0].getLineNumber() : null;
-        String methodName = stack.length > 2 ? stack[2].getMethodName() : null;
-        LogsError logsError = LogsError.builder()
-                .timestamp(LocalDateTime.now())
-                .status(HttpStatus.NOT_FOUND.value())
-                .error(ex.getMessage())
-                .fileName(fileName)
-                .lineNumber(lineNumber)
-                .methodName(methodName)
-                .build();
-        logsService.gravarLogsError(logsError);
-
-        bodyPrint.put("timestamp", LocalDateTime.now());
-        bodyPrint.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
-        bodyPrint.put("error","Recurso não encontrado");
-        bodyPrint.put("message",Arrays.toString(ex.getStackTrace()));
-        bodyPrint.put("fileName", fileName);
-        bodyPrint.put("lineNumber", lineNumber);
-        bodyPrint.put("methodName", methodName);
-        System.out.println(bodyPrint);
-
-        bodyException.put("message", ex.getMessage());
-        return new ResponseEntity<>(bodyException,HttpStatus.NOT_FOUND);
+        return processException(ex, HttpStatus.NOT_FOUND, "Recurso não encontrado");
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleException(Exception ex, HttpServletRequest request){
-        Map<String, Object> bodyException = new LinkedHashMap<>();
-        Map<String, Object> bodyPrint = new LinkedHashMap<>();
+        return processException(ex, HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno do servidor");
+    }
 
-        StackTraceElement[] stack = ex.getStackTrace();
-        String fileName = stack.length > 0 ? stack[0].getFileName() : null;
-        Integer lineNumber = stack.length > 0 ? stack[0].getLineNumber() : null;
-        String methodName = stack.length > 2 ? stack[2].getMethodName() : null;
+    // Método privado para evitar repetição de código (DRY)
+    private ResponseEntity<?> processException(Exception ex, HttpStatus status, String defaultMessage) {
+        // 1. Procurar o erro real dentro das suas classes (jabp_dev)
+        StackTraceElement relevantTrack = Arrays.stream(ex.getStackTrace())
+                .filter(s -> s.getClassName().contains("jabp_dev"))
+                .findFirst()
+                .orElse(ex.getStackTrace().length > 0 ? ex.getStackTrace()[0] : null);
+
+        String fileName = relevantTrack != null ? relevantTrack.getFileName() : "Unknown";
+        Integer lineNumber = relevantTrack != null ? relevantTrack.getLineNumber() : 0;
+        String methodName = relevantTrack != null ? relevantTrack.getMethodName() : "Unknown";
+
+        // 2. Pegar a mensagem da CAUSA real (ex: erro no SQL ou NullPointer específico)
+        String realErrorMessage = (ex.getCause() != null)
+                ? ex.getMessage() + " | Causa: " + ex.getCause().getMessage()
+                : ex.getMessage();
+
+        // 3. Gravar no Banco
         LogsError logsError = LogsError.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
-                .error(ex.getMessage())
+                .status(status.value())
+                .error(realErrorMessage)
                 .fileName(fileName)
                 .lineNumber(lineNumber)
                 .methodName(methodName)
                 .build();
         logsService.gravarLogsError(logsError);
 
-        bodyPrint.put("timestamp", LocalDateTime.now());
-        bodyPrint.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
-        bodyPrint.put("error","Error interno do servidor");
-        bodyPrint.put("message",Arrays.toString(ex.getStackTrace()));
-        bodyPrint.put("fileName", fileName);
-        bodyPrint.put("lineNumber", lineNumber);
-        bodyPrint.put("methodName", methodName);
-        System.out.println(bodyPrint);
+        // 4. Print no Console do Render (ajuda muito no debug rápido)
+        System.err.println("🚨 ERRO DETECTADO: " + realErrorMessage);
+        System.err.println("📍 LOCAL: " + fileName + " -> Linha: " + lineNumber);
 
-        bodyException.put("message", "Erro interno do servidor");
-        return new ResponseEntity<>(bodyException,HttpStatus.INTERNAL_SERVER_ERROR);
+        Map<String, Object> bodyException = new LinkedHashMap<>();
+        bodyException.put("message", defaultMessage);
+        bodyException.put("details", ex.getMessage()); // Opcional: tirar em produção
+
+        return new ResponseEntity<>(bodyException, status);
     }
 }

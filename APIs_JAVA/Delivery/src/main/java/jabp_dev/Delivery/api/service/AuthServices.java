@@ -72,7 +72,7 @@ public class AuthServices {
         }
 
         String senha = passwordEncoder.encode(usuario.senha());
-        TipoUsuario tipoUsuario = usuario.tipoUsuario().equals("cliente") ? TipoUsuario.CLIENTE : TipoUsuario.ENTREGADOR;
+        TipoUsuario tipoUsuario = usuario.tipoUsuario().equals("CLIENTE") ? TipoUsuario.CLIENTE : TipoUsuario.ENTREGADOR;
         Usuario request = Usuario.builder()
                 .nome(usuario.nome())
                 .email(usuario.email())
@@ -134,7 +134,7 @@ public class AuthServices {
                     response.getEndereco(),
                     response.getEmail(),
                     utilsService.gerarToken(response.getEmail()),
-                    usuarioOptional.get().getTipo(),
+                    response.getTipo(),
                     response.getCoordenadas()
             );
         }else{
