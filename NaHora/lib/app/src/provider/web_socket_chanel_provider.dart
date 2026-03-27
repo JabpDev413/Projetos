@@ -7,7 +7,6 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nahora/app/core/env/env.dart';
-import 'package:nahora/app/core/ui/style/custom_colors.dart';
 import 'package:nahora/app/src/admin/dashboard/dashboard_controller.dart';
 import 'package:nahora/app/src/client/models/notificacao_request.dart';
 import 'package:nahora/app/src/provider/adm_provider.dart';
