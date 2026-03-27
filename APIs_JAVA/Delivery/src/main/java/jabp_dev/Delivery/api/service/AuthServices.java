@@ -125,6 +125,7 @@ public class AuthServices {
                 .telefone(usuario.telefone())
                 .tipo(TipoUsuario.ADMIN)
                 .endereco(usuario.endereco())
+                .coordenadas(usuario.coordenadas())
                 .build();
         Usuario response = usuarioRepository.save(request);
         if (response.getId() > 0){
