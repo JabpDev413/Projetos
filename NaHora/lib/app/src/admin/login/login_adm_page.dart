@@ -94,7 +94,7 @@ class _LoginAdmPageState extends BaseState<LoginAdmPage, LoginAdmController> {
                   const SizedBox(height: 14),
                   Center(
                     child: Container(
-                      height: context.percentHeight(0.35),
+                      height: context.percentHeight(0.4),
                       width: isMobile == false
                           ? context.percentWidth(0.3)
                           : context.percentWidth(0.4),
@@ -107,147 +107,114 @@ class _LoginAdmPageState extends BaseState<LoginAdmPage, LoginAdmController> {
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(20.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const SizedBox(height: 24),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox(height: 24),
 
-                            const SizedBox(height: 24),
-                            SizedBox(
-                              width: context.percentWidth(0.8),
-                              child: TextField(
-                                decoration: InputDecoration(
-                                  labelText: "E-mail",
+                              const SizedBox(height: 24),
+                              SizedBox(
+                                width: context.percentWidth(0.8),
+                                child: TextField(
+                                  decoration: InputDecoration(
+                                    labelText: "E-mail",
+                                  ),
+                                  controller: emailController,
+                                  focusNode: emailFocus,
+                                  onSubmitted: (value) {
+                                    if (value.isEmpty) {
+                                      showError(
+                                        "Informe seu e-mail para realizar login",
+                                      );
+                                      emailFocus.requestFocus();
+                                      return;
+                                    } else {
+                                      passwordFocus.requestFocus();
+                                    }
+                                  },
                                 ),
-                                controller: emailController,
-                                focusNode: emailFocus,
-                                onSubmitted: (value) {
-                                  if (value.isEmpty) {
-                                    showError(
-                                      "Informe seu e-mail para realizar login",
-                                    );
-                                    emailFocus.requestFocus();
-                                    return;
-                                  } else {
-                                    passwordFocus.requestFocus();
-                                  }
-                                },
                               ),
-                            ),
-                            const SizedBox(height: 24),
+                              const SizedBox(height: 24),
 
-                            SizedBox(
-                              width: context.percentWidth(0.8),
-                              child: TextField(
-                                obscureText: passwordVisibility,
-                                decoration: InputDecoration(
-                                  labelText: "Senha",
-                                  suffixIcon: IconButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        passwordVisibility =
-                                            !passwordVisibility;
-                                      });
-                                    },
-                                    icon: Icon(
-                                      passwordVisibility
-                                          ? Icons.visibility
-                                          : Icons.visibility_off,
+                              SizedBox(
+                                width: context.percentWidth(0.8),
+                                child: TextField(
+                                  obscureText: passwordVisibility,
+                                  decoration: InputDecoration(
+                                    labelText: "Senha",
+                                    suffixIcon: IconButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          passwordVisibility =
+                                              !passwordVisibility;
+                                        });
+                                      },
+                                      icon: Icon(
+                                        passwordVisibility
+                                            ? Icons.visibility
+                                            : Icons.visibility_off,
+                                      ),
+                                    ),
+                                  ),
+                                  controller: passwordController,
+                                  focusNode: passwordFocus,
+                                  onSubmitted: (value) {
+                                    if (value.isEmpty) {
+                                      showError(
+                                        "Informe sua senha para realizar login",
+                                      );
+                                      passwordFocus.requestFocus();
+                                      return;
+                                    } else {
+                                      login();
+                                    }
+                                  },
+                                ),
+                              ),
+
+                              SizedBox(
+                                width: isMobile == false
+                                    ? context.percentWidth(0.3)
+                                    : context.percentWidth(0.4),
+                                height: 30,
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton(
+                                    onPressed: () {},
+                                    child: Text(
+                                      "Esqueceu a senha?",
+                                      style: context.cusotomFontes.textItalic
+                                          .copyWith(
+                                            color: ColorsConstants.laranja,
+                                            fontSize: 14,
+                                          ),
                                     ),
                                   ),
                                 ),
-                                controller: passwordController,
-                                focusNode: passwordFocus,
-                                onSubmitted: (value) {
-                                  if (value.isEmpty) {
-                                    showError(
-                                      "Informe sua senha para realizar login",
-                                    );
-                                    passwordFocus.requestFocus();
-                                    return;
-                                  } else {
-                                    login();
-                                  }
-                                },
                               ),
-                            ),
-                            SizedBox(
-                              width: isMobile == false
-                                  ? context.percentWidth(0.3)
-                                  : context.percentWidth(0.4),
-                              child: Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: () {},
+                              SizedBox(
+                                width: context.percentWidth(1),
+                                child: ElevatedButton(
+                                  style: ButtonStyle(
+                                    backgroundColor: WidgetStateProperty.all(
+                                      ColorsConstants.laranja,
+                                    ),
+                                  ),
+                                  onPressed: () async {
+                                    await login();
+                                  },
                                   child: Text(
-                                    "Esqueceu a senha?",
-                                    style: context.cusotomFontes.textItalic
+                                    "Entrar",
+                                    style: context.cusotomFontes.textBold
                                         .copyWith(
-                                          color: ColorsConstants.laranja,
-                                          fontSize: 14,
+                                          color: ColorsConstants.primaryColor,
                                         ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 24),
-                            SizedBox(
-                              width: context.percentWidth(0.8),
-                              child: ElevatedButton(
-                                style: ButtonStyle(
-                                  backgroundColor: WidgetStateProperty.all(
-                                    ColorsConstants.laranja,
-                                  ),
-                                ),
-                                onPressed: () async {
-                                  await login();
-                                },
-                                child: Text(
-                                  "Entrar",
-                                  style: context.cusotomFontes.textBold
-                                      .copyWith(
-                                        color: ColorsConstants.primaryColor,
-                                      ),
-                                ),
-                              ),
-                            ),
-                            Visibility(
-                              visible: false,
-                              child: const SizedBox(height: 24),
-                            ),
-                            Visibility(
-                              visible: false,
-                              child: SizedBox(
-                                width: isMobile == false
-                                    ? context.percentWidth(0.3)
-                                    : context.percentWidth(0.4),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      "Não tem uma conta?",
-                                      style: context.cusotomFontes.textRegular
-                                          .copyWith(
-                                            color: ColorsConstants.primaryColor
-                                                .withOpacity(0.4),
-                                          ),
-                                    ),
-                                    TextButton(
-                                      onPressed: () {},
-                                      child: Text(
-                                        "Criar Conta?",
-                                        style: context.cusotomFontes.textBold
-                                            .copyWith(
-                                              color: ColorsConstants.laranja,
-                                              fontSize: 14,
-                                            ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

@@ -44,7 +44,7 @@ class RestClient {
     : dio = Dio(
         BaseOptions(
           baseUrl: Env.env["backend_base_url"] ?? "",
-          connectTimeout: const Duration(seconds: 10),
+          connectTimeout: const Duration(seconds: 60),
           receiveTimeout: const Duration(seconds: 60),
           // No Web, use application/json direto
           contentType: "application/json",

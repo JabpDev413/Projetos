@@ -431,7 +431,7 @@ class _ProdutoPageState extends BaseState<ProdutoPage, ProdutoController> {
       foto: fotoBase64,
       nome: nomeController.text,
       descricao: descricaoController.text,
-      preco: double.tryParse(precoController.text) ?? 0.0,
+      preco: double.tryParse(precoController.text.replaceAll(',', '.')) ?? 0.0,
       tamanho: double.tryParse(tamanhoController.text) ?? 0.0,
       um: unidadeController.text,
       categoria: categoriaController,
