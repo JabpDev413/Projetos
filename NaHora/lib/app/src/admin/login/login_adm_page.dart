@@ -245,8 +245,6 @@ class _LoginAdmPageState extends BaseState<LoginAdmPage, LoginAdmController> {
       passwordController.text,
     );
 
-    showInfo("Login realizado com sucesso $response");
-
     if (response.email!.isNotEmpty) {
       UsuarioModel usuarioModel = UsuarioModel(
         id: response.id,
