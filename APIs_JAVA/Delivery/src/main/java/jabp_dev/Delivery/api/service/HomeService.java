@@ -109,7 +109,7 @@ public HomeDataResponse listarProdutosAtivosEPromocoes() {
     for (Produto p : produtos) {
         String foto = "";
         if (p.getImage() != null && !p.getImage().isEmpty()) {
-            foto = url + p.getImage();
+            foto = p.getImage();
         }
 
         ProdutoResponse produto = new ProdutoResponse(
@@ -139,7 +139,7 @@ public HomeDataResponse listarProdutosAtivosEPromocoes() {
     // PROMOÇÕES (Mantido igual, apenas com limpeza de código)
     List<PromocaoResponse> produtosPromocoes = promocoes.stream().map(promo -> {
         Produto p = promo.getProduto();
-        String foto = (p.getImage() != null && !p.getImage().isEmpty()) ? url + p.getImage() : "";
+        String foto = (p.getImage() != null && !p.getImage().isEmpty()) ? p.getImage() : "";
 
         return new PromocaoResponse(
                 p.getId(),

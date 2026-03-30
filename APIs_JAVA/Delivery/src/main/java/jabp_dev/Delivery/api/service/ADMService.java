@@ -43,6 +43,8 @@ public class ADMService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    private String supaBaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNiYnRwZ21kbnJ1ZXlma3FsZHVxIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NDU1MDU0OCwiZXhwIjoyMDkwMTI2NTQ4fQ.CR4RyalsH2OvXmnV9MhlJ0DU54ZynS6IxElp5zNU5PY";
+
     @Transactional
     public void salvarProduto(HomeSalvarProdutoRequest request){
         String foto = "";
@@ -64,31 +66,51 @@ public class ADMService {
         if (response.getId() < 0) {
             throw new ErrorException("Não foi possível incluir esse produto.");
         }else{
-            if (request.foto() != null && !request.foto().isEmpty()){
-                String uploadDir = new File(utilsService.getSaveUrl()).getAbsolutePath();
-                File diretorio = new File(uploadDir);
-                if (!diretorio.exists()){
-                    boolean criarDir = diretorio.mkdirs();
-                    if (!criarDir){
-                        foto = "";
-                    }
-                }
-                foto = response.getId() + ".png";
-                File destino = new File(diretorio,foto);
+            if (request.foto() != null && !request.foto().isEmpty()) {
+                // 1. Definimos o nome do arquivo (ex: 13.png)
+                String nomeArquivo = response.getId() + ".png";
+
+                // 2. Limpamos o Base64 (igual você já fazia)
                 String fotoBase64 = request.foto();
-                if (fotoBase64.contains(",")){
+                if (fotoBase64.contains(",")) {
                     fotoBase64 = fotoBase64.split(",")[1];
                 }
-                try{
-                    byte[] fotoFinal = Base64.getDecoder().decode(fotoBase64);
-                    OutputStream stream = new FileOutputStream(destino);
-                    stream.write(fotoFinal);
-                    stream.flush();
-                    System.out.println("Foto salva com sucesso: " + foto);
-                    response.setImage(foto);
-                    produtoRepository.save(response);
-                }catch (Exception e){
-                    System.out.println("Exception ao salvar foto: " + e.getMessage());
+
+                try {
+                    byte[] fotoBytes = Base64.getDecoder().decode(fotoBase64);
+
+                    // 3. Montamos a URL de Upload (v1/object/NOME_DO_BUCKET/NOME_DO_ARQUIVO)
+                    // O seu utilsService.getSaveUrl() deve retornar: https://cbbtpgmdnrueyfkqlduq.supabase.co/storage/v1/object/produtos/
+                    String urlUpload = utilsService.getSaveUrl() + nomeArquivo;
+
+                    // 4. Preparamos a requisição HTTP PUT para o Supabase
+                    java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+                    java.net.http.HttpRequest httpRequest = java.net.http.HttpRequest.newBuilder()
+                            .uri(java.net.URI.create(urlUpload))
+                            .header("Authorization", "Bearer " + supaBaseKey) // Sua service_role key
+                            .header("Content-Type", "image/png")
+                            .header("x-upsert", "true") // Para sobrescrever se a foto já existir
+                            .PUT(java.net.http.HttpRequest.BodyPublishers.ofByteArray(fotoBytes))
+                            .build();
+
+                    // 5. Enviamos a foto
+                    java.net.http.HttpResponse<String> httpResponse = client.send(httpRequest, java.net.http.HttpResponse.BodyHandlers.ofString());
+
+                    if (httpResponse.statusCode() == 200 || httpResponse.statusCode() == 201) {
+                        // SUCESSO: Agora salvamos a URL PÚBLICA no banco, para o Flutter ler direto
+                        // A URL pública segue o padrão: /storage/v1/object/public/NOME_DO_BUCKET/ARQUIVO
+                        String urlPublica = "https://cbbtpgmdnrueyfkqlduq.supabase.co/storage/v1/object/public/produtos/" + nomeArquivo;
+
+                        System.out.println("Foto enviada ao Supabase: " + nomeArquivo);
+                        response.setImage(urlPublica);
+                        produtoRepository.save(response);
+                    } else {
+                        System.err.println("Erro no Supabase: " + httpResponse.statusCode() + " - " + httpResponse.body());
+                    }
+
+                } catch (Exception e) {
+                    System.err.println("Exception ao fazer upload para Supabase: " + e.getMessage());
+                    e.printStackTrace();
                 }
             }
             if (request.promocao()){
@@ -235,46 +257,64 @@ public class ADMService {
     }
 
     @Transactional
-    public void editarProduto(AdmEditarProdutoRequest request){
-        String foto = "";
+    public void editarProduto(AdmEditarProdutoRequest request) {
+        String fotoUrlFinal = ""; // Vamos guardar a URL completa aqui
 
-        if (request.foto() != null && !request.foto().isEmpty()){
-            String uploadDir = new File(utilsService.getRemoteUrl()).getAbsolutePath();
-            File diretorio = new File(uploadDir);
-            if (!diretorio.exists()){
-                boolean criarDir = diretorio.mkdirs();
-                if (!criarDir){
-                    foto = "";
-                }
-            }
-            foto = request.nome().trim().replaceAll("[^a-zA-Z0-9]", "_") + ".png";
-            File destino = new File(diretorio,foto);
+        if (request.foto() != null && !request.foto().isEmpty()) {
+            // 1. Gera o nome do arquivo limpo (ex: hamburguer_duplo.png)
+            String nomeArquivo = request.nome().trim().replaceAll("[^a-zA-Z0-9]", "_") + ".png";
+
+            // 2. Limpa o Base64
             String fotoBase64 = request.foto();
-            if (fotoBase64.contains(",")){
+            if (fotoBase64.contains(",")) {
                 fotoBase64 = fotoBase64.split(",")[1];
             }
-            try{
-                byte[] fotoFinal = Base64.getDecoder().decode(fotoBase64);
-                OutputStream stream = new FileOutputStream(destino);
-                stream.write(fotoFinal);
-                stream.flush();
-                System.out.println("Foto salva com sucesso: " + foto);
-            }catch (Exception e){
-                System.out.println("Exception ao salvar foto: " + e.getMessage());
+
+            try {
+                byte[] fotoBytes = Base64.getDecoder().decode(fotoBase64);
+
+                // 3. URL de Upload para o seu Bucket 'produtos' no Supabase
+                String urlUpload = "https://cbbtpgmdnrueyfkqlduq.supabase.co/storage/v1/object/produtos/" + nomeArquivo;
+
+                // 4. Upload via HTTP PUT nativo do Java
+                java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
+                java.net.http.HttpRequest httpRequest = java.net.http.HttpRequest.newBuilder()
+                        .uri(java.net.URI.create(urlUpload))
+                        .header("Authorization", "Bearer " + supaBaseKey) // Use a Service Role Key
+                        .header("Content-Type", "image/png")
+                        .header("x-upsert", "true") // Permite sobrescrever o arquivo na edição
+                        .PUT(java.net.http.HttpRequest.BodyPublishers.ofByteArray(fotoBytes))
+                        .build();
+
+                java.net.http.HttpResponse<String> httpResponse = client.send(httpRequest, java.net.http.HttpResponse.BodyHandlers.ofString());
+
+                if (httpResponse.statusCode() == 200 || httpResponse.statusCode() == 201) {
+                    // 5. Se deu certo, montamos a URL PÚBLICA para salvar no banco
+                    fotoUrlFinal = "https://cbbtpgmdnrueyfkqlduq.supabase.co/storage/v1/object/public/produtos/" + nomeArquivo;
+                    System.out.println("Foto editada no Supabase: " + nomeArquivo);
+                } else {
+                    System.err.println("Erro no Supabase: " + httpResponse.statusCode() + " - " + httpResponse.body());
+                }
+            } catch (Exception e) {
+                System.err.println("Exception ao editar foto: " + e.getMessage());
             }
         }
 
         Optional<Produto> produtoOptional = produtoRepository.findById(request.id());
-        if (produtoOptional.isPresent()){
+        if (produtoOptional.isPresent()) {
             Produto produto = produtoOptional.get();
             produto.setNome(request.nome().isEmpty() ? produto.getNome() : request.nome());
             produto.setDescricao(request.descricao().isEmpty() ? produto.getDescricao() : request.descricao());
-            produto.setImage(foto.isEmpty() ? produto.getImage() : foto);
+
+            // Se fotoUrlFinal estiver vazia (não houve nova foto), mantém a antiga
+            produto.setImage(fotoUrlFinal.isEmpty() ? produto.getImage() : fotoUrlFinal);
+
             produto.setQuantidade(request.tamanho() == 0 ? produto.getQuantidade() : request.tamanho());
             produto.setCategoria(request.categoria() == 0 ? produto.getCategoria() : categoriaRepository.findById(request.categoria()).orElse(null));
             produto.setPreco(request.preco() == 0 ? produto.getPreco() : request.preco());
             produto.setUm(request.um().isEmpty() ? produto.getUm() : request.um());
             produto.setAtivo(request.ativo());
+
             Produto response = produtoRepository.save(produto);
             if (response.getId() < 0) {
                 throw new ErrorException("Não foi possível editar o produto.");
