@@ -1,23 +1,59 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:ecommerce/core/helpers/cpf_cnpj_input_formatter.dart';
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/style/size_extension.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
 import 'package:ecommerce/src/widgets/custom_cadastro_user_seletor.dart';
 import 'package:ecommerce/src/widgets/custom_elevated_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class WidgetCadastroAndroid extends StatelessWidget {
   final bool isCliente;
   final void Function()? onTapCliente;
   final void Function()? onTapVendedor;
   final GlobalKey<FormState> formKey;
+
+  final bool isPasswordVisible;
+
+  final TextEditingController nomeController;
+  final TextEditingController emailController;
+  final TextEditingController passwordController;
+  final TextEditingController taxIdController;
+  final TextEditingController avatarController;
+  final TextEditingController nomeLojaController;
+
+  final FocusNode nomeFocus;
+  final FocusNode emailFocus;
+  final FocusNode passwordFocus;
+  final FocusNode taxIdFocus;
+  final FocusNode avatarFocus;
+  final FocusNode nomeLojaFocus;
+
+  final void Function()? onPressedPasswordVisibility;
+  final void Function()? onPressedRegister;
   const WidgetCadastroAndroid({
     super.key,
     required this.isCliente,
     this.onTapCliente,
     this.onTapVendedor,
     required this.formKey,
+    required this.isPasswordVisible,
+    required this.nomeController,
+    required this.emailController,
+    required this.passwordController,
+    required this.taxIdController,
+    required this.avatarController,
+    required this.nomeLojaController,
+    required this.nomeFocus,
+    required this.emailFocus,
+    required this.passwordFocus,
+    required this.taxIdFocus,
+    required this.avatarFocus,
+    required this.nomeLojaFocus,
+    this.onPressedPasswordVisibility,
+    this.onPressedRegister,
   });
 
   @override
@@ -132,8 +168,15 @@ class WidgetCadastroAndroid extends StatelessWidget {
                                 : CustomColors.primaryColor.withOpacity(0.7),
                           ),
                         ),
-
                         cursorHeight: 20,
+                        controller: nomeController,
+                        focusNode: nomeFocus,
+                        keyboardType: TextInputType.name,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) {
+                          FocusScope.of(context).requestFocus(emailFocus);
+                        },
+                        textCapitalization: TextCapitalization.words,
                       ),
                       const SizedBox(height: 24),
                       Text(
@@ -168,8 +211,14 @@ class WidgetCadastroAndroid extends StatelessWidget {
                                 : CustomColors.primaryColor.withOpacity(0.7),
                           ),
                         ),
-
                         cursorHeight: 20,
+                        controller: emailController,
+                        focusNode: emailFocus,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        onFieldSubmitted: (_) {
+                          FocusScope.of(context).requestFocus(passwordFocus);
+                        },
                       ),
                       const SizedBox(height: 24),
                       Text(
@@ -204,16 +253,34 @@ class WidgetCadastroAndroid extends StatelessWidget {
                                 ? CustomColors.screenColor
                                 : CustomColors.primaryColor.withOpacity(0.7),
                           ),
-                          suffixIcon: Icon(
-                            Icons.visibility_off_outlined,
-                            size: 18,
-                            color: ThemeSistema().temaSistema(context)
-                                ? CustomColors.screenColor
-                                : CustomColors.primaryColor.withOpacity(0.7),
+                          suffixIcon: IconButton(
+                            onPressed: onPressedPasswordVisibility,
+                            icon: Icon(
+                              isPasswordVisible
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              size: 18,
+                              color: ThemeSistema().temaSistema(context)
+                                  ? CustomColors.screenColor
+                                  : CustomColors.primaryColor.withOpacity(0.7),
+                            ),
                           ),
                         ),
-
                         cursorHeight: 20,
+                        controller: passwordController,
+                        focusNode: passwordFocus,
+                        obscureText: !isPasswordVisible,
+                        textInputAction: isCliente
+                            ? TextInputAction.done
+                            : TextInputAction.next,
+                        onFieldSubmitted: (_) {
+                          if (isCliente) {
+                            FocusScope.of(context).unfocus();
+                          } else {
+                            FocusScope.of(context).requestFocus(nomeLojaFocus);
+                          }
+                        },
+                        keyboardType: TextInputType.visiblePassword,
                       ),
 
                       Visibility(
@@ -260,8 +327,15 @@ class WidgetCadastroAndroid extends StatelessWidget {
                                         ),
                                 ),
                               ),
-
                               cursorHeight: 20,
+                              controller: nomeLojaController,
+                              focusNode: nomeLojaFocus,
+                              textInputAction: TextInputAction.next,
+                              onFieldSubmitted: (_) {
+                                FocusScope.of(context).requestFocus(taxIdFocus);
+                              },
+                              keyboardType: TextInputType.name,
+                              textCapitalization: TextCapitalization.words,
                             ),
                             const SizedBox(height: 24),
                             Text(
@@ -281,7 +355,8 @@ class WidgetCadastroAndroid extends StatelessWidget {
                                 contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 8,
                                 ),
-                                hintText: "000.000.000-00",
+                                hintText:
+                                    '000.000.000-00 ou 00.000.000/0000-00',
                                 hintStyle: TextStyle(
                                   color: ThemeSistema().temaSistema(context)
                                       ? CustomColors.screenColor
@@ -301,8 +376,18 @@ class WidgetCadastroAndroid extends StatelessWidget {
                                         ),
                                 ),
                               ),
-
                               cursorHeight: 20,
+                              controller: taxIdController,
+                              focusNode: taxIdFocus,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) {
+                                FocusScope.of(context).unfocus();
+                              },
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                CpfCnpjInputFormatter(),
+                              ],
                             ),
                           ],
                         ),
@@ -313,9 +398,7 @@ class WidgetCadastroAndroid extends StatelessWidget {
                         titleButton: "Criar conta",
                         width: double.infinity,
                         height: 50,
-                        onPressed: () {
-                          // Lógica de login aqui
-                        },
+                        onPressed: onPressedRegister,
                       ),
                     ],
                   ),

@@ -5,7 +5,8 @@ import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
 import 'package:flutter/material.dart';
 
 class WidgetTextFieldCodigo extends StatelessWidget {
-  const WidgetTextFieldCodigo({super.key});
+  final TextEditingController codeController;
+  const WidgetTextFieldCodigo({super.key, required this.codeController});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,8 @@ class WidgetTextFieldCodigo extends StatelessWidget {
         keyboardType: TextInputType.number,
         textAlign: TextAlign.center,
         maxLength: 1,
-        textInputAction: TextInputAction.done,
+        textInputAction: TextInputAction.next,
+        controller: codeController,
       ),
     );
   }

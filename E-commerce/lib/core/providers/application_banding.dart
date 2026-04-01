@@ -1,6 +1,11 @@
 import 'package:ecommerce/core/rest_client/rest_client.dart';
+import 'package:ecommerce/src/pages/login/login_controller.dart';
+import 'package:ecommerce/src/pages/login/login_repository.dart';
+import 'package:ecommerce/src/pages/recuperarSenha/recuperar_senha_controller.dart';
+import 'package:ecommerce/src/pages/recuperarSenha/recuperar_senha_repository.dart';
 import 'package:ecommerce/src/pages/register/register_controller.dart';
 import 'package:ecommerce/src/pages/register/register_repository.dart';
+import 'package:ecommerce/src/provider/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
@@ -36,13 +41,35 @@ class ApplicationBanding extends StatelessWidget {
               create: (context) =>
                   RegisterRepository(restClient: context.read<RestClient>()),
             ),
+            Provider(
+              create: (context) =>
+                  LoginRepository(restClient: context.read<RestClient>()),
+            ),
+            Provider(
+              create: (context) => RecuperarSenhaRepository(
+                restClient: context.read<RestClient>(),
+              ),
+            ),
             //!-----------------------------------------------------------------
             BlocProvider(
               create: (context) => RegisterController(
                 RegisterRepository(restClient: context.read<RestClient>()),
               ),
             ),
+            BlocProvider(
+              create: (context) => LoginController(
+                LoginRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => RecuperarSenhaController(
+                RecuperarSenhaRepository(
+                  restClient: context.read<RestClient>(),
+                ),
+              ),
+            ),
           ],
+
           child: child,
         );
       },

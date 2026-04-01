@@ -23,12 +23,12 @@ public class ExceptionService {
 
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<?> handleErrorException(CustomException ex, HttpServletRequest request){
-        return processException(ex, HttpStatus.NOT_FOUND, "Recurso não encontrado");
+        return processException(ex, HttpStatus.NOT_FOUND, "Favor tentar de novo dentro de uns minutos");
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleException(Exception ex, HttpServletRequest request){
-        return processException(ex, HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno do servidor");
+        return processException(ex, HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno do servidor\nFavor tentar de novo dentro de uns minutos");
     }
 
     // Método privado para evitar repetição de código (DRY)
@@ -53,6 +53,7 @@ public class ExceptionService {
                 .dateTime(LocalDateTime.now())
                 .statusCode(status.value())
                 .error(realErrorMessage)
+                .local( fileName + " -> Linha: " + lineNumber)
                 .build();
         logsErrorRepository.save(logsError);
 
@@ -62,7 +63,7 @@ public class ExceptionService {
 
         Map<String, Object> bodyException = new LinkedHashMap<>();
         bodyException.put("message", defaultMessage);
-        bodyException.put("details", ex.getMessage()); // Opcional: tirar em produção
+        bodyException.put("details", ex.getStackTrace()); // Opcional: tirar em produção
 
         return new ResponseEntity<>(bodyException, status);
     }

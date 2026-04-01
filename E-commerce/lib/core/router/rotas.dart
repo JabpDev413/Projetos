@@ -1,6 +1,7 @@
 mixin Rotas {
   static const String splash = "/";
-  static const String home = "/home";
+  static const String homeCustomer = "/homeCustomer";
+  static const String homeSeller = "/homeSeller";
   static const String login = "/login";
   static const String register = "/register";
   static const String recuperarSenha = "/recuperar-senha";

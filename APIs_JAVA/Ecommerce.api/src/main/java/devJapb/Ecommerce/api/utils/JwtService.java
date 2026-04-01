@@ -24,10 +24,6 @@ import static java.security.KeyRep.Type.SECRET;
 @Service
 public class JwtService {
 
-
-
-
-
     @Getter
     @Value("${jwt.secret}")
     private String secretKey;

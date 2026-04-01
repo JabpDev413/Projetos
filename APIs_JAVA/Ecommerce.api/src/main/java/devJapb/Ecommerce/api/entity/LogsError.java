@@ -6,7 +6,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "logs_error")
+@Table(name = "logs_error_eco")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -18,9 +18,6 @@ public class LogsError {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "detalhes")
-    private String detalhes;
-
     @Column(name = "status_code")
     private Integer statusCode;
 
@@ -29,4 +26,7 @@ public class LogsError {
 
     @Column(name = "date_time")
     private LocalDateTime dateTime;
+
+    @Column(name = "local")
+    private String local;
 }

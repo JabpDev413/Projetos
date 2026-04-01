@@ -1,11 +1,16 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:ecommerce/core/router/rotas.dart';
+import 'package:ecommerce/core/ui/base/base_state.dart';
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/style/size_extension.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
+import 'package:ecommerce/src/pages/recuperarSenha/recuperar_senha_controller.dart';
+import 'package:ecommerce/src/pages/recuperarSenha/recuperar_senha_state.dart';
 import 'package:ecommerce/src/widgets/custom_elevated_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class InformarSenhaNova extends StatefulWidget {
   final String? email;
@@ -15,10 +20,47 @@ class InformarSenhaNova extends StatefulWidget {
   State<InformarSenhaNova> createState() => _InformarSenhaNovaState();
 }
 
-class _InformarSenhaNovaState extends State<InformarSenhaNova> {
+class _InformarSenhaNovaState
+    extends BaseState<InformarSenhaNova, RecuperarSenhaController> {
+  final passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    passwordController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: SafeArea(child: _buildPlatformLoading()));
+    return Scaffold(
+      body: BlocConsumer<RecuperarSenhaController, RecuperarSenhaState>(
+        listener: (context, state) {
+          switch (state.status) {
+            case RecuperarSenhaStatus.loading:
+              showLoader();
+              break;
+            case RecuperarSenhaStatus.success:
+              hideLoader();
+              showSuccess("Código enviado com sucesso!", _getAlignment());
+              Navigator.of(
+                context,
+              ).pushNamedAndRemoveUntil(Rotas.login, (route) => false);
+              break;
+            case RecuperarSenhaStatus.error:
+              hideLoader();
+              showError(
+                state.errorMessage ?? "Erro ao registrar. Tente novamente.",
+                _getAlignment(),
+              );
+              break;
+            default:
+          }
+        },
+        builder: (context, state) {
+          return SafeArea(child: _buildPlatformLoading());
+        },
+      ),
+    );
   }
 
   Widget _buildPlatformLoading() {
@@ -138,8 +180,10 @@ class _InformarSenhaNovaState extends State<InformarSenhaNova> {
                               : CustomColors.primaryColor.withOpacity(0.7),
                         ),
                       ),
-
                       cursorHeight: 20,
+                      controller: passwordController,
+                      keyboardType: TextInputType.visiblePassword,
+                      textInputAction: TextInputAction.done,
                     ),
 
                     const SizedBox(height: 24),
@@ -147,7 +191,16 @@ class _InformarSenhaNovaState extends State<InformarSenhaNova> {
                       titleButton: "Salvar nova senha",
                       width: double.infinity,
                       height: 50,
-                      onPressed: () {},
+                      onPressed: () async {
+                        if (passwordController.text.isEmpty) {
+                          showError("Informe sua nova senha", _getAlignment());
+                          return;
+                        }
+                        await controller.resetPassowrd(
+                          controller.state.resetCode.email,
+                          passwordController.text,
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -273,8 +326,10 @@ class _InformarSenhaNovaState extends State<InformarSenhaNova> {
                               : CustomColors.primaryColor.withOpacity(0.7),
                         ),
                       ),
-
                       cursorHeight: 20,
+                      controller: passwordController,
+                      keyboardType: TextInputType.visiblePassword,
+                      textInputAction: TextInputAction.done,
                     ),
 
                     const SizedBox(height: 24),
@@ -282,7 +337,16 @@ class _InformarSenhaNovaState extends State<InformarSenhaNova> {
                       titleButton: "Salvar nova senha",
                       width: double.infinity,
                       height: 50,
-                      onPressed: () {},
+                      onPressed: () async {
+                        if (passwordController.text.isEmpty) {
+                          showError("Informe sua nova senha", _getAlignment());
+                          return;
+                        }
+                        await controller.resetPassowrd(
+                          controller.state.resetCode.email,
+                          passwordController.text,
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -292,5 +356,13 @@ class _InformarSenhaNovaState extends State<InformarSenhaNova> {
         ),
       ),
     );
+  }
+
+  Alignment _getAlignment() {
+    if (kIsWeb) {
+      return Alignment.bottomRight;
+    } else {
+      return Alignment.topRight;
+    }
   }
 }

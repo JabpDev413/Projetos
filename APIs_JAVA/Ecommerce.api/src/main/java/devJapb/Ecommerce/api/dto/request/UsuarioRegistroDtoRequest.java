@@ -11,6 +11,7 @@ public record UsuarioRegistroDtoRequest(
         String avatar,
         String email,
         String password,
-        String taxId
+        String taxId,
+        String nomeLoja
 ) {
 }

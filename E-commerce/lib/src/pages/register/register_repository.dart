@@ -2,8 +2,8 @@
 
 import 'package:ecommerce/core/exceptions/create_exception.dart';
 import 'package:ecommerce/core/rest_client/rest_client.dart';
-import 'package:ecommerce/src/models/user_token_dto_response.dart';
-import 'package:ecommerce/src/models/usuario_registro_dto_request.dart';
+import 'package:ecommerce/src/dto/response/user_token_dto_response.dart';
+import 'package:ecommerce/src/dto/request/usuario_registro_dto_request.dart';
 
 class RegisterRepository {
   final RestClient restClient;

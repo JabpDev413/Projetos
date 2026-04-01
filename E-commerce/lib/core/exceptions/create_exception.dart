@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:ecommerce/core/exceptions/repository_exception.dart';
 
@@ -23,7 +25,10 @@ class CreateException {
         return RepositoryException(message: 'Erro ao conectar com o servidor');
       }
     } else {
-      return RepositoryException(message: 'Erro desconhecido');
+      log(dio.toString());
+      return RepositoryException(
+        message: 'Erro com o servidor, tente novamente mais tarde',
+      );
     }
   }
 }

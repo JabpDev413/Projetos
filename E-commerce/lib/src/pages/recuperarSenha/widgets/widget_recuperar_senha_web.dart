@@ -9,10 +9,20 @@ import 'package:flutter/material.dart';
 class WidgetRecuperarSenhaWeb extends StatelessWidget {
   final Function()? onPressedEnviarEmail;
   final bool isSuccess;
+  final TextEditingController emailController;
+  final TextEditingController code1Controller;
+  final TextEditingController code2Controller;
+  final TextEditingController code3Controller;
+  final TextEditingController code4Controller;
   const WidgetRecuperarSenhaWeb({
     super.key,
     this.onPressedEnviarEmail,
     required this.isSuccess,
+    required this.emailController,
+    required this.code1Controller,
+    required this.code2Controller,
+    required this.code3Controller,
+    required this.code4Controller,
   });
 
   @override
@@ -125,8 +135,10 @@ class WidgetRecuperarSenhaWeb extends StatelessWidget {
                                   : CustomColors.primaryColor.withOpacity(0.7),
                             ),
                           ),
-
                           cursorHeight: 20,
+                          controller: emailController,
+                          textInputAction: TextInputAction.done,
+                          keyboardType: TextInputType.emailAddress,
                         ),
 
                         const SizedBox(height: 24),
@@ -156,10 +168,18 @@ class WidgetRecuperarSenhaWeb extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            WidgetTextFieldCodigo(),
-                            WidgetTextFieldCodigo(),
-                            WidgetTextFieldCodigo(),
-                            WidgetTextFieldCodigo(),
+                            WidgetTextFieldCodigo(
+                              codeController: code1Controller,
+                            ),
+                            WidgetTextFieldCodigo(
+                              codeController: code2Controller,
+                            ),
+                            WidgetTextFieldCodigo(
+                              codeController: code3Controller,
+                            ),
+                            WidgetTextFieldCodigo(
+                              codeController: code4Controller,
+                            ),
                           ],
                         ),
 

@@ -1,37 +1,37 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
 
-class UsuarioRegistroDtoRequest {
+class UsuarioModel {
   final String name;
-  final bool role;
+  final String role;
   final String avatar;
   final String email;
   final String password;
-  final String taxI;
-  UsuarioRegistroDtoRequest({
+  final String taxId;
+  UsuarioModel({
     required this.name,
     required this.role,
     required this.avatar,
     required this.email,
     required this.password,
-    required this.taxI,
+    required this.taxId,
   });
 
-  UsuarioRegistroDtoRequest copyWith({
+  UsuarioModel copyWith({
     String? name,
-    bool? role,
+    String? role,
     String? avatar,
     String? email,
     String? password,
-    String? taxI,
+    String? taxId,
   }) {
-    return UsuarioRegistroDtoRequest(
+    return UsuarioModel(
       name: name ?? this.name,
       role: role ?? this.role,
       avatar: avatar ?? this.avatar,
       email: email ?? this.email,
       password: password ?? this.password,
-      taxI: taxI ?? this.taxI,
+      taxId: taxId ?? this.taxId,
     );
   }
 
@@ -42,35 +42,33 @@ class UsuarioRegistroDtoRequest {
       'avatar': avatar,
       'email': email,
       'password': password,
-      'taxI': taxI,
+      'taxId': taxId,
     };
   }
 
-  factory UsuarioRegistroDtoRequest.fromMap(Map<String, dynamic> map) {
-    return UsuarioRegistroDtoRequest(
-      name: map['name'] as String,
-      role: map['role'] as bool,
-      avatar: map['avatar'] as String,
-      email: map['email'] as String,
-      password: map['password'] as String,
-      taxI: map['taxI'] as String,
+  factory UsuarioModel.fromMap(Map<String, dynamic> map) {
+    return UsuarioModel(
+      name: map['name'] ?? "",
+      role: map['role'] ?? "",
+      avatar: map['avatar'] ?? "",
+      email: map['email'] ?? "",
+      password: map['password'] ?? "",
+      taxId: map['taxId'] ?? "",
     );
   }
 
   String toJson() => json.encode(toMap());
 
-  factory UsuarioRegistroDtoRequest.fromJson(String source) =>
-      UsuarioRegistroDtoRequest.fromMap(
-        json.decode(source) as Map<String, dynamic>,
-      );
+  factory UsuarioModel.fromJson(String source) =>
+      UsuarioModel.fromMap(json.decode(source) as Map<String, dynamic>);
 
   @override
   String toString() {
-    return 'UsuarioRegistroDtoRequest(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxI: $taxI)';
+    return 'UsuarioModel(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxId: $taxId)';
   }
 
   @override
-  bool operator ==(covariant UsuarioRegistroDtoRequest other) {
+  bool operator ==(covariant UsuarioModel other) {
     if (identical(this, other)) return true;
 
     return other.name == name &&
@@ -78,7 +76,7 @@ class UsuarioRegistroDtoRequest {
         other.avatar == avatar &&
         other.email == email &&
         other.password == password &&
-        other.taxI == taxI;
+        other.taxId == taxId;
   }
 
   @override
@@ -88,6 +86,6 @@ class UsuarioRegistroDtoRequest {
         avatar.hashCode ^
         email.hashCode ^
         password.hashCode ^
-        taxI.hashCode;
+        taxId.hashCode;
   }
 }

@@ -41,6 +41,9 @@ public class Usuario implements UserDetails {
     @Column(name = "cnpj_cpf")
     private String taxId;
 
+    @Column(name = "loja")
+    private String loja;
+
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

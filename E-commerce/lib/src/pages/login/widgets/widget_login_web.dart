@@ -8,10 +8,26 @@ import 'package:flutter/material.dart';
 class WidgetLoginWeb extends StatelessWidget {
   final void Function()? onPressedCriarConta;
   final void Function()? onPressedEsqueciSenha;
+  final TextEditingController emailController;
+  final TextEditingController passwordController;
+  final GlobalKey<FormState> formKey;
+  final FocusNode emailFocusNode;
+  final FocusNode passwordFocusNode;
+  final bool obscurePassword;
+  final void Function()? onPressedPasswordVisibility;
+  final void Function()? onPressedLogin;
   const WidgetLoginWeb({
     super.key,
     this.onPressedCriarConta,
     this.onPressedEsqueciSenha,
+    required this.emailController,
+    required this.passwordController,
+    required this.formKey,
+    required this.emailFocusNode,
+    required this.passwordFocusNode,
+    required this.obscurePassword,
+    this.onPressedPasswordVisibility,
+    this.onPressedLogin,
   });
 
   @override
@@ -83,112 +99,134 @@ class WidgetLoginWeb extends StatelessWidget {
             alignment: Alignment.topLeft,
             child: Padding(
               padding: const EdgeInsets.all(15.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "E-mail",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: ThemeSistema().temaSistema(context)
-                          ? CustomColors.backgroundColor
-                          : CustomColors.primaryColor,
-                    ),
-                  ),
-                  TextFormField(
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                      hintText: "Digite seu e-mail",
-                      hintStyle: TextStyle(
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "E-mail",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
                         color: ThemeSistema().temaSistema(context)
-                            ? CustomColors.screenColor
-                            : CustomColors.primaryColor.withOpacity(0.7),
-                        fontSize: 14,
-                      ),
-                      counterText: "",
-                      prefixIcon: Icon(
-                        Icons.email_outlined,
-                        size: 18,
-                        color: ThemeSistema().temaSistema(context)
-                            ? CustomColors.screenColor
-                            : CustomColors.primaryColor.withOpacity(0.7),
+                            ? CustomColors.backgroundColor
+                            : CustomColors.primaryColor,
                       ),
                     ),
-
-                    cursorHeight: 20,
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    "Senha",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: ThemeSistema().temaSistema(context)
-                          ? CustomColors.backgroundColor
-                          : CustomColors.primaryColor,
-                    ),
-                  ),
-
-                  TextFormField(
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                      hintText: "Digite sua senha",
-                      hintStyle: TextStyle(
-                        color: ThemeSistema().temaSistema(context)
-                            ? CustomColors.screenColor
-                            : CustomColors.primaryColor.withOpacity(0.7),
-                        fontSize: 14,
-                      ),
-                      counterText: "",
-                      prefixIcon: Icon(
-                        Icons.lock_outline,
-                        size: 18,
-                        color: ThemeSistema().temaSistema(context)
-                            ? CustomColors.screenColor
-                            : CustomColors.primaryColor.withOpacity(0.7),
-                      ),
-                      suffixIcon: Icon(
-                        Icons.visibility_off_outlined,
-                        size: 18,
-                        color: ThemeSistema().temaSistema(context)
-                            ? CustomColors.screenColor
-                            : CustomColors.primaryColor.withOpacity(0.7),
-                      ),
-                    ),
-
-                    cursorHeight: 20,
-                  ),
-                  const SizedBox(height: 14),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: onPressedEsqueciSenha,
-                      child: Text(
-                        "Esqueci minha senha?",
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                    TextFormField(
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                        ),
+                        hintText: "Digite seu e-mail",
+                        hintStyle: TextStyle(
                           color: ThemeSistema().temaSistema(context)
-                              ? CustomColors.backgroundColor
-                              : Colors.blueAccent.withOpacity(0.9),
+                              ? CustomColors.screenColor
+                              : CustomColors.primaryColor.withOpacity(0.7),
+                          fontSize: 14,
+                        ),
+                        counterText: "",
+                        prefixIcon: Icon(
+                          Icons.email_outlined,
+                          size: 18,
+                          color: ThemeSistema().temaSistema(context)
+                              ? CustomColors.screenColor
+                              : CustomColors.primaryColor.withOpacity(0.7),
+                        ),
+                      ),
+                      cursorHeight: 20,
+                      controller: emailController,
+                      focusNode: emailFocusNode,
+                      onFieldSubmitted: (value) =>
+                          passwordFocusNode.requestFocus(),
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      "Senha",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: ThemeSistema().temaSistema(context)
+                            ? CustomColors.backgroundColor
+                            : CustomColors.primaryColor,
+                      ),
+                    ),
+
+                    TextFormField(
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                        ),
+                        hintText: "Digite sua senha",
+                        hintStyle: TextStyle(
+                          color: ThemeSistema().temaSistema(context)
+                              ? CustomColors.screenColor
+                              : CustomColors.primaryColor.withOpacity(0.7),
+                          fontSize: 14,
+                        ),
+                        counterText: "",
+                        prefixIcon: Icon(
+                          Icons.lock_outline,
+                          size: 18,
+                          color: ThemeSistema().temaSistema(context)
+                              ? CustomColors.screenColor
+                              : CustomColors.primaryColor.withOpacity(0.7),
+                        ),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            obscurePassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            size: 18,
+                            color: ThemeSistema().temaSistema(context)
+                                ? CustomColors.screenColor
+                                : CustomColors.primaryColor.withOpacity(0.7),
+                          ),
+                          onPressed: onPressedPasswordVisibility,
+                        ),
+                      ),
+                      cursorHeight: 20,
+                      controller: passwordController,
+                      focusNode: passwordFocusNode,
+                      obscureText: obscurePassword,
+                      onFieldSubmitted: (value) {
+                        // Lógica de login aqui
+                      },
+                      keyboardType: TextInputType.visiblePassword,
+                      textInputAction: TextInputAction.done,
+                    ),
+                    const SizedBox(height: 14),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: onPressedEsqueciSenha,
+                        child: Text(
+                          "Esqueci minha senha?",
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: ThemeSistema().temaSistema(context)
+                                ? CustomColors.backgroundColor
+                                : Colors.blueAccent.withOpacity(0.9),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  CustomElevatedButton(
-                    titleButton: "Entrar",
-                    width: double.infinity,
-                    height: 50,
-                    onPressed: () {
-                      // Lógica de login aqui
-                    },
-                  ),
-                ],
+                    const SizedBox(height: 24),
+                    CustomElevatedButton(
+                      titleButton: "Entrar",
+                      width: double.infinity,
+                      height: 50,
+                      onPressed: onPressedLogin,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

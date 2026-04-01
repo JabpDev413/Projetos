@@ -2,9 +2,11 @@
 
 import 'package:ecommerce/core/router/rotas.dart';
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
+import 'package:ecommerce/src/provider/auth_provider.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -99,8 +101,17 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   void _navigateToNext() {
-    Future.delayed(const Duration(seconds: 10), () {
-      Navigator.pushReplacementNamed(context, Rotas.login);
+    Future.delayed(const Duration(seconds: 5), () {
+      if (Provider.of<AuthProvider>(context, listen: false).isAuthenticated) {
+        if (Provider.of<AuthProvider>(context, listen: false).role?.name ==
+            "SELLER") {
+          Navigator.pushReplacementNamed(context, Rotas.homeSeller);
+        } else {
+          Navigator.pushReplacementNamed(context, Rotas.homeCustomer);
+        }
+      } else {
+        Navigator.pushReplacementNamed(context, Rotas.login);
+      }
     });
   }
 }

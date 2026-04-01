@@ -1,5 +1,5 @@
 sealed class Keys {
   static const token = "token";
-  static const usuarioLogado = "usuarioLogado";
+  static const role = "role";
   static const userModel = "userModel";
 }

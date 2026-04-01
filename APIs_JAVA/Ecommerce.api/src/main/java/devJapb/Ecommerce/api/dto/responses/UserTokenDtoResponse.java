@@ -11,6 +11,6 @@ public record UserTokenDtoResponse(
         String avatar,
         String email,
         String taxId,
-        String toke
+        String token
 ) {
 }
