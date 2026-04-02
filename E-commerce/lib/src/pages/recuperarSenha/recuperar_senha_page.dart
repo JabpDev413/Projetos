@@ -23,6 +23,11 @@ class _RecuperarSenhaPageState
   final code2Controller = TextEditingController();
   final code3Controller = TextEditingController();
   final code4Controller = TextEditingController();
+  bool isSuccess = true;
+  final code1Focus = FocusNode();
+  final code2Focus = FocusNode();
+  final code3Focus = FocusNode();
+  final code4Focus = FocusNode();
 
   @override
   void dispose() {
@@ -48,7 +53,11 @@ class _RecuperarSenhaPageState
               break;
             case RecuperarSenhaStatus.success:
               hideLoader();
-              showSuccess("Código enviado com sucesso!", _getAlignment());
+              isSuccess
+                  ? showSuccess("Código enviado com sucesso!", _getAlignment())
+                  : navegarPaginaInformarSenhaNova(
+                      email: controller.state.resetCode.email,
+                    );
               break;
             case RecuperarSenhaStatus.error:
               hideLoader();
@@ -72,17 +81,7 @@ class _RecuperarSenhaPageState
     if (kIsWeb) {
       return WidgetRecuperarSenhaWeb(
         onPressedEnviarEmail: () async {
-          if (controller.state.resetCode.email.isNotEmpty) {
-            navegarPaginaInformarSenhaNova(
-              email: controller.state.resetCode.email,
-            );
-          } else {
-            if (emailController.text.isNotEmpty) {
-              await controller.resetPasswordCode(emailController.text);
-            } else {
-              showError("Por favor, insira um email válido.", _getAlignment());
-            }
-          }
+          recuperarSenha();
         },
         isSuccess: controller.state.resetCode.email.isNotEmpty,
         emailController: emailController,
@@ -90,44 +89,18 @@ class _RecuperarSenhaPageState
         code2Controller: code2Controller,
         code3Controller: code3Controller,
         code4Controller: code4Controller,
+
+        code1Focus: code1Focus,
+        code2Focus: code2Focus,
+        code3Focus: code3Focus,
+        code4Focus: code4Focus,
       );
     }
 
     // 3. Se for Android ou outros (Mobile/Tablet)
     return WidgetRecuperarSenhaAndroid(
       onPressedEnviarEmail: () async {
-        if (controller.state.resetCode.email.isNotEmpty) {
-          if (code1Controller.text.isEmpty ||
-              code2Controller.text.isEmpty ||
-              code3Controller.text.isEmpty ||
-              code4Controller.text.isEmpty) {
-            showError("Informe todos os digitos do código", _getAlignment());
-            return;
-          }
-          String codeString =
-              code1Controller.text +
-              code2Controller.text +
-              code3Controller.text +
-              code4Controller.text;
-          int code = int.tryParse(codeString) ?? 0;
-          final response = await controller.verificarCode(
-            controller.state.resetCode.email,
-            code,
-          );
-          if (response) {
-            navegarPaginaInformarSenhaNova(
-              email: controller.state.resetCode.email,
-            );
-          } else {
-            return;
-          }
-        } else {
-          if (emailController.text.isNotEmpty) {
-            await controller.resetPasswordCode(emailController.text);
-          } else {
-            showError("Por favor, insira um email válido.", _getAlignment());
-          }
-        }
+        recuperarSenha();
       },
       isSuccess: controller.state.resetCode.email.isNotEmpty,
       emailController: emailController,
@@ -135,6 +108,10 @@ class _RecuperarSenhaPageState
       code2Controller: code2Controller,
       code3Controller: code3Controller,
       code4Controller: code4Controller,
+      code1Focus: code1Focus,
+      code2Focus: code2Focus,
+      code3Focus: code3Focus,
+      code4Focus: code4Focus,
     );
   }
 
@@ -155,6 +132,41 @@ class _RecuperarSenhaPageState
       return Alignment.bottomRight;
     } else {
       return Alignment.topRight;
+    }
+  }
+
+  void recuperarSenha() async {
+    if (controller.state.resetCode.email.isNotEmpty) {
+      if (code1Controller.text.isEmpty ||
+          code2Controller.text.isEmpty ||
+          code3Controller.text.isEmpty ||
+          code4Controller.text.isEmpty) {
+        showError("Informe todos os digitos do código", _getAlignment());
+        return;
+      }
+      String codeString =
+          code1Controller.text +
+          code2Controller.text +
+          code3Controller.text +
+          code4Controller.text;
+      int code = int.tryParse(codeString) ?? 0;
+      final response = await controller.verificarCode(
+        controller.state.resetCode.email,
+        code,
+      );
+      if (response) {
+        setState(() {
+          isSuccess = false;
+        });
+      } else {
+        return;
+      }
+    } else {
+      if (emailController.text.isNotEmpty) {
+        await controller.resetPasswordCode(emailController.text);
+      } else {
+        showError("Por favor, insira um email válido.", _getAlignment());
+      }
     }
   }
 }

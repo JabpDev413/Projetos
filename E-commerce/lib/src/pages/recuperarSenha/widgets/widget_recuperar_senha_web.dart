@@ -14,6 +14,10 @@ class WidgetRecuperarSenhaWeb extends StatelessWidget {
   final TextEditingController code2Controller;
   final TextEditingController code3Controller;
   final TextEditingController code4Controller;
+  final FocusNode code1Focus;
+  final FocusNode code2Focus;
+  final FocusNode code3Focus;
+  final FocusNode code4Focus;
   const WidgetRecuperarSenhaWeb({
     super.key,
     this.onPressedEnviarEmail,
@@ -23,6 +27,10 @@ class WidgetRecuperarSenhaWeb extends StatelessWidget {
     required this.code2Controller,
     required this.code3Controller,
     required this.code4Controller,
+    required this.code1Focus,
+    required this.code2Focus,
+    required this.code3Focus,
+    required this.code4Focus,
   });
 
   @override
@@ -170,15 +178,41 @@ class WidgetRecuperarSenhaWeb extends StatelessWidget {
                           children: [
                             WidgetTextFieldCodigo(
                               codeController: code1Controller,
+                              onChanged: (value) {
+                                if (value.length == 1) {
+                                  code2Focus.requestFocus();
+                                }
+                              },
+                              codeFocus: code1Focus,
                             ),
                             WidgetTextFieldCodigo(
                               codeController: code2Controller,
+                              codeFocus: code2Focus,
+                              onChanged: (value) {
+                                if (value.length == 1) {
+                                  code3Focus.requestFocus();
+                                }
+                              },
                             ),
+
                             WidgetTextFieldCodigo(
                               codeController: code3Controller,
+                              codeFocus: code3Focus,
+                              onChanged: (value) {
+                                if (value.length == 1) {
+                                  code4Focus.requestFocus();
+                                }
+                              },
                             ),
+
                             WidgetTextFieldCodigo(
                               codeController: code4Controller,
+                              codeFocus: code4Focus,
+                              onChanged: (value) {
+                                if (value.length == 1) {
+                                  code4Focus.unfocus();
+                                }
+                              },
                             ),
                           ],
                         ),

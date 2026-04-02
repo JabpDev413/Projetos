@@ -23,6 +23,7 @@ class InformarSenhaNova extends StatefulWidget {
 class _InformarSenhaNovaState
     extends BaseState<InformarSenhaNova, RecuperarSenhaController> {
   final passwordController = TextEditingController();
+  bool isPasswordVisibility = true;
 
   @override
   void dispose() {
@@ -41,7 +42,10 @@ class _InformarSenhaNovaState
               break;
             case RecuperarSenhaStatus.success:
               hideLoader();
-              showSuccess("Código enviado com sucesso!", _getAlignment());
+              showSuccess(
+                "Sua senha foi alterada com sucesso",
+                _getAlignment(),
+              );
               Navigator.of(
                 context,
               ).pushNamedAndRemoveUntil(Rotas.login, (route) => false);
@@ -172,18 +176,28 @@ class _InformarSenhaNovaState
                               ? CustomColors.screenColor
                               : CustomColors.primaryColor.withOpacity(0.7),
                         ),
-                        suffixIcon: Icon(
-                          Icons.visibility_off_outlined,
-                          size: 18,
-                          color: ThemeSistema().temaSistema(context)
-                              ? CustomColors.screenColor
-                              : CustomColors.primaryColor.withOpacity(0.7),
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              isPasswordVisibility = !isPasswordVisibility;
+                            });
+                          },
+                          icon: Icon(
+                            isPasswordVisibility
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility,
+                            size: 18,
+                            color: ThemeSistema().temaSistema(context)
+                                ? CustomColors.screenColor
+                                : CustomColors.primaryColor.withOpacity(0.7),
+                          ),
                         ),
                       ),
                       cursorHeight: 20,
                       controller: passwordController,
                       keyboardType: TextInputType.visiblePassword,
                       textInputAction: TextInputAction.done,
+                      obscureText: isPasswordVisibility,
                     ),
 
                     const SizedBox(height: 24),
@@ -318,18 +332,28 @@ class _InformarSenhaNovaState
                               ? CustomColors.screenColor
                               : CustomColors.primaryColor.withOpacity(0.7),
                         ),
-                        suffixIcon: Icon(
-                          Icons.visibility_off_outlined,
-                          size: 18,
-                          color: ThemeSistema().temaSistema(context)
-                              ? CustomColors.screenColor
-                              : CustomColors.primaryColor.withOpacity(0.7),
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              isPasswordVisibility = !isPasswordVisibility;
+                            });
+                          },
+                          icon: Icon(
+                            isPasswordVisibility
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility,
+                            size: 18,
+                            color: ThemeSistema().temaSistema(context)
+                                ? CustomColors.screenColor
+                                : CustomColors.primaryColor.withOpacity(0.7),
+                          ),
                         ),
                       ),
                       cursorHeight: 20,
                       controller: passwordController,
                       keyboardType: TextInputType.visiblePassword,
                       textInputAction: TextInputAction.done,
+                      obscureText: isPasswordVisibility,
                     ),
 
                     const SizedBox(height: 24),

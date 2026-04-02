@@ -1,0 +1,192 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:ecommerce/core/ui/style/custom_colors.dart';
+import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
+import 'package:ecommerce/src/models/usuario_model.dart';
+import 'package:ecommerce/src/pages/seller/dashboardSeller/dashboard_seller_page.dart';
+import 'package:ecommerce/src/pages/seller/produtoSeller/produtos_seller_page.dart';
+import 'package:ecommerce/src/provider/auth_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+class HomeSellerPage extends StatefulWidget {
+  const HomeSellerPage({super.key});
+
+  @override
+  State<HomeSellerPage> createState() => _HomeSellerPageState();
+}
+
+class _HomeSellerPageState extends State<HomeSellerPage> {
+  UsuarioModel usuarioModel = UsuarioModel(
+    name: '',
+    role: '',
+    avatar: '',
+    email: '',
+    password: '',
+    taxId: '',
+  );
+  bool value = true;
+  ScrollController? controller;
+  int _currentIndex = 0;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 100,
+        leadingWidth: 200,
+        leading: Padding(
+          padding: const EdgeInsets.all(15.0),
+          child: Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: ThemeSistema().temaSistema(context)
+                      ? CustomColors.backgroundColor
+                      : CustomColors.primaryColor,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(10.0),
+                  child: Text(
+                    getNome(),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: ThemeSistema().temaSistema(context)
+                          ? CustomColors.primaryColor
+                          : CustomColors.backgroundColor,
+                    ),
+                  ),
+                ),
+              ),
+              Column(
+                children: [
+                  Text(usuarioModel.name),
+                  Row(
+                    children: [
+                      Transform.scale(
+                        scale: 0.6,
+                        child: Switch(
+                          // activeColor: ColorsConstants.laranja,
+                          activeThumbColor: CustomColors.backgroundColor,
+                          activeTrackColor: Colors.green,
+                          value: value,
+                          onChanged: (v) {
+                            setState(() {
+                              value = !value;
+                            });
+                          },
+                        ),
+                      ),
+                      Text("Online"),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: CircleAvatar(child: Icon(Icons.notifications_none)),
+          ),
+        ],
+        backgroundColor: ThemeSistema().temaSistema(context)
+            ? CustomColors.backgroundWidgetColor
+            : CustomColors.backgroundColor,
+        shape: Border(
+          bottom: BorderSide(
+            width: 1,
+            color: !ThemeSistema().temaSistema(context)
+                ? CustomColors.primaryColor.withOpacity(0.4)
+                : CustomColors.backgroundColor.withOpacity(0.4),
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: onTap,
+
+          destinations: [
+            NavigationDestination(
+              icon: Icon(Icons.grid_view_outlined, size: 20),
+              selectedIcon: Icon(Icons.grid_view_rounded, size: 20),
+              label: 'Painel',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.inventory_2_outlined, size: 20),
+              selectedIcon: Icon(Icons.inventory_2_rounded, size: 20),
+              label: 'Produtos',
+            ),
+
+            NavigationDestination(
+              icon: Icon(Icons.bar_chart_outlined, size: 20),
+              selectedIcon: Icon(Icons.stacked_bar_chart_outlined, size: 20),
+              label: 'Pedidos',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined, size: 20),
+              selectedIcon: Icon(Icons.settings, size: 20),
+              label: 'Config.',
+            ),
+          ],
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(child: _buildPage(_currentIndex)),
+      ),
+    );
+  }
+
+  String getNome() {
+    usuarioModel =
+        Provider.of<AuthProvider>(context, listen: false).usuario ??
+        UsuarioModel(
+          name: '',
+          role: '',
+          avatar: '',
+          email: '',
+          password: '',
+          taxId: '',
+        );
+    if (usuarioModel.name.isEmpty) {
+      return "";
+    }
+    String nomefinal = "";
+    List<String> nomes = usuarioModel.name.split(" ");
+    if (nomes.length > 1) {
+      nomefinal = '${nomes[0][0]}${nomes[nomes.length - 1][0]}';
+    } else {
+      try {
+        nomefinal = nomes[0].substring(0, 2);
+      } catch (e) {
+        nomefinal = usuarioModel.name;
+      }
+    }
+    return nomefinal;
+  }
+
+  Widget _buildPage(int index) {
+    switch (index) {
+      case 0:
+        return DashboardSellerPage(); // Vai rodar o initState toda vez
+      case 1:
+        return ProdutosSellerPage();
+      case 2:
+        return DashboardSellerPage();
+      case 3:
+        return DashboardSellerPage();
+      default:
+        return DashboardSellerPage();
+    }
+  }
+
+  void onTap(int index) {
+    if (_currentIndex == index) return;
+    setState(() {
+      _currentIndex = index;
+    });
+  }
+}

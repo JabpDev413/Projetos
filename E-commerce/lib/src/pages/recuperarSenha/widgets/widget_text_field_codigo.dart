@@ -6,7 +6,14 @@ import 'package:flutter/material.dart';
 
 class WidgetTextFieldCodigo extends StatelessWidget {
   final TextEditingController codeController;
-  const WidgetTextFieldCodigo({super.key, required this.codeController});
+  final Function(String)? onChanged;
+  final FocusNode codeFocus;
+  const WidgetTextFieldCodigo({
+    super.key,
+    required this.codeController,
+    this.onChanged,
+    required this.codeFocus,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +39,8 @@ class WidgetTextFieldCodigo extends StatelessWidget {
         maxLength: 1,
         textInputAction: TextInputAction.next,
         controller: codeController,
+        onChanged: onChanged,
+        focusNode: codeFocus,
       ),
     );
   }

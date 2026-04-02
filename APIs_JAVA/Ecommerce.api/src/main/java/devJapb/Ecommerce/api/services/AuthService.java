@@ -133,6 +133,7 @@ public class AuthService {
             Usuario usuario = usuarioOptional.get();
             usuario.setPassword(passwordNew);
             usuarioRepository.save(usuario);
+            passwordResetRepository.deleteById(usuario.getEmail());
             return ResponseEntity.ok(200);
         }catch (CustomException ce){
             throw new CustomException(ce.getMessage());
