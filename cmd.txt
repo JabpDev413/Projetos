@@ -1,5 +1,5 @@
 n//criar project
-flutter create --project-name ecommerce --android-language java --ios-language swift --platforms ios,android,windows,web --org dev.jabp E-commerce
+flutter create --project-name mostrafotos --android-language java --ios-language swift --platforms ios,android,windows,web --org dev.jabp MostraFotos
 
 
 //add plataforma

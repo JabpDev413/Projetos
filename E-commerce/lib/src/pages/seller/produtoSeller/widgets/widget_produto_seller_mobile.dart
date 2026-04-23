@@ -3,6 +3,7 @@
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/style/size_extension.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
+import 'package:ecommerce/src/pages/seller/produtoSeller/models/produto_seller_responde.dart';
 import 'package:ecommerce/src/pages/seller/produtoSeller/widgets/components/produto_filter_seller.dart';
 import 'package:flutter/material.dart';
 
@@ -12,7 +13,8 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
   final Function()? onTapAtivos;
   final Function()? onTapBaixoEstoque;
   final Function()? onTapEsgotados;
-  final List<Map<String, dynamic>> lista;
+  final List<ProdutoSellerResponde> lista;
+  final void Function()? onPressedNovoProduto;
   const WidgetProdutoSellerMobile({
     super.key,
     required this.selectedFiltro,
@@ -21,6 +23,7 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
     this.onTapBaixoEstoque,
     this.onTapEsgotados,
     required this.lista,
+    this.onPressedNovoProduto,
   });
 
   @override
@@ -30,17 +33,35 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.all(15.0),
-            child: SizedBox(
-              width: context.percentWidth(1),
-              child: TextField(
-                cursorHeight: 18,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 220,
+                  child: TextField(
+                    cursorHeight: 18,
 
-                decoration: InputDecoration(
-                  contentPadding: EdgeInsets.all(0),
-                  hintText: "Buscar produtos...",
-                  prefixIcon: Icon(Icons.search),
+                    decoration: InputDecoration(
+                      contentPadding: EdgeInsets.all(0),
+                      hintText: "Buscar produtos...",
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 15),
+                SizedBox(
+                  height: 40,
+                  child: ElevatedButton(
+                    style: ButtonStyle(
+                      elevation: WidgetStateProperty.all(8),
+                      backgroundColor: WidgetStateProperty.all(
+                        CustomColors.backgroundColor.withOpacity(0.8),
+                      ),
+                    ),
+                    onPressed: onPressedNovoProduto,
+                    child: Text("Novo produto"),
+                  ),
+                ),
+              ],
             ),
           ),
           SizedBox(
@@ -125,9 +146,9 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                         ? CustomColors.screenColor.withOpacity(0.4)
                         : CustomColors.primaryColor.withOpacity(0.4),
                   ),
-                  color: !ThemeSistema().temaSistema(context)
-                      ? CustomColors.backgroundColor
-                      : CustomColors.primaryColor,
+                  color: ThemeSistema().temaSistema(context)
+                      ? CustomColors.backgroundWidgetColor.withOpacity(0.9)
+                      : CustomColors.backgroundColor,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(10.0),
@@ -136,20 +157,26 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          CircleAvatar(child: Text(item['foto']), radius: 30),
+                          CircleAvatar(
+                            backgroundImage: NetworkImage(
+                              // O nome da imagem vem do banco, ex: "1_10.png"
+                              "http://172.16.251.22:9090/api/uploads/${item.imageName}",
+                            ),
+                            radius: 30,
+                          ),
                           const SizedBox(width: 10),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                item['nome'],
+                                item.name,
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
                                 ),
                               ),
                               Text(
-                                item['preco'].toString(),
+                                item.price.toString(),
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 18,
@@ -162,15 +189,15 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(18),
                                       border: Border.all(
-                                        color: item['status'] == "Ativo"
+                                        color: item.status
                                             ? Colors.green
-                                            : item['status'] == "Esgotado"
+                                            : item.status
                                             ? Colors.red
                                             : Colors.grey,
                                       ),
-                                      color: item['status'] == "Ativo"
+                                      color: item.status
                                           ? Colors.green.withOpacity(0.15)
-                                          : item['status'] == "Esgotado"
+                                          : item.status
                                           ? Colors.red.withOpacity(0.15)
                                           : Colors.grey.withOpacity(0.15),
                                     ),
@@ -182,11 +209,11 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                                         right: 10,
                                       ),
                                       child: Text(
-                                        item['status'],
+                                        item.status ? "Ativo" : "Inativo",
                                         style: TextStyle(
-                                          color: item['status'] == "Ativo"
+                                          color: item.status
                                               ? Colors.green
-                                              : item['status'] == "Esgotado"
+                                              : item.status
                                               ? Colors.red
                                               : Colors.grey,
                                           fontSize: 9,
@@ -197,21 +224,21 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                                   const SizedBox(width: 15),
                                   Row(
                                     children: [
-                                      Icon(Icons.star_border),
+                                      Icon(Icons.star_border, size: 15),
                                       Text(
-                                        item['avaliacao'].toString(),
+                                        item.avaliacao.toString(),
                                         style: TextStyle(fontSize: 9),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(width: 15),
                                   Text(
-                                    "${item['vendas']} vendas",
+                                    "${item.vendas} vendas",
                                     style: TextStyle(fontSize: 9),
                                   ),
                                   const SizedBox(width: 15),
                                   Text(
-                                    "Estoque: ${item['estoque']}",
+                                    "Estoque: ${item.stock}",
                                     style: TextStyle(fontSize: 9),
                                   ),
                                 ],

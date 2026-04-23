@@ -1,9 +1,14 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:ecommerce/core/ui/base/base_state.dart';
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
+import 'package:ecommerce/src/models/categorias_model.dart';
 import 'package:ecommerce/src/models/usuario_model.dart';
+import 'package:ecommerce/src/pages/seller/configurationSeller/configuracao_seller_page.dart';
 import 'package:ecommerce/src/pages/seller/dashboardSeller/dashboard_seller_page.dart';
+import 'package:ecommerce/src/pages/seller/homeSeller/home_seller_controller.dart';
+import 'package:ecommerce/src/pages/seller/pedidosSeller/pedidos_seller_page.dart';
 import 'package:ecommerce/src/pages/seller/produtoSeller/produtos_seller_page.dart';
 import 'package:ecommerce/src/provider/auth_provider.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +21,14 @@ class HomeSellerPage extends StatefulWidget {
   State<HomeSellerPage> createState() => _HomeSellerPageState();
 }
 
-class _HomeSellerPageState extends State<HomeSellerPage> {
+class _HomeSellerPageState
+    extends BaseState<HomeSellerPage, HomeSellerController> {
+  @override
+  onReady() {
+    super.onReady();
+    controller.findAllCategorys(context);
+  }
+
   UsuarioModel usuarioModel = UsuarioModel(
     name: '',
     role: '',
@@ -25,8 +37,9 @@ class _HomeSellerPageState extends State<HomeSellerPage> {
     password: '',
     taxId: '',
   );
+  CategoriasModel categoriasModel = CategoriasModel(nome: '', descricao: '');
+
   bool value = true;
-  ScrollController? controller;
   int _currentIndex = 0;
   @override
   Widget build(BuildContext context) {
@@ -68,7 +81,7 @@ class _HomeSellerPageState extends State<HomeSellerPage> {
                         scale: 0.6,
                         child: Switch(
                           // activeColor: ColorsConstants.laranja,
-                          activeThumbColor: CustomColors.backgroundColor,
+                          activeColor: CustomColors.backgroundColor,
                           activeTrackColor: Colors.green,
                           value: value,
                           onChanged: (v) {
@@ -93,7 +106,7 @@ class _HomeSellerPageState extends State<HomeSellerPage> {
           ),
         ],
         backgroundColor: ThemeSistema().temaSistema(context)
-            ? CustomColors.backgroundWidgetColor
+            ? CustomColors.black
             : CustomColors.backgroundColor,
         shape: Border(
           bottom: BorderSide(
@@ -175,9 +188,9 @@ class _HomeSellerPageState extends State<HomeSellerPage> {
       case 1:
         return ProdutosSellerPage();
       case 2:
-        return DashboardSellerPage();
+        return PedidosSellerPage();
       case 3:
-        return DashboardSellerPage();
+        return ConfiguracaoSellerPage();
       default:
         return DashboardSellerPage();
     }

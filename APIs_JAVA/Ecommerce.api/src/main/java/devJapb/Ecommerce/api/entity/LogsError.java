@@ -21,7 +21,7 @@ public class LogsError {
     @Column(name = "status_code")
     private Integer statusCode;
 
-    @Column(name = "error")
+    @Column(name = "error",columnDefinition = "TEXT")
     private String error;
 
     @Column(name = "date_time")

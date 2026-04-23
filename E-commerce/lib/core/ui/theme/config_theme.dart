@@ -148,7 +148,7 @@ class ConfigTheme {
       ),
 
       cardTheme: CardThemeData(
-        color: const Color(0xFF1E1E30),
+        color: CustomColors.black,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
 

@@ -1,0 +1,38 @@
+package devJapb.Ecommerce.api.controllers;
+
+
+import devJapb.Ecommerce.api.dto.request.SellerAddProductRequest;
+import devJapb.Ecommerce.api.dto.responses.SellerProductResponse;
+import devJapb.Ecommerce.api.exceptions.CustomException;
+import devJapb.Ecommerce.api.services.SellerService;
+import lombok.AllArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Arrays;
+import java.util.List;
+
+@RestController
+@RequestMapping("/seller")
+@AllArgsConstructor
+public class SellerController {
+
+    private SellerService sellerService;
+
+    @PostMapping("/addProduct")
+    public List<SellerProductResponse> addProduct (@RequestBody SellerAddProductRequest body)throws Exception{
+        try {
+            return sellerService.addProduct(body);
+        }catch (Exception e){
+            throw new CustomException(e.getMessage());
+        }
+    }
+
+    @GetMapping("/findAllProduct")
+    public List<SellerProductResponse> findAllProduct ()throws Exception{
+        try {
+            return sellerService.findAllProduct();
+        }catch (Exception e){
+            throw new CustomException(e.getMessage());
+        }
+    }
+}

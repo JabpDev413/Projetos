@@ -27,12 +27,12 @@ class WidgetCardSeller extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: ThemeSistema().temaSistema(context)
-              ? CustomColors.backgroundColor
+              ? CustomColors.backgroundColor.withOpacity(0.4)
               : CustomColors.backgroundWidgetColor.withOpacity(0.2),
         ),
-        color: !ThemeSistema().temaSistema(context)
-            ? CustomColors.backgroundColor
-            : CustomColors.backgroundWidgetColor,
+        color: ThemeSistema().temaSistema(context)
+            ? CustomColors.backgroundWidgetColor.withOpacity(0.9)
+            : CustomColors.backgroundColor,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

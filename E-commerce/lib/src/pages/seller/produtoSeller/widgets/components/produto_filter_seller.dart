@@ -27,7 +27,7 @@ class ProdutoFilterSeller extends StatelessWidget {
           border: Border.all(
             color: ThemeSistema().temaSistema(context)
                 ? CustomColors.backgroundColor.withOpacity(0.4)
-                : CustomColors.backgroundWidgetColor.withOpacity(0.3),
+                : CustomColors.backgroundWidgetColor.withOpacity(0.2),
           ),
           color: selectedFiltro == value && ThemeSistema().temaSistema(context)
               ? CustomColors.backgroundColor

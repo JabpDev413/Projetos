@@ -5,10 +5,12 @@ import devJapb.Ecommerce.api.dto.request.UsuarioRegistroDtoRequest;
 import devJapb.Ecommerce.api.dto.responses.UserTokenDtoResponse;
 import devJapb.Ecommerce.api.dto.responses.UsuarioPasswordResetResponse;
 import devJapb.Ecommerce.api.entity.PasswordReset;
+import devJapb.Ecommerce.api.entity.Stores;
 import devJapb.Ecommerce.api.entity.Usuario;
 import devJapb.Ecommerce.api.enuns.RoleEnum;
 import devJapb.Ecommerce.api.exceptions.CustomException;
 import devJapb.Ecommerce.api.repository.PasswordResetRepository;
+import devJapb.Ecommerce.api.repository.StoresRepository;
 import devJapb.Ecommerce.api.repository.UsuarioRepository;
 import devJapb.Ecommerce.api.utils.JwtService;
 import devJapb.Ecommerce.api.utils.Utils;
@@ -30,6 +32,7 @@ public class AuthService {
     private JwtService jwtService;
     private PasswordResetRepository passwordResetRepository;
     private Utils utils;
+    private StoresRepository storesRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -71,10 +74,16 @@ public class AuthService {
                     .email(request.email())
                     .password(password)
                     .taxId(request.taxId())
-                    .loja(request.nomeLoja())
                     .build();
             Usuario response = usuarioRepository.save(usuario);
             if (response.getId() > 0){
+                Stores stores = Stores.builder()
+                        .seller(response)
+                        .nomeLoja(request.nomeLoja())
+                        .documentId(request.taxId())
+                        .balance(0.0)
+                        .build();
+                storesRepository.save(stores);
                 return ResponseEntity.ok(
                         new UserTokenDtoResponse(
                                 response.getName(),
