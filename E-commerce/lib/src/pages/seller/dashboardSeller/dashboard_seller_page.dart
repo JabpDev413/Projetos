@@ -19,10 +19,10 @@ class _DashboardSellerPageState extends State<DashboardSellerPage> {
   Widget _buildPlatformLoading() {
     // 1. Verificação PRIORITÁRIA: WEB
     if (kIsWeb) {
-      return WidgetSellerWeb();
+      return SingleChildScrollView(child: WidgetSellerWeb());
     }
 
     // 3. Se for Android ou outros (Mobile/Tablet)
-    return WidgetSellerAndroid();
+    return SingleChildScrollView(child: WidgetSellerAndroid());
   }
 }

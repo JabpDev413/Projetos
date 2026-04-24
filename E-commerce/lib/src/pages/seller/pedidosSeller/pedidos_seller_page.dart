@@ -20,24 +20,28 @@ class _PedidosSellerPageState extends State<PedidosSellerPage> {
   Widget _buildPlatformLoading() {
     // 1. Verificação PRIORITÁRIA: WEB
     if (kIsWeb) {
-      return WidgetPedidoSellerWeb(
+      return SingleChildScrollView(
+        child: WidgetPedidoSellerWeb(
+          onTapTodos: () => onTapFiltro(1),
+          onTapPendentes: () => onTapFiltro(2),
+          onTapEnviados: () => onTapFiltro(3),
+          onTapEntregues: () => onTapFiltro(4),
+          onTapCancelado: () => onTapFiltro(5),
+          selectedFiltro: selectedFiltro,
+        ),
+      );
+    }
+
+    // 3. Se for Android ou outros (Mobile/Tablet)
+    return SingleChildScrollView(
+      child: WidgetPedidoSellerAndroid(
         onTapTodos: () => onTapFiltro(1),
         onTapPendentes: () => onTapFiltro(2),
         onTapEnviados: () => onTapFiltro(3),
         onTapEntregues: () => onTapFiltro(4),
         onTapCancelado: () => onTapFiltro(5),
         selectedFiltro: selectedFiltro,
-      );
-    }
-
-    // 3. Se for Android ou outros (Mobile/Tablet)
-    return WidgetPedidoSellerAndroid(
-      onTapTodos: () => onTapFiltro(1),
-      onTapPendentes: () => onTapFiltro(2),
-      onTapEnviados: () => onTapFiltro(3),
-      onTapEntregues: () => onTapFiltro(4),
-      onTapCancelado: () => onTapFiltro(5),
-      selectedFiltro: selectedFiltro,
+      ),
     );
   }
 

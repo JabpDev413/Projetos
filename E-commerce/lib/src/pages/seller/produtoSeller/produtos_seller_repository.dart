@@ -34,4 +34,34 @@ class ProdutosSellerRepository {
       throw CreateException.dioException(e);
     }
   }
+
+  Future<List<ProdutoSellerResponde>> salvarlteracoes(
+    ProdutoSellerRequest body,
+  ) async {
+    try {
+      final response = await restClient.auth.dio.post(
+        '/seller/editProduct',
+        data: body.toJson(),
+      );
+      return response.data
+          .map<ProdutoSellerResponde>((c) => ProdutoSellerResponde.fromMap(c))
+          .toList();
+    } catch (e) {
+      throw CreateException.dioException(e);
+    }
+  }
+
+  Future<List<ProdutoSellerResponde>> excluirProduto(int id) async {
+    try {
+      final response = await restClient.auth.dio.delete(
+        '/seller/deleteProduct',
+        queryParameters: {'id': id},
+      );
+      return response.data
+          .map<ProdutoSellerResponde>((c) => ProdutoSellerResponde.fromMap(c))
+          .toList();
+    } catch (e) {
+      throw CreateException.dioException(e);
+    }
+  }
 }

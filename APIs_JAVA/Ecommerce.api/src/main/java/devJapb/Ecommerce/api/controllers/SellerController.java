@@ -35,4 +35,22 @@ public class SellerController {
             throw new CustomException(e.getMessage());
         }
     }
+
+    @PostMapping("/editProduct")
+    public List<SellerProductResponse> editProduct (@RequestBody SellerAddProductRequest body)throws Exception{
+        try {
+            return sellerService.editProduct(body);
+        }catch (Exception e){
+            throw new CustomException(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/deleteProduct")
+    public List<SellerProductResponse> deleteProduct (@RequestParam Long id)throws Exception{
+        try {
+            return sellerService.deleteProduct(id);
+        }catch (Exception e){
+            throw new CustomException(e.getMessage());
+        }
+    }
 }

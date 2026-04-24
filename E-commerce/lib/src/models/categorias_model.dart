@@ -2,23 +2,30 @@
 import 'dart:convert';
 
 class CategoriasModel {
+  final int id;
   final String nome;
   final String descricao;
-  CategoriasModel({required this.nome, required this.descricao});
+  CategoriasModel({
+    required this.id,
+    required this.nome,
+    required this.descricao,
+  });
 
-  CategoriasModel copyWith({String? nome, String? descricao}) {
+  CategoriasModel copyWith({int? id, String? nome, String? descricao}) {
     return CategoriasModel(
+      id: id ?? this.id,
       nome: nome ?? this.nome,
       descricao: descricao ?? this.descricao,
     );
   }
 
   Map<String, dynamic> toMap() {
-    return <String, dynamic>{'nome': nome, 'descricao': descricao};
+    return <String, dynamic>{'id': id, 'nome': nome, 'descricao': descricao};
   }
 
   factory CategoriasModel.fromMap(Map<String, dynamic> map) {
     return CategoriasModel(
+      id: map['id'] ?? 0,
       nome: map['nome'] ?? "",
       descricao: map['descricao'] ?? "",
     );
@@ -30,15 +37,16 @@ class CategoriasModel {
       CategoriasModel.fromMap(json.decode(source) as Map<String, dynamic>);
 
   @override
-  String toString() => 'CategoriasModel(nome: $nome, descricao: $descricao)';
+  String toString() =>
+      'CategoriasModel(id: $id, nome: $nome, descricao: $descricao)';
 
   @override
   bool operator ==(covariant CategoriasModel other) {
     if (identical(this, other)) return true;
 
-    return other.nome == nome && other.descricao == descricao;
+    return other.id == id && other.nome == nome && other.descricao == descricao;
   }
 
   @override
-  int get hashCode => nome.hashCode ^ descricao.hashCode;
+  int get hashCode => id.hashCode ^ nome.hashCode ^ descricao.hashCode;
 }

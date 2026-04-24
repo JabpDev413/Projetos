@@ -1,6 +1,7 @@
 package devJapb.Ecommerce.api.dto.request;
 
 public record SellerAddProductRequest(
+        Long id,
         String image,
         String nome,
         String descricao,
@@ -9,6 +10,7 @@ public record SellerAddProductRequest(
         String categoria,
         Boolean promocao,
         Integer estoque,
-        Double precoPromocao
+        Double precoPromocao,
+        Boolean status
 ) {
 }

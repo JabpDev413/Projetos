@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
+import 'package:ecommerce/core/ui/style/fontes_letras.dart';
 import 'package:ecommerce/core/ui/style/size_extension.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
 import 'package:ecommerce/src/pages/seller/produtoSeller/models/produto_seller_responde.dart';
@@ -15,6 +16,9 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
   final Function()? onTapEsgotados;
   final List<ProdutoSellerResponde> lista;
   final void Function()? onPressedNovoProduto;
+  final Function(String)? onChangedSearch;
+  final void Function(ProdutoSellerResponde)? onPressedEditar;
+  final void Function(ProdutoSellerResponde)? onPressedExcluir;
   const WidgetProdutoSellerMobile({
     super.key,
     required this.selectedFiltro,
@@ -24,6 +28,9 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
     this.onTapEsgotados,
     required this.lista,
     this.onPressedNovoProduto,
+    this.onChangedSearch,
+    this.onPressedEditar,
+    this.onPressedExcluir,
   });
 
   @override
@@ -45,6 +52,7 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                       hintText: "Buscar produtos...",
                       prefixIcon: Icon(Icons.search),
                     ),
+                    onChanged: onChangedSearch,
                   ),
                 ),
                 const SizedBox(width: 15),
@@ -118,17 +126,19 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                         Icon(Icons.inventory_2_outlined, size: 15),
                         const SizedBox(width: 5),
                         Text(
-                          "90",
+                          lista.length.toString(),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                           ),
                         ),
                         const SizedBox(width: 5),
-                        Text("produtos encontrados"),
+                        Text("produto/s encontrados"),
                       ],
                     ),
-                    Text("Estoque total: 90"),
+                    Text(
+                      "Estoque total: ${lista.fold<int>(0, (previousValue, element) => previousValue + element.stock)}",
+                    ),
                   ],
                 ),
               ),
@@ -175,12 +185,36 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                                   fontSize: 16,
                                 ),
                               ),
-                              Text(
-                                item.price.toString(),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 18,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    "R\$ ${item.price}",
+                                    style: item.promocao
+                                        ? TextStyle(
+                                            fontSize: 14,
+                                            decoration:
+                                                TextDecoration.lineThrough,
+                                            decorationColor: Colors
+                                                .red, // O risco pode ter cor diferente!
+                                            decorationThickness: 4.0,
+                                            // color: CustomColors.backgroundColor
+                                            //     .withOpacity(0.6),
+                                          )
+                                        : TextStyle(fontSize: 14),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Visibility(
+                                    visible: item.promocao,
+                                    child: Text(
+                                      "R\$ ${item.precoPromocional.toStringAsFixed(2)}",
+                                      style: context.cusotomFontes.textBold
+                                          .copyWith(
+                                            fontSize: 16,
+                                            color: CustomColors.actionsColor,
+                                          ),
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 15),
                               Row(
@@ -191,15 +225,11 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                                       border: Border.all(
                                         color: item.status
                                             ? Colors.green
-                                            : item.status
-                                            ? Colors.red
-                                            : Colors.grey,
+                                            : Colors.red,
                                       ),
                                       color: item.status
                                           ? Colors.green.withOpacity(0.15)
-                                          : item.status
-                                          ? Colors.red.withOpacity(0.15)
-                                          : Colors.grey.withOpacity(0.15),
+                                          : Colors.red.withOpacity(0.15),
                                     ),
                                     child: Padding(
                                       padding: const EdgeInsets.only(
@@ -213,9 +243,7 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                                         style: TextStyle(
                                           color: item.status
                                               ? Colors.green
-                                              : item.status
-                                              ? Colors.red
-                                              : Colors.grey,
+                                              : Colors.red,
                                           fontSize: 9,
                                         ),
                                       ),
@@ -241,6 +269,32 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                                     "Estoque: ${item.stock}",
                                     style: TextStyle(fontSize: 9),
                                   ),
+                                  const SizedBox(width: 15),
+                                  Visibility(
+                                    visible: item.stock == 0,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(18),
+                                        border: Border.all(color: Colors.grey),
+                                        color: Colors.grey.withOpacity(0.15),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 10,
+                                          top: 3,
+                                          bottom: 3,
+                                          right: 10,
+                                        ),
+                                        child: Text(
+                                          "Esgotado",
+                                          style: TextStyle(
+                                            color: Colors.grey,
+                                            fontSize: 8,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ],
@@ -256,7 +310,9 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                           Row(
                             children: [
                               TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  onPressedEditar?.call(item);
+                                },
                                 style: ButtonStyle(
                                   foregroundColor: WidgetStateProperty.all(
                                     !ThemeSistema().temaSistema(context)
@@ -273,25 +329,30 @@ class WidgetProdutoSellerMobile extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Row(
-                            children: [
-                              TextButton(
-                                onPressed: () {},
+                          Visibility(
+                            visible: item.status,
+                            child: Row(
+                              children: [
+                                TextButton(
+                                  onPressed: () {
+                                    onPressedExcluir?.call(item);
+                                  },
 
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.delete_forever_outlined,
-                                      color: Colors.red,
-                                    ),
-                                    Text(
-                                      "Excluir",
-                                      style: TextStyle(color: Colors.red),
-                                    ),
-                                  ],
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.delete_forever_outlined,
+                                        color: Colors.red,
+                                      ),
+                                      Text(
+                                        "Excluir",
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),

@@ -63,6 +63,7 @@ class _ProdutosSellerPageState
 
   Uint8List? fotoSelecionada;
   String? fotoBase64;
+  String fotoAtual = "";
   final ImagePicker _picker = ImagePicker();
   bool produtoPromocao = false;
 
@@ -82,7 +83,6 @@ class _ProdutosSellerPageState
             hideLoader();
             break;
           case ProdutosSellerStatus.success:
-            showSuccess("Produto criado com sucesso!", _getAlignment());
             hideLoader();
             break;
           case ProdutosSellerStatus.loaded:
@@ -96,7 +96,15 @@ class _ProdutosSellerPageState
         }
       },
       builder: (context, state) {
-        return _buildPlatformLoading();
+        return RefreshIndicator(
+          onRefresh: () async {
+            await controller.findAllProducts();
+            setState(() {
+              listProducts = controller.state.produtos;
+            });
+          },
+          child: _buildPlatformLoading(),
+        );
       },
     );
   }
@@ -104,27 +112,44 @@ class _ProdutosSellerPageState
   Widget _buildPlatformLoading() {
     // 1. Verificação PRIORITÁRIA: WEB
     if (kIsWeb) {
-      return WidgetProdutoSellerWeb(
+      return SingleChildScrollView(
+        child: WidgetProdutoSellerWeb(
+          selectedFiltro: selectedFiltro,
+          onTapTodos: () => onTapFiltro(1),
+          onTapAtivos: () => onTapFiltro(2),
+          onTapBaixoEstoque: () => onTapFiltro(3),
+          onTapEsgotados: () => onTapFiltro(4),
+          onPressedNovoProduto: () => showDialogFunction(),
+          onChangedSearch: (value) => onChangeSearch(value),
+          onPressedEditar: (item) {
+            showDialogFunctionEditar(item);
+          },
+          lista: listProducts,
+        ),
+      );
+    }
+
+    // 3. Se for Android ou outros (Mobile/Tablet)
+    return SingleChildScrollView(
+      child: WidgetProdutoSellerMobile(
         selectedFiltro: selectedFiltro,
         onTapTodos: () => onTapFiltro(1),
         onTapAtivos: () => onTapFiltro(2),
         onTapBaixoEstoque: () => onTapFiltro(3),
         onTapEsgotados: () => onTapFiltro(4),
         onPressedNovoProduto: () => showDialogFunction(),
-
+        onChangedSearch: (value) => onChangeSearch(value),
+        onPressedEditar: (item) {
+          showDialogFunctionEditar(item);
+        },
+        onPressedExcluir: (item) async {
+          await controller.excluirProduto(item.id);
+          setState(() {
+            listProducts = controller.state.produtos;
+          });
+        },
         lista: listProducts,
-      );
-    }
-
-    // 3. Se for Android ou outros (Mobile/Tablet)
-    return WidgetProdutoSellerMobile(
-      selectedFiltro: selectedFiltro,
-      onTapTodos: () => onTapFiltro(1),
-      onTapAtivos: () => onTapFiltro(2),
-      onTapBaixoEstoque: () => onTapFiltro(3),
-      onTapEsgotados: () => onTapFiltro(4),
-      onPressedNovoProduto: () => showDialogFunction(),
-      lista: listProducts,
+      ),
     );
   }
 
@@ -132,9 +157,44 @@ class _ProdutosSellerPageState
     setState(() {
       selectedFiltro = filtro;
     });
+    if (filtro == 1) {
+      setState(() {
+        listProducts = controller.state.produtos;
+      });
+    } else if (filtro == 2) {
+      setState(() {
+        listProducts = controller.state.produtos
+            .where((produto) => produto.status == true)
+            .toList();
+      });
+    } else if (filtro == 3) {
+      setState(() {
+        listProducts = controller.state.produtos
+            .where((produto) => produto.stock <= 5 && produto.stock > 0)
+            .toList();
+      });
+    } else if (filtro == 4) {
+      setState(() {
+        listProducts = controller.state.produtos
+            .where((produto) => produto.stock == 0)
+            .toList();
+      });
+    }
+  }
+
+  void onChangeSearch(String value) {
+    setState(() {
+      listProducts = controller.state.produtos
+          .where(
+            (produto) =>
+                produto.name.toLowerCase().contains(value.toLowerCase()),
+          )
+          .toList();
+    });
   }
 
   void showDialogFunction() async {
+    limparCampos();
     showDialog(
       context: context,
       builder: (context) {
@@ -163,7 +223,7 @@ class _ProdutosSellerPageState
                   width: 300,
                   widthR: 140,
                   widthF: 140,
-
+                  fotoAtual: fotoAtual,
                   onChangedAtivo: (value) {
                     asyncSnapshot(() {
                       ativoController = value;
@@ -181,6 +241,8 @@ class _ProdutosSellerPageState
                     final response = await escolherFoto();
                     if (response != null) {
                       asyncSnapshot(() {
+                        fotoAtual =
+                            ""; // Limpa a foto atual para mostrar a nova
                         fotoSelecionada = response; // para exibir na tela
                         fotoBase64 = base64Encode(
                           response,
@@ -232,10 +294,9 @@ class _ProdutosSellerPageState
   }
 
   Future<void> salvarProduto() async {
-    // Aqui você pode usar os valores dos controladores para criar um objeto de produto
-    // e chamar o método do controller para salvar o produto.
-    // Exemplo:
+    await validarCampos();
     final novoProduto = ProdutoSellerRequest(
+      id: 0,
       image: fotoBase64 ?? "",
       nome: nomeController.text,
       descricao: descricaoController.text,
@@ -244,12 +305,172 @@ class _ProdutosSellerPageState
       categoria: categoriaController,
       promocao: produtoPromocao,
       estoque: int.tryParse(estoqueController.text) ?? 0,
-      precoPromoca: double.tryParse(precoPromocional.text) ?? 0.0,
+      precoPromocao: double.tryParse(precoPromocional.text) ?? 0.0,
+      status: ativoController,
     );
     await controller.addProducts(novoProduto);
     setState(() {
       listProducts = controller.state.produtos;
     });
     Navigator.pop(context);
+  }
+
+  void limparCampos() {
+    ativoController = true;
+    categoriaController = "";
+    descricaoController.clear();
+    nomeController.clear();
+    tamanhoController.clear();
+    precoController.clear();
+    unidadeController.clear();
+    precoPromocional.clear();
+    estoqueController.clear();
+    fotoSelecionada = null;
+    fotoBase64 = null;
+    fotoAtual = "";
+  }
+
+  void showDialogFunctionEditar(ProdutoSellerResponde item) async {
+    categoriaController = Provider.of<AuthProvider>(context, listen: false)
+        .categoria!
+        .firstWhere((categoria) => categoria.id == item.category)
+        .descricao;
+
+    ativoController = item.status;
+    produtoPromocao = item.promocao;
+    precoPromocional.text = item.precoPromocional.toString();
+    estoqueController.text = item.stock.toString();
+    //  unidadeController.text = item.tamanho;
+    tamanhoController.text = item.tamanho;
+    precoController.text = item.price.toString();
+    descricaoController.text = item.description;
+    nomeController.text = item.name;
+    fotoAtual = "http://172.16.251.22:9090/api/uploads/${item.imageName}";
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, asyncSnapshot) {
+            return WidgestShowDialog(
+              titleDialog: "Editar Produto",
+              titleButton: "Salvar Alterações",
+              width: 300,
+              widgets: [
+                WidgestComponentsDialog(
+                  ativoController: ativoController,
+                  categoriaController: categoriaController,
+                  categorias:
+                      Provider.of<AuthProvider>(
+                        context,
+                        listen: false,
+                      ).categoria ??
+                      [],
+                  descricaoController: descricaoController,
+                  nomeController: nomeController,
+                  precoController: precoController,
+                  tamanhoController: tamanhoController,
+                  unidadeController: unidadeController,
+                  estoqueController: estoqueController,
+                  width: 300,
+                  widthR: 140,
+                  widthF: 140,
+                  fotoAtual: fotoAtual,
+                  onChangedAtivo: (value) {
+                    asyncSnapshot(() {
+                      ativoController = value;
+                    });
+                  },
+                  onChangedCategoria: (value) {
+                    asyncSnapshot(() {
+                      // categoriaSeliconada =
+                      //     value ?? "";
+                      categoriaController = value ?? "";
+                    });
+                  },
+                  fotoSelecionada: fotoSelecionada,
+                  onTapImage: () async {
+                    final response = await escolherFoto();
+                    if (response != null) {
+                      asyncSnapshot(() {
+                        fotoAtual =
+                            ""; // Limpa a foto atual para mostrar a nova
+                        fotoSelecionada = response; // para exibir na tela
+                        fotoBase64 = base64Encode(
+                          response,
+                        ); // para enviar para a API
+                      });
+                    }
+                  },
+                  produtoPromocao: produtoPromocao,
+                  precoPromocional: precoPromocional,
+                  onChangedPromocao: (value) {
+                    asyncSnapshot(() {
+                      produtoPromocao = value;
+                    });
+                  },
+                ),
+              ],
+              onConfirma: () async {
+                await salvarAlteracoes(item.id);
+              },
+              onPressedClose: () {
+                Navigator.pop(context);
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> salvarAlteracoes(int id) async {
+    await validarCampos();
+    final novoProduto = ProdutoSellerRequest(
+      id: id,
+      image: (fotoAtual == "") ? (fotoBase64 ?? "") : "",
+      nome: nomeController.text,
+      descricao: descricaoController.text,
+      preco: double.tryParse(precoController.text) ?? 0.0,
+      tamanho: tamanhoController.text,
+      categoria: categoriaController,
+      promocao: produtoPromocao,
+      estoque: int.tryParse(estoqueController.text) ?? 0,
+      precoPromocao: double.tryParse(precoPromocional.text) ?? 0.0,
+      status: ativoController,
+    );
+
+    await controller.salvarlteracoes(novoProduto);
+    setState(() {
+      listProducts = controller.state.produtos;
+    });
+    Navigator.pop(context);
+  }
+
+  Future<void> validarCampos() async {
+    // 1. Validar Nome e Descrição
+    if (nomeController.text.trim().isEmpty) {
+      showError("O nome do produto é obrigatório.", _getAlignment());
+      return;
+    }
+
+    if (descricaoController.text.trim().isEmpty) {
+      showError("A descrição do produto é obrigatória.", _getAlignment());
+      return;
+    }
+
+    // 2. Validar Preço (impede enviar 0.0 se for obrigatório)
+    double? precoParsed = double.tryParse(
+      precoController.text.replaceAll(',', '.'),
+    );
+    if (precoParsed == null || precoParsed <= 0) {
+      showError("Insira um preço válido maior que zero.", _getAlignment());
+      return;
+    }
+
+    // 3. Validar Categoria
+    if (categoriaController == "") {
+      showError("Selecione uma categoria para o produto.", _getAlignment());
+      return;
+    }
   }
 }

@@ -30,7 +30,28 @@ class _ConfiguracaoSellerPageState extends State<ConfiguracaoSellerPage> {
   Widget _buildPlatformLoading() {
     // 1. Verificação PRIORITÁRIA: WEB
     if (kIsWeb) {
-      return WidgetCofigaracaoWeb(
+      return SingleChildScrollView(
+        child: WidgetCofigaracaoWeb(
+          isNotificacaoAtiva: isNotificacaoAtiva,
+          onChangedNotificacao: (value) {
+            setState(() {
+              isNotificacaoAtiva = value;
+            });
+          },
+          isNotificacaoEmial: isNotificacaoEmial,
+          onChangedNotificacaoEmail: (value) {
+            setState(() {
+              isNotificacaoEmial = value;
+            });
+          },
+          versao: versao,
+        ),
+      );
+    }
+
+    // 3. Se for Android ou outros (Mobile/Tablet)
+    return SingleChildScrollView(
+      child: WidgetConfiguracaoAndroid(
         isNotificacaoAtiva: isNotificacaoAtiva,
         onChangedNotificacao: (value) {
           setState(() {
@@ -44,24 +65,7 @@ class _ConfiguracaoSellerPageState extends State<ConfiguracaoSellerPage> {
           });
         },
         versao: versao,
-      );
-    }
-
-    // 3. Se for Android ou outros (Mobile/Tablet)
-    return WidgetConfiguracaoAndroid(
-      isNotificacaoAtiva: isNotificacaoAtiva,
-      onChangedNotificacao: (value) {
-        setState(() {
-          isNotificacaoAtiva = value;
-        });
-      },
-      isNotificacaoEmial: isNotificacaoEmial,
-      onChangedNotificacaoEmail: (value) {
-        setState(() {
-          isNotificacaoEmial = value;
-        });
-      },
-      versao: versao,
+      ),
     );
   }
 

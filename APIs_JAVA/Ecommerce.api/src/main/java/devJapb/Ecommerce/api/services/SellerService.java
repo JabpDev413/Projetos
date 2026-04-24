@@ -54,6 +54,7 @@ public class SellerService {
                         .stock(body.estoque() == 0 ? 0 : body.estoque())
                         .category(categoriaOptional.get())
                         .store(storesOptional.get())
+                        .status(body.status())
                         .build();
                 Products response = productRepository.save(products);
                 if (response.getId() > 0){
@@ -72,12 +73,14 @@ public class SellerService {
                                 Promotions promotions = promotionsOptional.get();
                                 promotions.setAtiva(true);
                                 promotions.setPrice(price);
+                                promotions.setProduto(response);
                                 promotionRepository.save(promotions);
                             }
                         }else{
                             Promotions promotions = new Promotions();
                             promotions.setAtiva(true);
                             promotions.setPrice(price);
+                            promotions.setProduto(response);
                             promotionRepository.save(promotions);
                         }
                     }
@@ -107,6 +110,83 @@ public class SellerService {
         }catch (Exception e){
             System.err.println("Error service: " + e.getMessage());
             throw new CustomException("Problemas ao buscar seus produtos.\nTentar de novo mais tarde");
+        }
+    }
+
+    @Transactional
+    public List<SellerProductResponse> editProduct(SellerAddProductRequest body) throws Exception {
+        try {
+            Usuario usuario = utils.getUsuario();
+            Stores store = storesRepository.findBySeller(usuario)
+                    .orElseThrow(() -> new CustomException("Loja não encontrada"));
+
+            Products product = productRepository.findById(body.id())
+                    .orElseThrow(() -> new CustomException("Produto não encontrado."));
+
+            // 1. Atualização dos campos básicos
+            CategoriaEnum categoriaEnum = CategoriaEnum.fromDescricao(body.categoria().toUpperCase().trim());
+            Categoria categoria = categoriaRepository.findByNome(categoriaEnum)
+                    .orElseThrow(() -> new CustomException("Categoria não encontrada"));
+
+            product.setName(body.nome());
+            product.setDescription(body.descricao() == null ? "" : body.descricao());
+            product.setPrice(body.preco());
+            product.setTamanho(body.tamanho() == null ? "" : body.tamanho());
+            product.setStock(body.estoque());
+            product.setCategory(categoria);
+            product.setStatus(body.status());
+
+            // 2. Lógica da Imagem: Só altera se vier uma string Base64 (não vazia)
+            if (body.image() != null && !body.image().isEmpty()) {
+                String caminho = "C:/Users/jorge.prado/Downloads/pessoais/Projetos/E-commerce-fotos/products";
+                String foto = utils.salvarFotoBase64(body.image(), caminho, product.getId(), store.getId());
+                if (!foto.isEmpty()) {
+                    product.setImageName(foto);
+                }
+            }
+
+            // Salva o produto primeiro para garantir que os dados básicos e imagem persistam
+            productRepository.save(product);
+
+            // 3. Lógica da Promoção (Corrigida para desativar também)
+            Optional<Promotions> promotionsOptional = promotionRepository.findByProduto(product);
+
+            if (body.promocao()) {
+                // Lógica para ATIVAR ou ATUALIZAR promoção
+                Promotions promotion = promotionsOptional.orElse(new Promotions());
+                promotion.setProduto(product);
+                promotion.setPrice(body.precoPromocao());
+                promotion.setAtiva(true);
+                promotionRepository.save(promotion);
+            } else {
+                // Lógica para DESATIVAR promoção caso ela exista
+                if (promotionsOptional.isPresent()) {
+                    Promotions promotion = promotionsOptional.get();
+                    promotion.setAtiva(false);
+                    promotionRepository.save(promotion);
+                }
+            }
+
+            return productRepository.findAllProducts(store.getId());
+
+        } catch (CustomException e) {
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Error service: " + e.getMessage());
+            throw new CustomException("Problemas ao editar as informações do produto.");
+        }
+    }
+
+    public List<SellerProductResponse> deleteProduct(Long id)throws Exception{
+        try{
+            Optional<Products> produtoOptional = productRepository.findById(id);
+            produtoOptional.ifPresent(produto -> productRepository.delete(produto));
+            Usuario usuario = utils.getUsuario();
+            Optional<Stores> storesOptional = storesRepository.findBySeller(usuario);
+            return productRepository.findAllProducts(storesOptional.get().getId());
+        }catch (Exception e){
+            System.err.println("Error service: " + e.getMessage());
+            throw new CustomException("Problemas ao deletar o produto.\nTentar de novo mais tarde");
         }
     }
 }

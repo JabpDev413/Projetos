@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 class ProdutoSellerRequest {
+  final int id;
   final String image;
   final String nome;
   final String descricao;
@@ -10,8 +11,10 @@ class ProdutoSellerRequest {
   final String categoria;
   final bool promocao;
   final int estoque;
-  final double precoPromoca;
+  final double precoPromocao;
+  final bool status;
   ProdutoSellerRequest({
+    required this.id,
     required this.image,
     required this.nome,
     required this.descricao,
@@ -20,10 +23,12 @@ class ProdutoSellerRequest {
     required this.categoria,
     required this.promocao,
     required this.estoque,
-    required this.precoPromoca,
+    required this.precoPromocao,
+    required this.status,
   });
 
   ProdutoSellerRequest copyWith({
+    int? id,
     String? image,
     String? nome,
     String? descricao,
@@ -32,9 +37,11 @@ class ProdutoSellerRequest {
     String? categoria,
     bool? promocao,
     int? estoque,
-    double? precoPromoca,
+    double? precoPromocao,
+    bool? status,
   }) {
     return ProdutoSellerRequest(
+      id: id ?? this.id,
       image: image ?? this.image,
       nome: nome ?? this.nome,
       descricao: descricao ?? this.descricao,
@@ -43,12 +50,14 @@ class ProdutoSellerRequest {
       categoria: categoria ?? this.categoria,
       promocao: promocao ?? this.promocao,
       estoque: estoque ?? this.estoque,
-      precoPromoca: precoPromoca ?? this.precoPromoca,
+      precoPromocao: precoPromocao ?? this.precoPromocao,
+      status: status ?? this.status,
     );
   }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
+      'id': id,
       'image': image,
       'nome': nome,
       'descricao': descricao,
@@ -57,12 +66,14 @@ class ProdutoSellerRequest {
       'categoria': categoria,
       'promocao': promocao,
       'estoque': estoque,
-      'precoPromoca': precoPromoca,
+      'precoPromocao': precoPromocao,
+      'status': status,
     };
   }
 
   factory ProdutoSellerRequest.fromMap(Map<String, dynamic> map) {
     return ProdutoSellerRequest(
+      id: map['id'] ?? 0,
       image: map['image'] ?? "",
       nome: map['nome'] ?? "",
       descricao: map['descricao'] ?? "",
@@ -71,7 +82,8 @@ class ProdutoSellerRequest {
       categoria: map['categoria'] ?? "",
       promocao: map['promocao'] ?? false,
       estoque: map['estoque'] ?? 0,
-      precoPromoca: map['precoPromoca'] ?? 0.0,
+      precoPromocao: map['precoPromocao'] ?? 0.0,
+      status: map['status'] ?? true,
     );
   }
 
@@ -82,14 +94,15 @@ class ProdutoSellerRequest {
 
   @override
   String toString() {
-    return 'ProdutoSellerRequest(image: $image, nome: $nome, descricao: $descricao, preco: $preco, tamanho: $tamanho, categoria: $categoria, promocao: $promocao, estoque: $estoque, precoPromoca: $precoPromoca)';
+    return 'ProdutoSellerRequest(id: $id, image: $image, nome: $nome, descricao: $descricao, preco: $preco, tamanho: $tamanho, categoria: $categoria, promocao: $promocao, estoque: $estoque, precoPromocao: $precoPromocao, status: $status)';
   }
 
   @override
   bool operator ==(covariant ProdutoSellerRequest other) {
     if (identical(this, other)) return true;
 
-    return other.image == image &&
+    return other.id == id &&
+        other.image == image &&
         other.nome == nome &&
         other.descricao == descricao &&
         other.preco == preco &&
@@ -97,12 +110,14 @@ class ProdutoSellerRequest {
         other.categoria == categoria &&
         other.promocao == promocao &&
         other.estoque == estoque &&
-        other.precoPromoca == precoPromoca;
+        other.precoPromocao == precoPromocao &&
+        other.status == status;
   }
 
   @override
   int get hashCode {
-    return image.hashCode ^
+    return id.hashCode ^
+        image.hashCode ^
         nome.hashCode ^
         descricao.hashCode ^
         preco.hashCode ^
@@ -110,6 +125,7 @@ class ProdutoSellerRequest {
         categoria.hashCode ^
         promocao.hashCode ^
         estoque.hashCode ^
-        precoPromoca.hashCode;
+        precoPromocao.hashCode ^
+        status.hashCode;
   }
 }

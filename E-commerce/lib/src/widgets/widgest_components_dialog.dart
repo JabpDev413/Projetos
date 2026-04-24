@@ -5,7 +5,6 @@ import 'dart:typed_data';
 
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/style/fontes_letras.dart';
-import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
 import 'package:ecommerce/src/models/categorias_model.dart';
 import 'package:flutter/material.dart';
 
@@ -30,6 +29,7 @@ class WidgestComponentsDialog extends StatelessWidget {
   final double? width;
   final double? widthR;
   final double? widthF;
+  final String fotoAtual;
   const WidgestComponentsDialog({
     super.key,
     required this.nomeController,
@@ -52,6 +52,7 @@ class WidgestComponentsDialog extends StatelessWidget {
     this.widthR,
     this.widthF,
     required this.estoqueController,
+    required this.fotoAtual,
   });
 
   @override
@@ -65,8 +66,8 @@ class WidgestComponentsDialog extends StatelessWidget {
               maxRadius: 50,
               backgroundImage: fotoSelecionada != null
                   ? MemoryImage(fotoSelecionada!)
-                  : null,
-              child: fotoSelecionada == null
+                  : NetworkImage(fotoAtual),
+              child: fotoSelecionada == null && fotoAtual == ""
                   ? Icon(
                       Icons.checkroom,
                       size: 50,
@@ -235,6 +236,9 @@ class WidgestComponentsDialog extends StatelessWidget {
                       hintText: "Preço promocional (R\$)",
                     ),
                     controller: precoPromocional,
+                    keyboardType: TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                   ),
                 ),
               ),
@@ -247,7 +251,31 @@ class WidgestComponentsDialog extends StatelessWidget {
           child: TextField(
             decoration: InputDecoration(hintText: "Estoque (unidade)"),
             controller: estoqueController,
+            keyboardType: TextInputType.number,
           ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Transform.scale(
+              scale: 0.8,
+              child: Switch(
+                // activeColor: ColorsConstants.laranja,
+                activeThumbColor: CustomColors.black,
+                activeTrackColor: CustomColors.actionsColor,
+                value: ativoController,
+                onChanged: onChangedAtivo,
+              ),
+            ),
+            Text(
+              "Produto ativo",
+              style: context.cusotomFontes.textRegular.copyWith(
+                fontSize: 16,
+                color: CustomColors.backgroundColor,
+              ),
+            ),
+          ],
         ),
       ],
     );

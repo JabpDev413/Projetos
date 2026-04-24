@@ -41,7 +41,7 @@ public interface ProductRepository extends JpaRepository<Products,Long> {
             LEFT JOIN avaliacao_eco a ON p.id = a.product
             LEFT JOIN stores_eco S ON p.store = s.id
             LEFT JOIN category_eco c ON p.category = c.id
-            WHERE p.store = :store
+            WHERE p.store = :store AND p.excluido = false
             GROUP BY p.id, pp.id
             """,nativeQuery = true)
     List<SellerProductResponse> findAllProducts(Long store);

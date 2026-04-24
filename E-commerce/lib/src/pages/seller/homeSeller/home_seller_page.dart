@@ -37,7 +37,11 @@ class _HomeSellerPageState
     password: '',
     taxId: '',
   );
-  CategoriasModel categoriasModel = CategoriasModel(nome: '', descricao: '');
+  CategoriasModel categoriasModel = CategoriasModel(
+    id: 0,
+    nome: '',
+    descricao: '',
+  );
 
   bool value = true;
   int _currentIndex = 0;
@@ -147,9 +151,7 @@ class _HomeSellerPageState
           ],
         ),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(child: _buildPage(_currentIndex)),
-      ),
+      body: SafeArea(child: _buildPage(_currentIndex)),
     );
   }
 

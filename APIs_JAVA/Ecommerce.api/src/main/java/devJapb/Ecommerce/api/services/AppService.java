@@ -25,6 +25,7 @@ public class AppService {
                 return new ArrayList<>();
             }
             return categoriaList.stream().map(categoria -> new AppCategorysResponse(
+                    categoria.getId(),
                     categoria.getNome().getDescricao(),
                     categoria.getDescription()
             )).collect(Collectors.toList());
