@@ -1,13 +1,12 @@
 package devJapb.Ecommerce.api.controllers;
 
+import devJapb.Ecommerce.api.dto.request.UsuarioRegistroDtoRequest;
 import devJapb.Ecommerce.api.dto.responses.AppCategorysResponse;
 import devJapb.Ecommerce.api.exceptions.CustomException;
 import devJapb.Ecommerce.api.services.AppService;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -25,6 +24,15 @@ public class AppController {
             return appService.findAllCategorys();
         }catch (Exception e){
             throw new CustomException("Não foi possivel buscar as categorias.\nVerificar sua conexão.");
+        }
+    }
+
+    @PutMapping("/editUser")
+    public ResponseEntity<?> editUsuario(@RequestBody UsuarioRegistroDtoRequest request) throws Exception{
+        try {
+            return appService.editUsuario(request);
+        }catch (Exception e) {
+            throw new CustomException(e.getMessage());
         }
     }
 }

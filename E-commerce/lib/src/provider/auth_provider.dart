@@ -63,6 +63,10 @@ class AuthProvider extends ChangeNotifier {
         email: usuario.email,
         password: "",
         taxId: usuario.taxId,
+        ativeStore: usuario.ativeStore,
+        nameStore: usuario.nameStore,
+        endereco: usuario.endereco,
+        telefone: usuario.telefone,
       );
       _isAuthenticated = true;
 

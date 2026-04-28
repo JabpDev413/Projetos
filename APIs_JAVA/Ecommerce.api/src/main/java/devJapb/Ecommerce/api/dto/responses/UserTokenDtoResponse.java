@@ -11,6 +11,10 @@ public record UserTokenDtoResponse(
         String avatar,
         String email,
         String taxId,
-        String token
+        String token,
+        String nameStore,
+        Boolean ativeStore,
+        String endereco,
+        String telefone
 ) {
 }

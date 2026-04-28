@@ -36,6 +36,10 @@ class _HomeSellerPageState
     email: '',
     password: '',
     taxId: '',
+    nameStore: '',
+    ativeStore: false,
+    endereco: '',
+    telefone: '',
   );
   CategoriasModel categoriasModel = CategoriasModel(
     id: 0,
@@ -165,6 +169,10 @@ class _HomeSellerPageState
           email: '',
           password: '',
           taxId: '',
+          ativeStore: false,
+          nameStore: '',
+          endereco: '',
+          telefone: '',
         );
     if (usuarioModel.name.isEmpty) {
       return "";

@@ -15,9 +15,11 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         String uploadDir = "C:/Users/jorge.prado/Downloads/pessoais/Projetos/E-commerce-fotos/products/";
+        String uploadDirUser = "C:/Users/jorge.prado/Downloads/pessoais/Projetos/E-commerce-fotos/user/";
 
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations("file:///" + uploadDir)
+                .addResourceLocations("file:///" + uploadDirUser)
                 .setCachePeriod(0)
                 .setCacheControl(CacheControl.noCache())
                 .resourceChain(true); // Adiciona uma cadeia de recursos para facilitar o processamento

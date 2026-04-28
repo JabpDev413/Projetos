@@ -11,6 +11,11 @@ class UserTokenDtoResponse {
   final String email;
   final String taxId;
   final String token;
+  final String nameStore;
+  final bool ativeStore;
+  final String endereco;
+  final String telefone;
+
   UserTokenDtoResponse({
     required this.name,
     required this.role,
@@ -18,6 +23,10 @@ class UserTokenDtoResponse {
     required this.email,
     required this.taxId,
     required this.token,
+    required this.nameStore,
+    required this.ativeStore,
+    required this.endereco,
+    required this.telefone,
   });
 
   UserTokenDtoResponse copyWith({
@@ -27,6 +36,10 @@ class UserTokenDtoResponse {
     String? email,
     String? taxId,
     String? token,
+    String? nameStore,
+    bool? ativeStore,
+    String? endereco,
+    String? telefone,
   }) {
     return UserTokenDtoResponse(
       name: name ?? this.name,
@@ -35,6 +48,10 @@ class UserTokenDtoResponse {
       email: email ?? this.email,
       taxId: taxId ?? this.taxId,
       token: token ?? this.token,
+      nameStore: nameStore ?? this.nameStore,
+      ativeStore: ativeStore ?? this.ativeStore,
+      endereco: endereco ?? this.endereco,
+      telefone: telefone ?? this.telefone,
     );
   }
 
@@ -46,17 +63,25 @@ class UserTokenDtoResponse {
       'email': email,
       'taxId': taxId,
       'token': token,
+      'nameStore': nameStore,
+      'ativeStore': ativeStore,
+      'endereco': endereco,
+      'telefone': telefone,
     };
   }
 
   factory UserTokenDtoResponse.fromMap(Map<String, dynamic> map) {
     return UserTokenDtoResponse(
-      name: map['name'] as String,
+      name: map['name'] ?? "",
       role: map['role'] == 'CUSTOMER' ? RoleEnum.CUSTOMER : RoleEnum.SELLER,
-      avatar: map['avatar'] as String,
-      email: map['email'] as String,
-      taxId: map['taxId'] as String,
-      token: map['token'] as String,
+      avatar: map['avatar'] ?? "",
+      email: map['email'] ?? "",
+      taxId: map['taxId'] ?? "",
+      token: map['token'] ?? "",
+      nameStore: map['nameStore'] ?? "",
+      ativeStore: map['ativeStore'] ?? true,
+      endereco: map['endereco'] ?? "",
+      telefone: map['telefone'] ?? "",
     );
   }
 
@@ -67,7 +92,7 @@ class UserTokenDtoResponse {
 
   @override
   String toString() {
-    return 'UserTokenDtoResponse(name: $name, role: $role, avatar: $avatar, email: $email, taxId: $taxId, token: $token)';
+    return 'UserTokenDtoResponse(name: $name, role: $role, avatar: $avatar, email: $email, taxId: $taxId, token: $token, nameStore: $nameStore, ativeStore: $ativeStore, endereco: $endereco, telefone: $telefone)';
   }
 
   @override
@@ -79,7 +104,11 @@ class UserTokenDtoResponse {
         other.avatar == avatar &&
         other.email == email &&
         other.taxId == taxId &&
-        other.token == token;
+        other.token == token &&
+        other.nameStore == nameStore &&
+        other.ativeStore == ativeStore &&
+        other.endereco == endereco &&
+        other.telefone == telefone;
   }
 
   @override
@@ -89,6 +118,10 @@ class UserTokenDtoResponse {
         avatar.hashCode ^
         email.hashCode ^
         taxId.hashCode ^
-        token.hashCode;
+        token.hashCode ^
+        nameStore.hashCode ^
+        ativeStore.hashCode ^
+        endereco.hashCode ^
+        telefone.hashCode;
   }
 }

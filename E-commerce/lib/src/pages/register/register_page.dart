@@ -248,6 +248,8 @@ class _RegisterPageState extends BaseState<RegisterPage, RegisterController> {
         avatar: avatarController.text,
         nomeLoja: nomeLojaController.text,
         role: isCliente,
+        endereco: '',
+        telefone: '',
       );
       await controller.register(body);
     }

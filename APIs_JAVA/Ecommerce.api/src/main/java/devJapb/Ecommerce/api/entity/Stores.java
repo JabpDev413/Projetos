@@ -32,5 +32,9 @@ public class Stores {
     @Column(name = "balance")
     private Double balance;
 
+    @Column(name = "ative")
+    private Boolean ative;
+
+
 
 }

@@ -47,13 +47,23 @@ public class AuthService {
             if (passwordEncoder.matches(usuario.getPassword(), request.password())) {
                 throw new CustomException("Senha incorreta");
             }
+            Optional<Stores> storesOptional = storesRepository.findBySeller(usuario);
+            Stores stores = new Stores();
+            if (storesOptional.isPresent()){
+                stores = storesOptional.get();
+            }
             return ResponseEntity.ok(new UserTokenDtoResponse(
                     usuario.getName(),
                     usuario.getRole(),
                     usuario.getAvatar(),
                     usuario.getEmail(),
                     usuario.getTaxId(),
-                    jwtService.generateToken(usuario, usuario.getRole().name())));
+                    jwtService.generateToken(usuario, usuario.getRole().name()),
+                    stores.getNomeLoja(),
+                    stores.getAtive(),
+                    usuario.getEndereco(),
+                    usuario.getTelefone()
+            ));
         } catch (Exception e) {
             throw new CustomException("Error ao realizar login");
         }
@@ -82,8 +92,9 @@ public class AuthService {
                         .nomeLoja(request.nomeLoja())
                         .documentId(request.taxId())
                         .balance(0.0)
+                        .ative(true)
                         .build();
-                storesRepository.save(stores);
+                Stores responseStore = storesRepository.save(stores);
                 return ResponseEntity.ok(
                         new UserTokenDtoResponse(
                                 response.getName(),
@@ -91,7 +102,11 @@ public class AuthService {
                                 response.getAvatar(),
                                 response.getEmail(),
                                 response.getTaxId(),
-                        jwtService.generateToken(response, response.getRole().name())
+                        jwtService.generateToken(response, response.getRole().name()),
+                                responseStore.getNomeLoja(),
+                                responseStore.getAtive(),
+                                response.getEndereco(),
+                                response.getTelefone()
                         ));
             }else{
                 throw new CustomException("Não foi possível realizar seu cadastro\nTente novamente");

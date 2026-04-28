@@ -5,6 +5,8 @@ import 'package:ecommerce/src/pages/recuperarSenha/recuperar_senha_controller.da
 import 'package:ecommerce/src/pages/recuperarSenha/recuperar_senha_repository.dart';
 import 'package:ecommerce/src/pages/register/register_controller.dart';
 import 'package:ecommerce/src/pages/register/register_repository.dart';
+import 'package:ecommerce/src/pages/seller/configurationSeller/configuracao_seller_controller.dart';
+import 'package:ecommerce/src/pages/seller/configurationSeller/configuracao_seller_repository.dart';
 import 'package:ecommerce/src/pages/seller/produtoSeller/produtos_seller_controller.dart';
 import 'package:ecommerce/src/pages/seller/produtoSeller/produtos_seller_repository.dart';
 import 'package:ecommerce/src/provider/auth_provider.dart';
@@ -57,6 +59,11 @@ class ApplicationBanding extends StatelessWidget {
                 restClient: context.read<RestClient>(),
               ),
             ),
+            Provider(
+              create: (context) => ConfiguracaoSellerRepository(
+                restClient: context.read<RestClient>(),
+              ),
+            ),
             //!-----------------------------------------------------------------
             BlocProvider(
               create: (context) => RegisterController(
@@ -78,6 +85,13 @@ class ApplicationBanding extends StatelessWidget {
             BlocProvider(
               create: (context) => ProdutosSellerController(
                 ProdutosSellerRepository(
+                  restClient: context.read<RestClient>(),
+                ),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => ConfiguracaoSellerController(
+                ConfiguracaoSellerRepository(
                   restClient: context.read<RestClient>(),
                 ),
               ),

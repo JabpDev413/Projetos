@@ -1,8 +1,12 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:typed_data';
+
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
+import 'package:ecommerce/src/provider/auth_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class CustomComponents extends StatelessWidget {
   final Widget? child;
@@ -36,7 +40,12 @@ class CustomComponents extends StatelessWidget {
   }
 }
 
-Widget buildContentCabecalho(BuildContext context) {
+Widget buildContentCabecalho(
+  BuildContext context,
+  Function()? onTapImage,
+  Uint8List? fotoSelecionada,
+  String fotoAtual,
+) {
   return Row(
     children: [
       const SizedBox(width: 20),
@@ -44,27 +53,34 @@ Widget buildContentCabecalho(BuildContext context) {
         width: 60,
         height: 60,
         decoration: BoxDecoration(
-          color: CustomColors.primaryColor,
+          color: CustomColors.backgroundColor,
           borderRadius: BorderRadius.circular(30),
         ),
         child: Stack(
           children: [
-            Positioned(
-              left: 15,
-              top: 15,
-              child: const Icon(
-                Icons.person_outline,
-                color: Colors.white,
-                size: 30,
+            CircleAvatar(
+              backgroundColor: CustomColors.backgroundWidgetColor.withOpacity(
+                0.2,
               ),
+              maxRadius: 50,
+              backgroundImage: fotoSelecionada != null
+                  ? MemoryImage(fotoSelecionada)
+                  : NetworkImage(
+                      "http://172.16.251.22:9090/api/uploads/$fotoAtual",
+                    ),
+              child: fotoSelecionada == null && fotoAtual == ""
+                  ? Icon(
+                      Icons.person_outlined,
+                      size: 50,
+                      color: CustomColors.black,
+                    )
+                  : null,
             ),
             Positioned(
               right: -1,
               bottom: -1,
               child: InkWell(
-                onTap: () {
-                  // Ação para editar a foto do perfil (opcional)
-                },
+                onTap: onTapImage,
                 child: Container(
                   width: 25,
                   height: 25,
@@ -91,7 +107,7 @@ Widget buildContentCabecalho(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Minha Loja',
+              Provider.of<AuthProvider>(context).usuario!.nameStore,
               style: TextStyle(
                 color: !ThemeSistema().temaSistema(context)
                     ? CustomColors.black.withOpacity(0.8)
@@ -102,7 +118,7 @@ Widget buildContentCabecalho(BuildContext context) {
             ),
             const SizedBox(height: 5),
             Text(
-              'minhaLoja@minhaLoja.com',
+              Provider.of<AuthProvider>(context).usuario!.email,
               style: TextStyle(
                 color: !ThemeSistema().temaSistema(context)
                     ? CustomColors.black.withOpacity(0.8)
@@ -156,10 +172,10 @@ Widget buildContentItem(
   String title,
   String subTitle,
   Widget? iconWidget,
-  void Function()? onTapItem,
+  void Function(String?)? onTapItem,
 ) {
   return InkWell(
-    onTap: onTapItem,
+    onTap: () => onTapItem?.call(subTitle),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 12.0),
       child: Row(

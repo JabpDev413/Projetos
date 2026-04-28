@@ -1,5 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:typed_data';
+
 import 'package:ecommerce/core/router/rotas.dart';
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
@@ -13,7 +15,11 @@ class WidgetCofigaracaoWeb extends StatelessWidget {
   final void Function(bool)? onChangedNotificacao;
   final bool isNotificacaoEmial;
   final void Function(bool)? onChangedNotificacaoEmail;
+  final void Function(String?, String?)? onTap;
   final String versao;
+  final void Function()? onTapImage;
+  final String fotoAtual;
+  final Uint8List? fotoSelecionada;
   const WidgetCofigaracaoWeb({
     super.key,
     required this.isNotificacaoAtiva,
@@ -21,6 +27,10 @@ class WidgetCofigaracaoWeb extends StatelessWidget {
     required this.isNotificacaoEmial,
     this.onChangedNotificacaoEmail,
     required this.versao,
+    this.onTap,
+    this.onTapImage,
+    required this.fotoAtual,
+    this.fotoSelecionada,
   });
 
   @override
@@ -35,7 +45,12 @@ class WidgetCofigaracaoWeb extends StatelessWidget {
             CustomComponents(
               width: 600,
               height: 100,
-              child: buildContentCabecalho(context),
+              child: buildContentCabecalho(
+                context,
+                onTapImage,
+                fotoSelecionada,
+                fotoAtual,
+              ),
             ),
             const SizedBox(height: 24),
             CustomComponents(
@@ -57,38 +72,40 @@ class WidgetCofigaracaoWeb extends StatelessWidget {
                   context,
                   Icons.store_outlined,
                   'Nome da Loja',
-                  "Nome da Loja",
+                  Provider.of<AuthProvider>(context).usuario!.nameStore,
                   null,
-                  () {},
+                  (value) {
+                    onTap?.call(value, "nameStore");
+                  },
                 ),
                 buildContentItem(
                   context,
                   Icons.location_on_outlined,
                   'Endereço',
-                  "Endereço da Loja",
+                  Provider.of<AuthProvider>(context).usuario!.endereco,
                   null,
-                  () {
-                    // Ação para editar o nome da loja (opcional)
+                  (value) {
+                    onTap?.call(value, "endereco");
                   },
                 ),
                 buildContentItem(
                   context,
                   Icons.phone_outlined,
                   'Telefone',
-                  '(XX) XXXXX-XXXX',
+                  Provider.of<AuthProvider>(context).usuario!.telefone,
                   null,
-                  () {
-                    // Ação para editar o nome da loja (opcional)
+                  (value) {
+                    onTap?.call(value, "telefone");
                   },
                 ),
                 buildContentItem(
                   context,
                   Icons.email_outlined,
                   'E-mail',
-                  "minhaLoja@minhaLoja.com",
+                  Provider.of<AuthProvider>(context).usuario!.email,
                   null,
-                  () {
-                    // Ação para editar o nome da loja (opcional)
+                  (value) {
+                    onTap?.call(value, "email");
                   },
                 ),
               ]),
@@ -115,9 +132,7 @@ class WidgetCofigaracaoWeb extends StatelessWidget {
                   'Pagamentos',
                   "Metódos de Pagamento aceitos",
                   null,
-                  () {
-                    // Ação para editar o nome da loja (opcional)
-                  },
+                  (p0) {},
                 ),
               ]),
             ),
@@ -154,9 +169,7 @@ class WidgetCofigaracaoWeb extends StatelessWidget {
                       onChanged: onChangedNotificacao,
                     ),
                   ),
-                  () {
-                    // Ação para editar o nome da loja (opcional)
-                  },
+                  null,
                 ),
                 buildContentItem(
                   context,
@@ -175,9 +188,7 @@ class WidgetCofigaracaoWeb extends StatelessWidget {
                       onChanged: onChangedNotificacaoEmail,
                     ),
                   ),
-                  () {
-                    // Ação para editar o nome da loja (opcional)
-                  },
+                  null,
                 ),
               ]),
             ),
@@ -194,7 +205,7 @@ class WidgetCofigaracaoWeb extends StatelessWidget {
                     Icons.arrow_circle_right_outlined,
                     color: Colors.red.withOpacity(0.8),
                   ),
-                  () {
+                  (p0) {
                     Provider.of<AuthProvider>(
                       context,
                       listen: false,
@@ -242,6 +253,24 @@ class WidgetCofigaracaoWeb extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+            SizedBox(
+              width: 600,
+              height:
+                  20, // É NECESSÁRIO definir uma altura para que o Divider apareça
+              child: Align(
+                alignment: Alignment.center,
+                child: Text(
+                  'Desenvolvido por: Jabp.Dev',
+                  style: TextStyle(
+                    color: !ThemeSistema().temaSistema(context)
+                        ? CustomColors.black.withOpacity(0.5)
+                        : CustomColors.backgroundColor.withOpacity(0.5),
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
           ],

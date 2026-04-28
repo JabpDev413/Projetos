@@ -145,4 +145,39 @@ public class Utils {
             throw new CustomException("Imagem vazia");
         }
     }
+
+
+    public String salvarFotoUserBase64(String base64Image, String uploadDir, Long userId,String name) {
+        // 1. Define o nome do arquivo: IDProduto + IDStore + .png
+        String fileName = userId + "_" + name.trim().replaceAll("\\s+", "_") + ".png";
+
+        try {
+            // 2. Limpa a String Base64 (remove o prefixo 'data:image/png;base64,' se existir)
+            String base64Data = base64Image.contains(",") ? base64Image.split(",")[1] : base64Image;
+
+            // 3. Decodifica para array de bytes
+            byte[] imageBytes = Base64.getDecoder().decode(base64Data);
+
+            // 4. Garante que o diretório existe, se não, cria
+            Path directory = Paths.get(uploadDir);
+            if (!Files.exists(directory)) {
+                Files.createDirectories(directory);
+            }
+
+            // 5. Define o caminho completo do arquivo
+            Path filePath = directory.resolve(fileName);
+
+            // 6. Escreve os bytes no arquivo (salva no disco)
+            try (FileOutputStream fos = new FileOutputStream(filePath.toFile())) {
+                fos.write(imageBytes);
+            }
+
+            return fileName;
+
+        } catch (IOException e) {
+            throw new CustomException("Erro ao processar ou salvar a imagem");
+        } catch (IllegalArgumentException e) {
+            throw new CustomException("Imagem vazia");
+        }
+    }
 }

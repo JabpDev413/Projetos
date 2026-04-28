@@ -8,6 +8,10 @@ class UsuarioModel {
   final String email;
   final String password;
   final String taxId;
+  final String nameStore;
+  final bool ativeStore;
+  final String endereco;
+  final String telefone;
   UsuarioModel({
     required this.name,
     required this.role,
@@ -15,6 +19,10 @@ class UsuarioModel {
     required this.email,
     required this.password,
     required this.taxId,
+    required this.nameStore,
+    required this.ativeStore,
+    required this.endereco,
+    required this.telefone,
   });
 
   UsuarioModel copyWith({
@@ -24,6 +32,10 @@ class UsuarioModel {
     String? email,
     String? password,
     String? taxId,
+    String? nameStore,
+    bool? ativeStore,
+    String? endereco,
+    String? telefone,
   }) {
     return UsuarioModel(
       name: name ?? this.name,
@@ -32,6 +44,10 @@ class UsuarioModel {
       email: email ?? this.email,
       password: password ?? this.password,
       taxId: taxId ?? this.taxId,
+      nameStore: nameStore ?? this.nameStore,
+      ativeStore: ativeStore ?? this.ativeStore,
+      endereco: endereco ?? this.endereco,
+      telefone: telefone ?? this.telefone,
     );
   }
 
@@ -43,6 +59,10 @@ class UsuarioModel {
       'email': email,
       'password': password,
       'taxId': taxId,
+      'nameStore': nameStore,
+      'ativeStore': ativeStore,
+      'endereco': endereco,
+      'telefone': telefone,
     };
   }
 
@@ -54,6 +74,10 @@ class UsuarioModel {
       email: map['email'] ?? "",
       password: map['password'] ?? "",
       taxId: map['taxId'] ?? "",
+      nameStore: map['nameStore'] ?? "",
+      ativeStore: map['ativeStore'] ?? false,
+      endereco: map['endereco'] ?? "",
+      telefone: map['telefone'] ?? "",
     );
   }
 
@@ -64,7 +88,7 @@ class UsuarioModel {
 
   @override
   String toString() {
-    return 'UsuarioModel(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxId: $taxId)';
+    return 'UsuarioModel(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxId: $taxId, nameStore: $nameStore, ativeStore: $ativeStore, endereco: $endereco, telefone: $telefone)';
   }
 
   @override
@@ -76,7 +100,11 @@ class UsuarioModel {
         other.avatar == avatar &&
         other.email == email &&
         other.password == password &&
-        other.taxId == taxId;
+        other.taxId == taxId &&
+        other.nameStore == nameStore &&
+        other.ativeStore == ativeStore &&
+        other.endereco == endereco &&
+        other.telefone == telefone;
   }
 
   @override
@@ -86,6 +114,10 @@ class UsuarioModel {
         avatar.hashCode ^
         email.hashCode ^
         password.hashCode ^
-        taxId.hashCode;
+        taxId.hashCode ^
+        nameStore.hashCode ^
+        ativeStore.hashCode ^
+        endereco.hashCode ^
+        telefone.hashCode;
   }
 }

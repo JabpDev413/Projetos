@@ -9,6 +9,8 @@ class UsuarioRegistroDtoRequest {
   final String password;
   final String taxId;
   final String nomeLoja;
+  final String endereco;
+  final String telefone;
   UsuarioRegistroDtoRequest({
     required this.name,
     required this.role,
@@ -17,6 +19,8 @@ class UsuarioRegistroDtoRequest {
     required this.password,
     required this.taxId,
     required this.nomeLoja,
+    required this.endereco,
+    required this.telefone,
   });
 
   UsuarioRegistroDtoRequest copyWith({
@@ -27,6 +31,8 @@ class UsuarioRegistroDtoRequest {
     String? password,
     String? taxId,
     String? nomeLoja,
+    String? endereco,
+    String? telefone,
   }) {
     return UsuarioRegistroDtoRequest(
       name: name ?? this.name,
@@ -36,6 +42,8 @@ class UsuarioRegistroDtoRequest {
       password: password ?? this.password,
       taxId: taxId ?? this.taxId,
       nomeLoja: nomeLoja ?? this.nomeLoja,
+      endereco: endereco ?? this.endereco,
+      telefone: telefone ?? this.telefone,
     );
   }
 
@@ -48,6 +56,8 @@ class UsuarioRegistroDtoRequest {
       'password': password,
       'taxId': taxId,
       'nomeLoja': nomeLoja,
+      'endereco': endereco,
+      'telefone': telefone,
     };
   }
 
@@ -60,6 +70,8 @@ class UsuarioRegistroDtoRequest {
       password: map['password'] ?? "",
       taxId: map['taxId'] ?? "",
       nomeLoja: map['nomeLoja'] ?? "",
+      endereco: map['endereco'] ?? "",
+      telefone: map['telefone'] ?? "",
     );
   }
 
@@ -72,7 +84,7 @@ class UsuarioRegistroDtoRequest {
 
   @override
   String toString() {
-    return 'UsuarioRegistroDtoRequest(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxId: $taxId, nomeLoja: $nomeLoja)';
+    return 'UsuarioRegistroDtoRequest(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxId: $taxId, nomeLoja: $nomeLoja, endereco: $endereco, telefone: $telefone)';
   }
 
   @override
@@ -85,7 +97,9 @@ class UsuarioRegistroDtoRequest {
         other.email == email &&
         other.password == password &&
         other.taxId == taxId &&
-        other.nomeLoja == nomeLoja;
+        other.nomeLoja == nomeLoja &&
+        other.endereco == endereco &&
+        other.telefone == telefone;
   }
 
   @override
@@ -96,6 +110,8 @@ class UsuarioRegistroDtoRequest {
         email.hashCode ^
         password.hashCode ^
         taxId.hashCode ^
-        nomeLoja.hashCode;
+        nomeLoja.hashCode ^
+        endereco.hashCode ^
+        telefone.hashCode;
   }
 }
