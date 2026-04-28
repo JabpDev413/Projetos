@@ -2,7 +2,9 @@ package devJapb.Ecommerce.api.controllers;
 
 
 import devJapb.Ecommerce.api.dto.request.SellerAddProductRequest;
+import devJapb.Ecommerce.api.dto.responses.AppPaymentMethodResponse;
 import devJapb.Ecommerce.api.dto.responses.SellerProductResponse;
+import devJapb.Ecommerce.api.entity.Usuario;
 import devJapb.Ecommerce.api.exceptions.CustomException;
 import devJapb.Ecommerce.api.services.SellerService;
 import lombok.AllArgsConstructor;
@@ -49,6 +51,15 @@ public class SellerController {
     public List<SellerProductResponse> deleteProduct (@RequestParam Long id)throws Exception{
         try {
             return sellerService.deleteProduct(id);
+        }catch (Exception e){
+            throw new CustomException(e.getMessage());
+        }
+    }
+
+    @GetMapping("/ativePaymentMethod")
+    public List<AppPaymentMethodResponse> ativePaymentMethod(@RequestParam Long id,@RequestParam  Boolean ative)throws Exception{
+        try {
+            return sellerService.ativePaymentMethod(id,ative);
         }catch (Exception e){
             throw new CustomException(e.getMessage());
         }

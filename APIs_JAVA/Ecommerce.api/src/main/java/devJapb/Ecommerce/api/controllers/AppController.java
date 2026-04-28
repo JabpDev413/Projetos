@@ -2,6 +2,7 @@ package devJapb.Ecommerce.api.controllers;
 
 import devJapb.Ecommerce.api.dto.request.UsuarioRegistroDtoRequest;
 import devJapb.Ecommerce.api.dto.responses.AppCategorysResponse;
+import devJapb.Ecommerce.api.dto.responses.AppPaymentMethodResponse;
 import devJapb.Ecommerce.api.exceptions.CustomException;
 import devJapb.Ecommerce.api.services.AppService;
 import lombok.AllArgsConstructor;
@@ -33,6 +34,15 @@ public class AppController {
             return appService.editUsuario(request);
         }catch (Exception e) {
             throw new CustomException(e.getMessage());
+        }
+    }
+
+    @GetMapping("/findAllPaymentMethod")
+    public List<AppPaymentMethodResponse> findAllPaymentMethod()throws Exception{
+        try {
+            return appService.findAllPaymentMethod();
+        }catch (Exception e){
+            throw new CustomException("Não foi possivel buscar os metodos de pagamento.\nVerificar sua conexão.");
         }
     }
 }

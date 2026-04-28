@@ -2,14 +2,12 @@ package devJapb.Ecommerce.api.services;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import devJapb.Ecommerce.api.dto.request.SellerAddProductRequest;
+import devJapb.Ecommerce.api.dto.responses.AppPaymentMethodResponse;
 import devJapb.Ecommerce.api.dto.responses.SellerProductResponse;
 import devJapb.Ecommerce.api.entity.*;
 import devJapb.Ecommerce.api.enuns.CategoriaEnum;
 import devJapb.Ecommerce.api.exceptions.CustomException;
-import devJapb.Ecommerce.api.repository.CategoriaRepository;
-import devJapb.Ecommerce.api.repository.ProductRepository;
-import devJapb.Ecommerce.api.repository.PromotionRepository;
-import devJapb.Ecommerce.api.repository.StoresRepository;
+import devJapb.Ecommerce.api.repository.*;
 import devJapb.Ecommerce.api.utils.Utils;
 import jakarta.persistence.Column;
 import jakarta.persistence.JoinColumn;
@@ -22,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -32,6 +31,7 @@ public class SellerService {
     private Utils utils;
     private StoresRepository storesRepository;
     private CategoriaRepository categoriaRepository;
+    private PaymentMethodRepository paymentMethodRepository;
 
 
     @Transactional
@@ -187,6 +187,37 @@ public class SellerService {
         }catch (Exception e){
             System.err.println("Error service: " + e.getMessage());
             throw new CustomException("Problemas ao deletar o produto.\nTentar de novo mais tarde");
+        }
+    }
+
+    public List<AppPaymentMethodResponse> ativePaymentMethod(Long id,Boolean ative)throws Exception{
+        try {
+            Usuario usuario = utils.getUsuario();
+            Optional<PaymentMethod> optionalPaymentMethod = paymentMethodRepository.findById(id);
+            if (optionalPaymentMethod.isPresent()){
+                PaymentMethod paymentMethod = optionalPaymentMethod.get();
+                paymentMethod.setAtive(ative);
+                PaymentMethod response = paymentMethodRepository.save(paymentMethod);
+                if (response.getAtive().equals(ative)){
+                    List<PaymentMethod> paymentMethodList = paymentMethodRepository.findAll();
+                    if (paymentMethodList.isEmpty()){
+                        return new ArrayList<>();
+                    }
+                    return paymentMethodList.stream().map(pm -> new AppPaymentMethodResponse(
+                            pm.getId(),
+                            pm.getNome().getDescricao(),
+                            pm.getDescription(),
+                            pm.getAtive()
+                    )).collect(Collectors.toList());
+                }else{
+                    throw new CustomException(ative ? "Não foi possível habilitar o método de pagamento" : "Não foi possível desabilitar o método de pagamento");
+                }
+            }else{
+                throw new CustomException("Método de pagamento não encontrado");
+            }
+        }catch (Exception e){
+            System.err.println("Error service: " + e.getMessage());
+            throw new CustomException(ative ? "Problemas habilitar o método de pagamento" : "Problemas ao desabilitar o método de pagamento");
         }
     }
 }

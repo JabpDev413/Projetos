@@ -134,7 +134,8 @@ class _HomeSellerPageState
             NavigationDestination(
               icon: Icon(Icons.grid_view_outlined, size: 20),
               selectedIcon: Icon(Icons.grid_view_rounded, size: 20),
-              label: 'Painel',
+              label: 'Dashboard',
+              tooltip: 'Dashboard',
             ),
             NavigationDestination(
               icon: Icon(Icons.inventory_2_outlined, size: 20),
@@ -151,6 +152,7 @@ class _HomeSellerPageState
               icon: Icon(Icons.settings_outlined, size: 20),
               selectedIcon: Icon(Icons.settings, size: 20),
               label: 'Config.',
+              tooltip: 'Configurações',
             ),
           ],
         ),

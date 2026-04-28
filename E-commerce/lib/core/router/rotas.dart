@@ -6,4 +6,5 @@ mixin Rotas {
   static const String register = "/register";
   static const String recuperarSenha = "/recuperar-senha";
   static const String recuperarSenhaTemporario = "/recuperar-senhaTemporario";
+  static const String paymentMethodSeller = "/configuracao-pagamento";
 }

@@ -6,6 +6,7 @@ import 'package:ecommerce/src/pages/login/login_router.dart';
 import 'package:ecommerce/src/pages/recuperarSenha/recuperar_senha_router.dart';
 import 'package:ecommerce/src/pages/register/register_router.dart';
 import 'package:ecommerce/src/pages/seller/homeSeller/home_seller_router.dart';
+import 'package:ecommerce/src/pages/seller/paymentMethodSeller/payment_seller_router.dart';
 import 'package:ecommerce/src/pages/splash/splash_page.dart';
 import 'package:flutter/material.dart';
 import 'package:overlay_support/overlay_support.dart';
@@ -30,6 +31,7 @@ class EcommerceApp extends StatelessWidget {
             Rotas.recuperarSenha: (context) => RecuperarSenhaRouter.page(),
             Rotas.homeCustomer: (context) => HomeCustomerPage(),
             Rotas.homeSeller: (context) => HomeSellerRouter.page(),
+            Rotas.paymentMethodSeller: (context) => PaymentSellerRouter.page(),
           },
         ),
       ),

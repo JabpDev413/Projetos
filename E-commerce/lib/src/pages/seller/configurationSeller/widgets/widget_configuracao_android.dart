@@ -135,7 +135,9 @@ class WidgetConfiguracaoAndroid extends StatelessWidget {
                   'Pagamentos',
                   "Metódos de Pagamento aceitos",
                   null,
-                  (p0) {},
+                  (p0) {
+                    Navigator.of(context).pushNamed(Rotas.paymentMethodSeller);
+                  },
                 ),
               ]),
             ),

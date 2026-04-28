@@ -2,13 +2,16 @@ package devJapb.Ecommerce.api.services;
 
 import devJapb.Ecommerce.api.dto.request.UsuarioRegistroDtoRequest;
 import devJapb.Ecommerce.api.dto.responses.AppCategorysResponse;
+import devJapb.Ecommerce.api.dto.responses.AppPaymentMethodResponse;
 import devJapb.Ecommerce.api.dto.responses.UserTokenDtoResponse;
 import devJapb.Ecommerce.api.entity.Categoria;
+import devJapb.Ecommerce.api.entity.PaymentMethod;
 import devJapb.Ecommerce.api.entity.Stores;
 import devJapb.Ecommerce.api.entity.Usuario;
 import devJapb.Ecommerce.api.enuns.RoleEnum;
 import devJapb.Ecommerce.api.exceptions.CustomException;
 import devJapb.Ecommerce.api.repository.CategoriaRepository;
+import devJapb.Ecommerce.api.repository.PaymentMethodRepository;
 import devJapb.Ecommerce.api.repository.StoresRepository;
 import devJapb.Ecommerce.api.repository.UsuarioRepository;
 import devJapb.Ecommerce.api.utils.JwtService;
@@ -31,6 +34,7 @@ public class AppService {
     private StoresRepository storesRepository;
     private UsuarioRepository  usuarioRepository;
     private JwtService jwtService;
+    private PaymentMethodRepository paymentMethodRepository;
 
     public List<AppCategorysResponse> findAllCategorys()throws Exception{
         try {
@@ -108,6 +112,25 @@ public class AppService {
             }
         } catch (Exception e) {
             throw new CustomException("Não foi possível editar seus dados");
+        }
+    }
+
+
+    public List<AppPaymentMethodResponse> findAllPaymentMethod()throws Exception{
+        try {
+            List<AppPaymentMethodResponse> response = new ArrayList<>();
+            List<PaymentMethod> paymentMethodList = paymentMethodRepository.findAll();
+            if (paymentMethodList.isEmpty()){
+                return new ArrayList<>();
+            }
+            return paymentMethodList.stream().map(paymentMethod -> new AppPaymentMethodResponse(
+                    paymentMethod.getId(),
+                    paymentMethod.getNome().getDescricao(),
+                    paymentMethod.getDescription(),
+                    paymentMethod.getAtive()
+            )).collect(Collectors.toList());
+        }catch (Exception e){
+            throw new CustomException("Erro ao buscar metodos de pagamento");
         }
     }
 }
