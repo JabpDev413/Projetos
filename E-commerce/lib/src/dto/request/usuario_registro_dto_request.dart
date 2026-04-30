@@ -11,6 +11,8 @@ class UsuarioRegistroDtoRequest {
   final String nomeLoja;
   final String endereco;
   final String telefone;
+  final bool alertEmail;
+  final bool alertPushNotification;
   UsuarioRegistroDtoRequest({
     required this.name,
     required this.role,
@@ -21,6 +23,8 @@ class UsuarioRegistroDtoRequest {
     required this.nomeLoja,
     required this.endereco,
     required this.telefone,
+    required this.alertEmail,
+    required this.alertPushNotification,
   });
 
   UsuarioRegistroDtoRequest copyWith({
@@ -33,6 +37,8 @@ class UsuarioRegistroDtoRequest {
     String? nomeLoja,
     String? endereco,
     String? telefone,
+    bool? alertEmail,
+    bool? alertPushNotification,
   }) {
     return UsuarioRegistroDtoRequest(
       name: name ?? this.name,
@@ -44,6 +50,9 @@ class UsuarioRegistroDtoRequest {
       nomeLoja: nomeLoja ?? this.nomeLoja,
       endereco: endereco ?? this.endereco,
       telefone: telefone ?? this.telefone,
+      alertEmail: alertEmail ?? this.alertEmail,
+      alertPushNotification:
+          alertPushNotification ?? this.alertPushNotification,
     );
   }
 
@@ -58,6 +67,8 @@ class UsuarioRegistroDtoRequest {
       'nomeLoja': nomeLoja,
       'endereco': endereco,
       'telefone': telefone,
+      'alertEmail': alertEmail,
+      'alertPushNotification': alertPushNotification,
     };
   }
 
@@ -72,6 +83,8 @@ class UsuarioRegistroDtoRequest {
       nomeLoja: map['nomeLoja'] ?? "",
       endereco: map['endereco'] ?? "",
       telefone: map['telefone'] ?? "",
+      alertEmail: map['alertEmail'] ?? true,
+      alertPushNotification: map['alertPushNotification'] ?? true,
     );
   }
 
@@ -84,7 +97,7 @@ class UsuarioRegistroDtoRequest {
 
   @override
   String toString() {
-    return 'UsuarioRegistroDtoRequest(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxId: $taxId, nomeLoja: $nomeLoja, endereco: $endereco, telefone: $telefone)';
+    return 'UsuarioRegistroDtoRequest(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxId: $taxId, nomeLoja: $nomeLoja, endereco: $endereco, telefone: $telefone, alertEmail: $alertEmail, alertPushNotification: $alertPushNotification)';
   }
 
   @override
@@ -99,7 +112,9 @@ class UsuarioRegistroDtoRequest {
         other.taxId == taxId &&
         other.nomeLoja == nomeLoja &&
         other.endereco == endereco &&
-        other.telefone == telefone;
+        other.telefone == telefone &&
+        other.alertEmail == alertEmail &&
+        other.alertPushNotification == alertPushNotification;
   }
 
   @override
@@ -112,6 +127,8 @@ class UsuarioRegistroDtoRequest {
         taxId.hashCode ^
         nomeLoja.hashCode ^
         endereco.hashCode ^
-        telefone.hashCode;
+        telefone.hashCode ^
+        alertEmail.hashCode ^
+        alertPushNotification.hashCode;
   }
 }

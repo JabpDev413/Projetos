@@ -66,14 +66,18 @@ public class AppService {
             if (usuario.getRole().name().equals("SELLER")){
                 Optional<Stores> storesOptional = storesRepository.findBySeller(usuario);
                 if (storesOptional.isPresent()){
+
                     store = storesOptional.get();
                     usuario.setName    (request.name());
                     usuario.setEmail   (request.email());
                     usuario.setEndereco(request.endereco());
                     usuario.setTelefone(request.telefone());
                     store.setNomeLoja  (request.nomeLoja());
+                    store.setAlertEmail(request.alertEmail());
+                    store.setAlertPushNotification(request.alertPushNotification());
                     Usuario response = usuarioRepository.save(usuario);
                     Stores storesResponse = storesRepository.save(store);
+                    System.err.println("entrou: " + storesResponse.getAlertEmail() + " - " + storesResponse.getAlertPushNotification());
                     return ResponseEntity.ok(
                             new UserTokenDtoResponse(
                                     response.getName(),
@@ -85,12 +89,15 @@ public class AppService {
                                     storesResponse.getNomeLoja(),
                                     storesResponse.getAtive(),
                                     response.getEndereco(),
-                                    response.getTelefone()
+                                    response.getTelefone(),
+                                    storesResponse.getAlertEmail(),
+                                    storesResponse.getAlertPushNotification()
                             ));
                 }else{
                     throw new CustomException("Erro ao editar seu dados.\nLoja não encontrada");
                 }
             }else{
+
                 usuario.setName    (request.name());
                 usuario.setEmail   (request.email());
                 usuario.setEndereco(request.endereco());
@@ -107,10 +114,13 @@ public class AppService {
                                 "",
                                 true,
                                 response.getEndereco(),
-                                response.getTelefone()
+                                response.getTelefone(),
+                                true,
+                                true
                         ));
             }
         } catch (Exception e) {
+            System.err.println(e.getMessage());
             throw new CustomException("Não foi possível editar seus dados");
         }
     }

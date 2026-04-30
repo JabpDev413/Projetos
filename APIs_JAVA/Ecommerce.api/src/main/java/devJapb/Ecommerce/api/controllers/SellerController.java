@@ -3,6 +3,8 @@ package devJapb.Ecommerce.api.controllers;
 
 import devJapb.Ecommerce.api.dto.request.SellerAddProductRequest;
 import devJapb.Ecommerce.api.dto.responses.AppPaymentMethodResponse;
+import devJapb.Ecommerce.api.dto.responses.SellerDashboardResponse;
+import devJapb.Ecommerce.api.dto.responses.SellerOrderResponse;
 import devJapb.Ecommerce.api.dto.responses.SellerProductResponse;
 import devJapb.Ecommerce.api.entity.Usuario;
 import devJapb.Ecommerce.api.exceptions.CustomException;
@@ -61,6 +63,24 @@ public class SellerController {
         try {
             return sellerService.ativePaymentMethod(id,ative);
         }catch (Exception e){
+            throw new CustomException(e.getMessage());
+        }
+    }
+
+    @GetMapping("/findStoreDashboard")
+    public SellerDashboardResponse findStoreDashboard(@RequestParam Integer dias)throws Exception{
+        try {
+            return sellerService.getStoreDashboard(dias);
+        }catch (Exception e){
+            throw new CustomException(e.getMessage());
+        }
+    }
+
+    @GetMapping("/findOrdersSeller")
+    public List<SellerOrderResponse> findOrdersSeller()throws Exception{
+        try {
+            return sellerService.findOrdersSeller();
+        } catch (Exception e) {
             throw new CustomException(e.getMessage());
         }
     }

@@ -62,7 +62,9 @@ public class AuthService {
                     stores.getNomeLoja(),
                     stores.getAtive(),
                     usuario.getEndereco(),
-                    usuario.getTelefone()
+                    usuario.getTelefone(),
+                    stores.getAlertEmail(),
+                    stores.getAlertPushNotification()
             ));
         } catch (Exception e) {
             throw new CustomException("Error ao realizar login");
@@ -93,6 +95,8 @@ public class AuthService {
                         .documentId(request.taxId())
                         .balance(0.0)
                         .ative(true)
+                        .alertEmail(true)
+                        .alertPushNotification(true)
                         .build();
                 Stores responseStore = storesRepository.save(stores);
                 return ResponseEntity.ok(
@@ -106,7 +110,9 @@ public class AuthService {
                                 responseStore.getNomeLoja(),
                                 responseStore.getAtive(),
                                 response.getEndereco(),
-                                response.getTelefone()
+                                response.getTelefone(),
+                                responseStore.getAlertEmail(),
+                                responseStore.getAlertPushNotification()
                         ));
             }else{
                 throw new CustomException("Não foi possível realizar seu cadastro\nTente novamente");

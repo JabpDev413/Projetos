@@ -40,6 +40,8 @@ class _HomeSellerPageState
     ativeStore: false,
     endereco: '',
     telefone: '',
+    alertEmail: true,
+    alertPushNotification: true,
   );
   CategoriasModel categoriasModel = CategoriasModel(
     id: 0,
@@ -48,7 +50,7 @@ class _HomeSellerPageState
   );
 
   bool value = true;
-  int _currentIndex = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -125,39 +127,50 @@ class _HomeSellerPageState
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: NavigationBar(
-          selectedIndex: _currentIndex,
-          onDestinationSelected: onTap,
+      bottomNavigationBar: Consumer<AuthProvider>(
+        builder: (context, nav, child) {
+          return SafeArea(
+            child: NavigationBar(
+              selectedIndex: nav.indiceAtual,
+              onDestinationSelected: onTap,
 
-          destinations: [
-            NavigationDestination(
-              icon: Icon(Icons.grid_view_outlined, size: 20),
-              selectedIcon: Icon(Icons.grid_view_rounded, size: 20),
-              label: 'Dashboard',
-              tooltip: 'Dashboard',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.inventory_2_outlined, size: 20),
-              selectedIcon: Icon(Icons.inventory_2_rounded, size: 20),
-              label: 'Produtos',
-            ),
+              destinations: [
+                NavigationDestination(
+                  icon: Icon(Icons.grid_view_outlined, size: 20),
+                  selectedIcon: Icon(Icons.grid_view_rounded, size: 20),
+                  label: 'Dashboard',
+                  tooltip: 'Dashboard',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.inventory_2_outlined, size: 20),
+                  selectedIcon: Icon(Icons.inventory_2_rounded, size: 20),
+                  label: 'Produtos',
+                ),
 
-            NavigationDestination(
-              icon: Icon(Icons.bar_chart_outlined, size: 20),
-              selectedIcon: Icon(Icons.stacked_bar_chart_outlined, size: 20),
-              label: 'Pedidos',
+                NavigationDestination(
+                  icon: Icon(Icons.bar_chart_outlined, size: 20),
+                  selectedIcon: Icon(
+                    Icons.stacked_bar_chart_outlined,
+                    size: 20,
+                  ),
+                  label: 'Pedidos',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.settings_outlined, size: 20),
+                  selectedIcon: Icon(Icons.settings, size: 20),
+                  label: 'Config.',
+                  tooltip: 'Configurações',
+                ),
+              ],
             ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined, size: 20),
-              selectedIcon: Icon(Icons.settings, size: 20),
-              label: 'Config.',
-              tooltip: 'Configurações',
-            ),
-          ],
-        ),
+          );
+        },
       ),
-      body: SafeArea(child: _buildPage(_currentIndex)),
+      body: Consumer<AuthProvider>(
+        builder: (context, nav, child) {
+          return SafeArea(child: _buildPage(nav.indiceAtual));
+        },
+      ),
     );
   }
 
@@ -175,6 +188,8 @@ class _HomeSellerPageState
           nameStore: '',
           endereco: '',
           telefone: '',
+          alertEmail: true,
+          alertPushNotification: true,
         );
     if (usuarioModel.name.isEmpty) {
       return "";
@@ -209,9 +224,12 @@ class _HomeSellerPageState
   }
 
   void onTap(int index) {
-    if (_currentIndex == index) return;
+    if (Provider.of<AuthProvider>(context, listen: false).indiceAtual ==
+        index) {
+      return;
+    }
     setState(() {
-      _currentIndex = index;
+      Provider.of<AuthProvider>(context, listen: false).mudarAba(index);
     });
   }
 }

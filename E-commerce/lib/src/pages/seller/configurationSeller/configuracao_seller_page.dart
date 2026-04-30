@@ -28,20 +28,20 @@ class ConfiguracaoSellerPage extends StatefulWidget {
 
 class _ConfiguracaoSellerPageState
     extends BaseState<ConfiguracaoSellerPage, ConfiguracaoSellerController> {
-  bool isNotificacaoAtiva = true;
-  bool isNotificacaoEmial = true;
   String versao = '';
   final campoController = TextEditingController();
   Uint8List? fotoSelecionada;
   String? fotoBase64;
   late String fotoAtual;
   final ImagePicker _picker = ImagePicker();
+  late UsuarioModel usuario;
 
   @override
   void initState() {
     super.initState();
     fotoAtual =
         Provider.of<AuthProvider>(context, listen: false).usuario?.avatar ?? "";
+    usuario = Provider.of<AuthProvider>(context, listen: false).usuario!;
     buscaVersao();
   }
 
@@ -87,16 +87,61 @@ class _ConfiguracaoSellerPageState
     if (kIsWeb) {
       return SingleChildScrollView(
         child: WidgetCofigaracaoWeb(
-          isNotificacaoAtiva: isNotificacaoAtiva,
-          onChangedNotificacao: (value) {
+          isNotificacaoAtiva: usuario.alertPushNotification,
+          onChangedNotificacao: (value) async {
+            UsuarioRegistroDtoRequest body = UsuarioRegistroDtoRequest(
+              name: usuario.name,
+              role: usuario.role == 'CUSTOMER' ? true : false,
+              avatar: "",
+              email: usuario.email,
+              password: '',
+              taxId: usuario.taxId,
+              nomeLoja: usuario.nameStore,
+              endereco: usuario.endereco,
+              telefone: usuario.telefone,
+              alertEmail: usuario.alertEmail,
+              alertPushNotification: usuario.alertPushNotification,
+            );
+            body = body.copyWith(alertPushNotification: value);
+
+            await controller.editUsuario(body, context);
+            final authProvider = Provider.of<AuthProvider>(
+              context,
+              listen: false,
+            );
+
             setState(() {
-              isNotificacaoAtiva = value;
+              // Atualiza a variável local com o novo estado do provider
+              usuario = authProvider.usuario!;
             });
           },
-          isNotificacaoEmial: isNotificacaoEmial,
-          onChangedNotificacaoEmail: (value) {
+          isNotificacaoEmial: usuario.alertEmail,
+
+          onChangedNotificacaoEmail: (value) async {
+            UsuarioRegistroDtoRequest body = UsuarioRegistroDtoRequest(
+              name: usuario.name,
+              role: usuario.role == 'CUSTOMER' ? true : false,
+              avatar: "",
+              email: usuario.email,
+              password: '',
+              taxId: usuario.taxId,
+              nomeLoja: usuario.nameStore,
+              endereco: usuario.endereco,
+              telefone: usuario.telefone,
+              alertEmail: usuario.alertEmail,
+              alertPushNotification: usuario.alertPushNotification,
+            );
+            body = body.copyWith(alertEmail: value);
+
+            await controller.editUsuario(body, context);
+            final authProvider = Provider.of<AuthProvider>(
+              context,
+              listen: false,
+            );
+
             setState(() {
-              isNotificacaoEmial = value;
+              // Atualiza a variável local com o novo estado do provider
+              usuario = authProvider.usuario!;
             });
           },
           versao: versao,
@@ -111,6 +156,24 @@ class _ConfiguracaoSellerPageState
                 fotoSelecionada = response; // para exibir na tela
                 fotoBase64 = base64Encode(response); // para enviar para a API
               });
+
+              UsuarioRegistroDtoRequest body = UsuarioRegistroDtoRequest(
+                name: usuario.name,
+                role: usuario.role == 'CUSTOMER' ? true : false,
+                avatar: usuario.avatar,
+                email: usuario.email,
+                password: '',
+                taxId: usuario.taxId,
+                nomeLoja: usuario.nameStore,
+                endereco: usuario.endereco,
+                telefone: usuario.telefone,
+                alertEmail: usuario.alertEmail,
+                alertPushNotification: usuario.alertPushNotification,
+              );
+              body = body.copyWith(avatar: fotoBase64);
+
+              await controller.editUsuario(body, context);
+              setState(() {});
             }
           },
           fotoAtual: fotoAtual,
@@ -122,16 +185,60 @@ class _ConfiguracaoSellerPageState
     // 3. Se for Android ou outros (Mobile/Tablet)
     return SingleChildScrollView(
       child: WidgetConfiguracaoAndroid(
-        isNotificacaoAtiva: isNotificacaoAtiva,
-        onChangedNotificacao: (value) {
+        isNotificacaoAtiva: usuario.alertPushNotification,
+        onChangedNotificacao: (value) async {
+          UsuarioRegistroDtoRequest body = UsuarioRegistroDtoRequest(
+            name: usuario.name,
+            role: usuario.role == 'CUSTOMER' ? true : false,
+            avatar: "",
+            email: usuario.email,
+            password: '',
+            taxId: usuario.taxId,
+            nomeLoja: usuario.nameStore,
+            endereco: usuario.endereco,
+            telefone: usuario.telefone,
+            alertEmail: usuario.alertEmail,
+            alertPushNotification: usuario.alertPushNotification,
+          );
+          body = body.copyWith(alertPushNotification: value);
+
+          await controller.editUsuario(body, context);
+          final authProvider = Provider.of<AuthProvider>(
+            context,
+            listen: false,
+          );
+
           setState(() {
-            isNotificacaoAtiva = value;
+            // Atualiza a variável local com o novo estado do provider
+            usuario = authProvider.usuario!;
           });
         },
-        isNotificacaoEmial: isNotificacaoEmial,
-        onChangedNotificacaoEmail: (value) {
+        isNotificacaoEmial: usuario.alertEmail,
+        onChangedNotificacaoEmail: (value) async {
+          UsuarioRegistroDtoRequest body = UsuarioRegistroDtoRequest(
+            name: usuario.name,
+            role: usuario.role == 'CUSTOMER' ? true : false,
+            avatar: "",
+            email: usuario.email,
+            password: '',
+            taxId: usuario.taxId,
+            nomeLoja: usuario.nameStore,
+            endereco: usuario.endereco,
+            telefone: usuario.telefone,
+            alertEmail: usuario.alertEmail,
+            alertPushNotification: usuario.alertPushNotification,
+          );
+          body = body.copyWith(alertEmail: value);
+
+          await controller.editUsuario(body, context);
+          final authProvider = Provider.of<AuthProvider>(
+            context,
+            listen: false,
+          );
+
           setState(() {
-            isNotificacaoEmial = value;
+            // Atualiza a variável local com o novo estado do provider
+            usuario = authProvider.usuario!;
           });
         },
         versao: versao,
@@ -146,10 +253,6 @@ class _ConfiguracaoSellerPageState
               fotoSelecionada = response; // para exibir na tela
               fotoBase64 = base64Encode(response); // para enviar para a API
             });
-            UsuarioModel usuario = Provider.of<AuthProvider>(
-              context,
-              listen: false,
-            ).usuario!;
             UsuarioRegistroDtoRequest body = UsuarioRegistroDtoRequest(
               name: usuario.name,
               role: usuario.role == 'CUSTOMER' ? true : false,
@@ -160,6 +263,8 @@ class _ConfiguracaoSellerPageState
               nomeLoja: usuario.nameStore,
               endereco: usuario.endereco,
               telefone: usuario.telefone,
+              alertEmail: usuario.alertEmail,
+              alertPushNotification: usuario.alertPushNotification,
             );
             body = body.copyWith(avatar: fotoBase64);
 
@@ -229,20 +334,18 @@ class _ConfiguracaoSellerPageState
       showError("O campo não pode ser vazio!", _getAlignment());
       return;
     }
-    UsuarioModel usuario = Provider.of<AuthProvider>(
-      context,
-      listen: false,
-    ).usuario!;
     UsuarioRegistroDtoRequest body = UsuarioRegistroDtoRequest(
       name: usuario.name,
       role: usuario.role == 'CUSTOMER' ? true : false,
-      avatar: usuario.avatar,
+      avatar: "",
       email: usuario.email,
       password: '',
       taxId: usuario.taxId,
       nomeLoja: usuario.nameStore,
       endereco: usuario.endereco,
       telefone: usuario.telefone,
+      alertEmail: usuario.alertEmail,
+      alertPushNotification: usuario.alertPushNotification,
     );
     switch (id) {
       case 'nameStore':

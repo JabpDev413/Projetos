@@ -15,6 +15,8 @@ class UserTokenDtoResponse {
   final bool ativeStore;
   final String endereco;
   final String telefone;
+  final bool alertEmail;
+  final bool alertPushNotification;
 
   UserTokenDtoResponse({
     required this.name,
@@ -27,6 +29,8 @@ class UserTokenDtoResponse {
     required this.ativeStore,
     required this.endereco,
     required this.telefone,
+    required this.alertEmail,
+    required this.alertPushNotification,
   });
 
   UserTokenDtoResponse copyWith({
@@ -40,6 +44,8 @@ class UserTokenDtoResponse {
     bool? ativeStore,
     String? endereco,
     String? telefone,
+    bool? alertEmail,
+    bool? alertPushNotification,
   }) {
     return UserTokenDtoResponse(
       name: name ?? this.name,
@@ -52,6 +58,9 @@ class UserTokenDtoResponse {
       ativeStore: ativeStore ?? this.ativeStore,
       endereco: endereco ?? this.endereco,
       telefone: telefone ?? this.telefone,
+      alertEmail: alertEmail ?? this.alertEmail,
+      alertPushNotification:
+          alertPushNotification ?? this.alertPushNotification,
     );
   }
 
@@ -67,6 +76,8 @@ class UserTokenDtoResponse {
       'ativeStore': ativeStore,
       'endereco': endereco,
       'telefone': telefone,
+      'alertEmail': alertEmail,
+      'alertPushNotification': alertPushNotification,
     };
   }
 
@@ -82,6 +93,8 @@ class UserTokenDtoResponse {
       ativeStore: map['ativeStore'] ?? true,
       endereco: map['endereco'] ?? "",
       telefone: map['telefone'] ?? "",
+      alertEmail: map['alertEmail'],
+      alertPushNotification: map['alertPushNotification'],
     );
   }
 
@@ -92,7 +105,7 @@ class UserTokenDtoResponse {
 
   @override
   String toString() {
-    return 'UserTokenDtoResponse(name: $name, role: $role, avatar: $avatar, email: $email, taxId: $taxId, token: $token, nameStore: $nameStore, ativeStore: $ativeStore, endereco: $endereco, telefone: $telefone)';
+    return 'UserTokenDtoResponse(name: $name, role: $role, avatar: $avatar, email: $email, taxId: $taxId, token: $token, nameStore: $nameStore, ativeStore: $ativeStore, endereco: $endereco, telefone: $telefone, alertEmail: $alertEmail, alertPushNotification: $alertPushNotification)';
   }
 
   @override
@@ -108,7 +121,9 @@ class UserTokenDtoResponse {
         other.nameStore == nameStore &&
         other.ativeStore == ativeStore &&
         other.endereco == endereco &&
-        other.telefone == telefone;
+        other.telefone == telefone &&
+        other.alertEmail == alertEmail &&
+        other.alertPushNotification == alertPushNotification;
   }
 
   @override
@@ -122,6 +137,8 @@ class UserTokenDtoResponse {
         nameStore.hashCode ^
         ativeStore.hashCode ^
         endereco.hashCode ^
-        telefone.hashCode;
+        telefone.hashCode ^
+        alertEmail.hashCode ^
+        alertPushNotification.hashCode;
   }
 }

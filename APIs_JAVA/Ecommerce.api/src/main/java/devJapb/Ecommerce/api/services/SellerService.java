@@ -2,13 +2,13 @@ package devJapb.Ecommerce.api.services;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import devJapb.Ecommerce.api.dto.request.SellerAddProductRequest;
-import devJapb.Ecommerce.api.dto.responses.AppPaymentMethodResponse;
-import devJapb.Ecommerce.api.dto.responses.SellerProductResponse;
+import devJapb.Ecommerce.api.dto.responses.*;
 import devJapb.Ecommerce.api.entity.*;
 import devJapb.Ecommerce.api.enuns.CategoriaEnum;
 import devJapb.Ecommerce.api.exceptions.CustomException;
 import devJapb.Ecommerce.api.repository.*;
 import devJapb.Ecommerce.api.utils.Utils;
+import jakarta.mail.Store;
 import jakarta.persistence.Column;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -32,6 +32,8 @@ public class SellerService {
     private StoresRepository storesRepository;
     private CategoriaRepository categoriaRepository;
     private PaymentMethodRepository paymentMethodRepository;
+    private OrderRepository orderRepository;
+    private ReviewsRepository reviewsRepository;
 
 
     @Transactional
@@ -218,6 +220,70 @@ public class SellerService {
         }catch (Exception e){
             System.err.println("Error service: " + e.getMessage());
             throw new CustomException(ative ? "Problemas habilitar o método de pagamento" : "Problemas ao desabilitar o método de pagamento");
+        }
+    }
+
+    public SellerDashboardResponse getStoreDashboard(Integer dias)throws Exception{
+        try {
+            Usuario usuario = utils.getUsuario();
+            Optional<Stores> storesOptional = storesRepository.findBySeller(usuario);
+            Stores stores = new Stores();
+            if (storesOptional.isPresent()){
+                stores = storesOptional.get();
+            }
+
+            // 2. Calcula o Alerta de Estoque (estoque <= 5)
+            Integer lowStockCount = productRepository.countLowStockByStore(stores.getId());
+
+            // 3. Calcula a Média de Avaliações
+            Double averageRating = reviewsRepository.getAverageRatingByStore(stores.getId());
+
+            // 4. Busca dados do gráfico (Vendas 7 dias)
+            List<Object[]> chartDataRaw = orderRepository.findSalesChartData(stores.getId(), dias);
+            List<SellerSalesDataDto> salesChart = chartDataRaw.stream()
+                    .map(row -> new SellerSalesDataDto((String) row[0], (Double) row[1]))
+                    .toList();
+
+            // 5. Busca pedidos recentes
+            List<Orders> recentOrdersList = orderRepository.findTop5ByStoreOrderByCreatedAtDesc(stores);
+            List<SellerRecentOrderDto> recentOrders = recentOrdersList.stream()
+                    .map(o -> new SellerRecentOrderDto(
+                            o.getOrderNumber(),
+                            o.getStatus(),
+                            o.getCustomer().getName(),
+                            o.getTotalValue()
+                    )).toList();
+
+            // 6. Retorna o DTO com os nomes dos campos batendo com o seu Dashboard
+            return new SellerDashboardResponse(
+                    stores.getBalance(),           // R$ 48.290 (seu campo balance)
+                    orderRepository.countActiveOrders(stores.getId()), // Pedidos ativos
+                    lowStockCount,                // 7 (Calculado agora)
+                    averageRating != null ? averageRating : 0.0, // 4.8 (Calculado agora)
+                    salesChart,
+                    recentOrders
+            );
+        }catch (Exception e){
+            System.err.println(e.getMessage() + " - " + e.getLocalizedMessage());
+            throw new CustomException("Não foi possível buscar seu historico");
+        }
+    }
+
+    public List<SellerOrderResponse> findOrdersSeller()throws Exception{
+        try {
+            Usuario usuario = utils.getUsuario();
+            Optional<Stores> storesOptional = storesRepository.findBySeller(usuario);
+            Stores stores = new Stores();
+            if (storesOptional.isPresent()){
+                stores = storesOptional.get();
+            }else{
+                throw new CustomException("Loja não encontrada");
+            }
+
+            return  orderRepository.findOrdersSeller(stores.getId());
+        }catch (Exception e){
+            System.err.println(e.getMessage() + " - " + e.getLocalizedMessage());
+            throw new CustomException("Não foi possível buscar as ordens");
         }
     }
 }

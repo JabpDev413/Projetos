@@ -250,6 +250,8 @@ class _RegisterPageState extends BaseState<RegisterPage, RegisterController> {
         role: isCliente,
         endereco: '',
         telefone: '',
+        alertEmail: true,
+        alertPushNotification: true,
       );
       await controller.register(body);
     }

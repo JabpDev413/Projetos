@@ -2,61 +2,67 @@
 
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
+import 'package:ecommerce/src/dto/response/seller_recent_order_response.dart';
+import 'package:ecommerce/src/dto/response/seller_sales_data_response.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-class WidgetDashboardMobile extends StatefulWidget {
-  const WidgetDashboardMobile({super.key});
+class WidgetDashboardMobile extends StatelessWidget {
+  final List<SellerSalesDataResponse> salesDataDto;
+  final List<SellerRecentOrderResponse> recentOrderDto;
+  final String filtroSelecionado;
+  final void Function(String?)? onChangedFiltro;
+  final void Function()? onPressedVerPedidos;
+  const WidgetDashboardMobile({
+    super.key,
+    required this.salesDataDto,
+    required this.recentOrderDto,
+    required this.filtroSelecionado,
+    this.onChangedFiltro,
+    this.onPressedVerPedidos,
+  });
 
-  @override
-  State<WidgetDashboardMobile> createState() => _WidgetDashboardMobileState();
-}
-
-class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
-  // BACKEND: Este valor deve ser enviado para sua API para filtrar a busca (SQL: WHERE data > ...)
-  String filtroSelecionado = 'Semanal';
-
-  // Função que abre o seletor de filtro padrão para Mobile (Bottom Sheet)
-  void _abrirSeletorFiltro() {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 20),
-          color: ThemeSistema().temaSistema(context)
-              ? CustomColors.backgroundColor.withOpacity(0.8)
-              : CustomColors.backgroundWidgetColor.withOpacity(0.3),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: ['Semanal', '15 dias', 'Mensal'].map((opcao) {
-              return ListTile(
-                title: Text(
-                  opcao,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: filtroSelecionado == opcao
-                        ? CustomColors.primaryColor
-                        : CustomColors.backgroundWidgetColor.withOpacity(0.4),
-                    fontWeight: filtroSelecionado == opcao
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                  ),
-                ),
-                onTap: () {
-                  setState(() => filtroSelecionado = opcao);
-                  Navigator.pop(context);
-                  // BACKEND: dashboardController.carregarDados(filtroSelecionado);
-                },
-              );
-            }).toList(),
-          ),
-        );
-      },
-    );
-  }
+  // // Função que abre o seletor de filtro padrão para Mobile (Bottom Sheet)
+  // void _abrirSeletorFiltro(BuildContext context) {
+  //   showModalBottomSheet(
+  //     context: context,
+  //     shape: const RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  //     ),
+  //     builder: (context) {
+  //       return Container(
+  //         padding: const EdgeInsets.symmetric(vertical: 20),
+  //         color: ThemeSistema().temaSistema(context)
+  //             ? CustomColors.backgroundColor.withOpacity(0.8)
+  //             : CustomColors.backgroundWidgetColor.withOpacity(0.3),
+  //         child: Column(
+  //           mainAxisSize: MainAxisSize.min,
+  //           children: ['Semanal', '15 dias', 'Mensal'].map((opcao) {
+  //             return ListTile(
+  //               title: Text(
+  //                 opcao,
+  //                 textAlign: TextAlign.center,
+  //                 style: TextStyle(
+  //                   color: filtroSelecionado == opcao
+  //                       ? CustomColors.primaryColor
+  //                       : CustomColors.backgroundWidgetColor.withOpacity(0.4),
+  //                   fontWeight: filtroSelecionado == opcao
+  //                       ? FontWeight.bold
+  //                       : FontWeight.normal,
+  //                 ),
+  //               ),
+  //               onTap: () {
+  //                 setState(() => filtroSelecionado = opcao);
+  //                 Navigator.pop(context);
+  //                 // BACKEND: dashboardController.carregarDados(filtroSelecionado);
+  //               },
+  //             );
+  //           }).toList(),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -73,12 +79,43 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
                 "Desempenho",
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
-              ActionChip(
-                label: Text(filtroSelecionado),
-                avatar: const Icon(Icons.filter_list, size: 16),
-                onPressed: _abrirSeletorFiltro,
-                backgroundColor: CustomColors.backgroundWidgetColor.withOpacity(
-                  0.1,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: !ThemeSistema().temaSistema(context)
+                      ? CustomColors.backgroundWidgetColor.withOpacity(0.9)
+                      : CustomColors.backgroundColor.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: filtroSelecionado,
+                    icon: Icon(
+                      Icons.keyboard_arrow_down,
+                      color: ThemeSistema().temaSistema(context)
+                          ? CustomColors.primaryColor
+                          : CustomColors.backgroundColor,
+                    ),
+                    items: ['Semanal', '15 dias', 'Mensal'].map((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(
+                          value,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: !ThemeSistema().temaSistema(context)
+                                ? CustomColors.screenColor
+                                : CustomColors.primaryColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: onChangedFiltro,
+                    dropdownColor: !ThemeSistema().temaSistema(context)
+                        ? CustomColors.backgroundWidgetColor.withOpacity(0.9)
+                        : CustomColors.backgroundColor.withOpacity(0.6),
+                  ),
                 ),
               ),
             ],
@@ -87,6 +124,7 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
 
           // --- CARD DO GRÁFICO ---
           _buildCard(
+            context: context,
             child: Column(
               children: [
                 Align(
@@ -101,7 +139,7 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                SizedBox(height: 260, child: _buildSalesChart()),
+                SizedBox(height: 260, child: _buildSalesChart(context)),
               ],
             ),
           ),
@@ -114,30 +152,26 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
           ),
           const SizedBox(height: 12),
           _buildCard(
+            context: context,
             child: Column(
               // BACKEND: Aqui você faria um .map() na sua lista vinda da Ecommerce.api
               children: [
-                _buildOrderItem(
-                  "#ORD-7821",
-                  "Maria Silva",
-                  "Pendente",
-                  "R\$ 249,90",
-                  Colors.grey,
-                ),
-                _buildOrderItem(
-                  "#ORD-7820",
-                  "João Santos",
-                  "Enviado",
-                  "R\$ 89,90",
-                  Colors.purpleAccent,
-                ),
-                _buildOrderItem(
-                  "#ORD-7819",
-                  "Ana Costa",
-                  "Entregue",
-                  "R\$ 459,00",
-                  Colors.green,
-                ),
+                ...recentOrderDto.map((order) {
+                  return _buildOrderItem(
+                    "#${order.orderNumber}",
+                    order.customerName,
+                    order.status,
+                    "R\$ ${order.value.toStringAsFixed(2)}",
+                    order.status == "PENDENTE"
+                        ? Colors.grey
+                        : order.status == "COMPLETADO"
+                        ? Colors.green
+                        : order.status == "CANCELADO"
+                        ? Colors.red
+                        : Colors.purpleAccent,
+                    context,
+                  );
+                }),
               ],
             ),
           ),
@@ -146,7 +180,8 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
     );
   }
 
-  Widget _buildSalesChart() {
+  Widget _buildSalesChart(BuildContext context) {
+    List<FlSpot> spots = _getSpots();
     return LineChart(
       LineChartData(
         lineTouchData: LineTouchData(
@@ -173,20 +208,23 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
         ),
         gridData: FlGridData(
           show: true,
+          drawVerticalLine: false,
         ), // Mobile fica mais limpo sem as grades
         titlesData: FlTitlesData(
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
               interval: 1, // Impede repetição de nomes
+              reservedSize: 40,
               getTitlesWidget: (value, meta) {
-                // BACKEND: Sua API deve retornar uma lista onde 0=Seg, 1=Ter...
-                const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-                if (value < 0 || value >= days.length) return const SizedBox();
+                int index = value.toInt();
+                if (index < 0 || index >= salesDataDto.length) {
+                  return const SizedBox.shrink();
+                }
                 return SideTitleWidget(
                   meta: meta,
                   child: Text(
-                    days[value.toInt()],
+                    salesDataDto[index].day,
                     style: TextStyle(
                       fontSize: 12,
                       color: ThemeSistema().temaSistema(context)
@@ -198,8 +236,18 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
               },
             ),
           ),
-          leftTitles: const AxisTitles(
-            sideTitles: SideTitles(showTitles: true, reservedSize: 50),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 40,
+              // interval: 1000,
+              getTitlesWidget: (value, meta) {
+                return Text(
+                  value.toInt().toString(),
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                );
+              },
+            ),
           ),
           topTitles: const AxisTitles(
             sideTitles: SideTitles(showTitles: false),
@@ -212,16 +260,7 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
 
         lineBarsData: [
           LineChartBarData(
-            // BACKEND: spots deve ser preenchido com List<FlSpot> (x=índice, y=valor)
-            spots: const [
-              FlSpot(0, 1200),
-              FlSpot(1, 1900),
-              FlSpot(2, 1500),
-              FlSpot(3, 2200),
-              FlSpot(4, 2800),
-              FlSpot(5, 2400),
-              FlSpot(6, 3200),
-            ],
+            spots: spots,
             isCurved: true,
             color: !ThemeSistema().temaSistema(context)
                 ? CustomColors.primaryColor
@@ -240,7 +279,7 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
 
   // --- WIDGETS DE ESTILO ---
 
-  Widget _buildCard({required Widget child}) {
+  Widget _buildCard({required Widget child, required BuildContext context}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -267,6 +306,7 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
     String status,
     String valor,
     Color color,
+    BuildContext context,
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -316,5 +356,33 @@ class _WidgetDashboardMobileState extends State<WidgetDashboardMobile> {
         ],
       ),
     );
+  }
+
+  List<FlSpot> _getSpots() {
+    // Mapeamento para garantir a ordem correta no eixo X
+    final dayMap = {
+      'Seg': 0.0,
+      'Ter': 1.0,
+      'Qua': 2.0,
+      'Qui': 3.0,
+      'Sex': 4.0,
+      'Sab': 5.0,
+      'Sáb': 5.0,
+      'Dom': 6.0,
+    };
+
+    // Supondo que 'widget.salesDataDto' é onde chegam os dados da API
+    return salesDataDto.asMap().entries.map((entry) {
+      int index = entry.key;
+      var data = entry.value;
+
+      // Se for semanal (7 dias), usamos o mapa de dias.
+      // Se for mensal, usamos o próprio índice da lista como X.
+      double xValue = filtroSelecionado == 'Semanal'
+          ? (dayMap[data.day] ?? index.toDouble())
+          : index.toDouble();
+
+      return FlSpot(xValue, data.value);
+    }).toList();
   }
 }

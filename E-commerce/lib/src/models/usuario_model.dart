@@ -12,6 +12,8 @@ class UsuarioModel {
   final bool ativeStore;
   final String endereco;
   final String telefone;
+  final bool alertEmail;
+  final bool alertPushNotification;
   UsuarioModel({
     required this.name,
     required this.role,
@@ -23,6 +25,8 @@ class UsuarioModel {
     required this.ativeStore,
     required this.endereco,
     required this.telefone,
+    required this.alertEmail,
+    required this.alertPushNotification,
   });
 
   UsuarioModel copyWith({
@@ -36,6 +40,8 @@ class UsuarioModel {
     bool? ativeStore,
     String? endereco,
     String? telefone,
+    bool? alertEmail,
+    bool? alertPushNotification,
   }) {
     return UsuarioModel(
       name: name ?? this.name,
@@ -48,6 +54,9 @@ class UsuarioModel {
       ativeStore: ativeStore ?? this.ativeStore,
       endereco: endereco ?? this.endereco,
       telefone: telefone ?? this.telefone,
+      alertEmail: alertEmail ?? this.alertEmail,
+      alertPushNotification:
+          alertPushNotification ?? this.alertPushNotification,
     );
   }
 
@@ -63,6 +72,8 @@ class UsuarioModel {
       'ativeStore': ativeStore,
       'endereco': endereco,
       'telefone': telefone,
+      'alertEmail': alertEmail,
+      'alertPushNotification': alertPushNotification,
     };
   }
 
@@ -78,6 +89,8 @@ class UsuarioModel {
       ativeStore: map['ativeStore'] ?? false,
       endereco: map['endereco'] ?? "",
       telefone: map['telefone'] ?? "",
+      alertEmail: map['alertEmail'] ?? true,
+      alertPushNotification: map['alertPushNotification'] ?? true,
     );
   }
 
@@ -88,7 +101,7 @@ class UsuarioModel {
 
   @override
   String toString() {
-    return 'UsuarioModel(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxId: $taxId, nameStore: $nameStore, ativeStore: $ativeStore, endereco: $endereco, telefone: $telefone)';
+    return 'UsuarioModel(name: $name, role: $role, avatar: $avatar, email: $email, password: $password, taxId: $taxId, nameStore: $nameStore, ativeStore: $ativeStore, endereco: $endereco, telefone: $telefone, alertEmail: $alertEmail, alertPushNotification: $alertPushNotification)';
   }
 
   @override
@@ -104,7 +117,9 @@ class UsuarioModel {
         other.nameStore == nameStore &&
         other.ativeStore == ativeStore &&
         other.endereco == endereco &&
-        other.telefone == telefone;
+        other.telefone == telefone &&
+        other.alertEmail == alertEmail &&
+        other.alertPushNotification == alertPushNotification;
   }
 
   @override
@@ -118,6 +133,8 @@ class UsuarioModel {
         nameStore.hashCode ^
         ativeStore.hashCode ^
         endereco.hashCode ^
-        telefone.hashCode;
+        telefone.hashCode ^
+        alertEmail.hashCode ^
+        alertPushNotification.hashCode;
   }
 }

@@ -14,6 +14,8 @@ public record UsuarioRegistroDtoRequest(
         String taxId,
         String nomeLoja,
         String endereco,
-        String telefone
+        String telefone,
+        Boolean alertEmail,
+        Boolean alertPushNotification
 ) {
 }

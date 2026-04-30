@@ -45,4 +45,8 @@ public interface ProductRepository extends JpaRepository<Products,Long> {
             GROUP BY p.id, pp.id
             """,nativeQuery = true)
     List<SellerProductResponse> findAllProducts(Long store);
+
+
+    @Query(value = "SELECT COUNT(p) FROM product_eco p WHERE p.store = :store AND p.stock <= 5",nativeQuery = true)
+    Integer countLowStockByStore(Long store);
 }

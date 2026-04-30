@@ -1,6 +1,5 @@
 // ignore_for_file: deprecated_member_use
 
-import 'dart:developer';
 import 'dart:typed_data';
 
 import 'package:ecommerce/core/router/rotas.dart';

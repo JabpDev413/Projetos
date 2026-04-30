@@ -15,6 +15,8 @@ public record UserTokenDtoResponse(
         String nameStore,
         Boolean ativeStore,
         String endereco,
-        String telefone
+        String telefone,
+        Boolean alertEmail,
+        Boolean alertPushNotification
 ) {
 }

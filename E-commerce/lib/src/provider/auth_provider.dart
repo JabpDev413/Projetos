@@ -14,6 +14,7 @@ class AuthProvider extends ChangeNotifier {
   List<CategoriasModel>? _categoria;
   RoleEnum? _role;
   bool _isAuthenticated = false;
+  int _indiceAtual = 0;
 
   AuthProvider({required SharedPreferences sharedPreferences})
     : _sharedPreferences = sharedPreferences {
@@ -51,6 +52,7 @@ class AuthProvider extends ChangeNotifier {
   RoleEnum? get role => _role;
   bool get isAuthenticated => _isAuthenticated;
   List<CategoriasModel>? get categoria => _categoria;
+  int get indiceAtual => _indiceAtual;
 
   Future<void> setAuthData({required UserTokenDtoResponse usuario}) async {
     if (usuario.token.isNotEmpty) {
@@ -67,6 +69,8 @@ class AuthProvider extends ChangeNotifier {
         nameStore: usuario.nameStore,
         endereco: usuario.endereco,
         telefone: usuario.telefone,
+        alertEmail: usuario.alertEmail,
+        alertPushNotification: usuario.alertPushNotification,
       );
       _isAuthenticated = true;
 
@@ -103,5 +107,10 @@ class AuthProvider extends ChangeNotifier {
       categoria.first.toJson(),
     );
     notifyListeners();
+  }
+
+  void mudarAba(int novoIndice) {
+    _indiceAtual = novoIndice;
+    notifyListeners(); // Isso faz a Home reconstruir
   }
 }

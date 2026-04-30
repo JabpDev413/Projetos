@@ -35,6 +35,12 @@ public class Stores {
     @Column(name = "ative")
     private Boolean ative;
 
+    @Column(name = "alert_email")
+    private Boolean alertEmail;
+
+    @Column(name = "alert_push_notification")
+    private Boolean alertPushNotification;
+
 
 
 }

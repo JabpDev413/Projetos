@@ -1,7 +1,11 @@
+import 'package:ecommerce/core/ui/base/base_state.dart';
+import 'package:ecommerce/src/pages/seller/pedidosSeller/pedidos_seller_controller.dart';
+import 'package:ecommerce/src/pages/seller/pedidosSeller/pedidos_seller_state.dart';
 import 'package:ecommerce/src/pages/seller/pedidosSeller/widgets/widget_pedido_seller_android.dart';
 import 'package:ecommerce/src/pages/seller/pedidosSeller/widgets/widget_pedido_seller_web.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PedidosSellerPage extends StatefulWidget {
   const PedidosSellerPage({super.key});
@@ -10,11 +14,45 @@ class PedidosSellerPage extends StatefulWidget {
   State<PedidosSellerPage> createState() => _PedidosSellerPageState();
 }
 
-class _PedidosSellerPageState extends State<PedidosSellerPage> {
+class _PedidosSellerPageState
+    extends BaseState<PedidosSellerPage, PedidosSellerController> {
   int selectedFiltro = 1;
+
+  @override
+  void onReady() async {
+    super.onReady();
+    await controller.findPedidosMethod();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return _buildPlatformLoading();
+    return BlocConsumer<PedidosSellerController, PedidosSellerState>(
+      listener: (context, state) {
+        switch (state.status) {
+          case PedidosSellerStatus.loading:
+            showLoader();
+            break;
+          case PedidosSellerStatus.failure:
+            showError(
+              state.errorMessage ?? "Erro não informado!",
+              _getAlignment(),
+            );
+            hideLoader();
+            break;
+          case PedidosSellerStatus.success:
+            hideLoader();
+            break;
+          case PedidosSellerStatus.loaded:
+            hideLoader();
+            break;
+          default:
+            hideLoader();
+        }
+      },
+      builder: (context, state) {
+        return _buildPlatformLoading();
+      },
+    );
   }
 
   Widget _buildPlatformLoading() {
@@ -49,5 +87,13 @@ class _PedidosSellerPageState extends State<PedidosSellerPage> {
     setState(() {
       selectedFiltro = filtro;
     });
+  }
+
+  Alignment _getAlignment() {
+    if (kIsWeb) {
+      return Alignment.bottomRight;
+    } else {
+      return Alignment.topRight;
+    }
   }
 }

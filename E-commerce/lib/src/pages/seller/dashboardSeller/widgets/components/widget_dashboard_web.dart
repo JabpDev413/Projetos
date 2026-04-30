@@ -2,21 +2,27 @@
 
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
+import 'package:ecommerce/src/dto/response/seller_recent_order_response.dart';
+import 'package:ecommerce/src/dto/response/seller_sales_data_response.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-class WidgetDashboard extends StatefulWidget {
+class WidgetDashboard extends StatelessWidget {
   final double? width;
-  const WidgetDashboard({super.key, this.width});
-
-  @override
-  State<WidgetDashboard> createState() => _WidgetDashboardState();
-}
-
-class _WidgetDashboardState extends State<WidgetDashboard> {
-  // Variável que armazena o filtro atual.
-  // No seu Java, use este valor para filtrar a Query SQL (ex: WHERE data > ...)
-  String filtroSelecionado = 'Semanal';
+  final List<SellerSalesDataResponse> salesDataDto;
+  final List<SellerRecentOrderResponse> recentOrderDto;
+  final String filtroSelecionado;
+  final void Function(String?)? onChangedFiltro;
+  final void Function()? onPressedVerPedidos;
+  const WidgetDashboard({
+    super.key,
+    this.width,
+    required this.salesDataDto,
+    required this.recentOrderDto,
+    required this.filtroSelecionado,
+    this.onChangedFiltro,
+    this.onPressedVerPedidos,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +30,9 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
       children: [
         // --- CARD DO GRÁFICO DE VENDAS ---
         _buildCard(
+          context: context,
           height: 350,
-          width: widget.width ?? 815,
+          width: width ?? 815,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -78,16 +85,7 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
                             ),
                           );
                         }).toList(),
-                        onChanged: (String? novoValor) {
-                          // O setState é essencial para o botão de filtro funcionar e redesenhar a tela
-                          if (novoValor != null) {
-                            setState(() {
-                              filtroSelecionado = novoValor;
-                            });
-                            // DICA: Chame aqui seu Controller para buscar os dados atualizados do banco
-                            // Ex: dashboardController.buscarVendas(filtroSelecionado);
-                          }
-                        },
+                        onChanged: onChangedFiltro,
                         dropdownColor: !ThemeSistema().temaSistema(context)
                             ? CustomColors.backgroundWidgetColor.withOpacity(
                                 0.9,
@@ -99,7 +97,7 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
                 ],
               ),
               const SizedBox(height: 30),
-              Expanded(child: _buildSalesChart()),
+              Expanded(child: _buildSalesChart(context)),
             ],
           ),
         ),
@@ -107,7 +105,8 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
 
         // --- CARD DE PEDIDOS RECENTES ---
         _buildCard(
-          width: widget.width ?? 815,
+          context: context,
+          width: width ?? 815,
           child: Column(
             children: [
               Row(
@@ -124,7 +123,7 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: onPressedVerPedidos,
                     child: const Text(
                       "Ver todos >",
                       style: TextStyle(color: Colors.blueAccent),
@@ -133,27 +132,21 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
                 ],
               ),
               // DADOS DO BANCO: Lista de objetos (PedidoDTO) contendo ID, NomeCliente, Status e Valor
-              _buildOrderItem(
-                "#ORD-7821",
-                "Maria Silva",
-                "Pendente",
-                "R\$ 249,90",
-                Colors.grey,
-              ),
-              _buildOrderItem(
-                "#ORD-7820",
-                "João Santos",
-                "Enviado",
-                "R\$ 89,90",
-                Colors.purpleAccent,
-              ),
-              _buildOrderItem(
-                "#ORD-7819",
-                "Ana Costa",
-                "Entregue",
-                "R\$ 459,00",
-                Colors.green,
-              ),
+              ...recentOrderDto.map((order) {
+                return _buildOrderItem(
+                  "#${order.orderNumber}",
+                  order.customerName,
+                  order.status,
+                  "R\$ ${order.value.toStringAsFixed(2)}",
+                  order.status == "PENDENTE"
+                      ? Colors.grey
+                      : order.status == "COMPLETADO"
+                      ? Colors.green
+                      : order.status == "CANCELADO"
+                      ? Colors.red
+                      : Colors.purpleAccent,
+                );
+              }),
             ],
           ),
         ),
@@ -161,9 +154,11 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
     );
   }
 
-  Widget _buildSalesChart() {
+  Widget _buildSalesChart(BuildContext context) {
+    List<FlSpot> spots = _getSpots();
     return LineChart(
       LineChartData(
+        // maxX: (widget.salesDataDto.length - 1).toDouble(),
         lineTouchData: LineTouchData(
           touchTooltipData: LineTouchTooltipData(
             // AJUSTE: Fundo claro para o balão de informações do gráfico
@@ -195,21 +190,46 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
           topTitles: const AxisTitles(
             sideTitles: SideTitles(showTitles: false),
           ),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 40, // Dá espaço para o número não cortar
+              interval:
+                  100, // Ajuste esse valor conforme a média das suas vendas (ex: de 50 em 50 reais)
+              getTitlesWidget: (value, meta) {
+                return Text(
+                  value.toInt().toString(),
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                );
+              },
+            ),
+          ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
               interval:
                   1, // CORREÇÃO: Garante que os nomes dos dias não se repitam
+              reservedSize: 30,
               getTitlesWidget: (value, meta) {
                 // DADOS DO BANCO: O eixo X deve corresponder aos índices 0-6 (Seg-Dom)
-                const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
                 int index = value.toInt();
-                if (index < 0 || index >= days.length) return const Text('');
+                if (index < 0 || index >= salesDataDto.length) {
+                  return const SizedBox.shrink();
+                }
+
+                // int pular = 1;
+                // if (filtroSelecionado == '15 dias') pular = 3;
+                // if (filtroSelecionado == 'Mensal') pular = 5;
+
+                // if (index % pular != 0) return const SizedBox.shrink();
 
                 return SideTitleWidget(
                   meta: meta, // Parâmetro obrigatório da versão nova
+                  space: 10,
                   child: Text(
-                    days[index],
+                    salesDataDto[index]
+                        .day, //!--------------------------------------------------------------
                     style: TextStyle(
                       color: ThemeSistema().temaSistema(context)
                           ? CustomColors.screenColor
@@ -227,15 +247,7 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
           LineChartBarData(
             // DADOS DO BANCO: Lista de FlSpot(x, y)
             // x = índice do dia (0 a 6), y = soma total de vendas do dia vinda da sua API Spring
-            spots: const [
-              FlSpot(0, 1200),
-              FlSpot(1, 1900),
-              FlSpot(2, 1500),
-              FlSpot(3, 2200),
-              FlSpot(4, 2800),
-              FlSpot(5, 2400),
-              FlSpot(6, 3200),
-            ],
+            spots: spots,
             isCurved: true,
             color: !ThemeSistema().temaSistema(context)
                 ? CustomColors.primaryColor
@@ -254,7 +266,12 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
 
   // --- COMPONENTES VISUAIS AUXILIARES ---
 
-  Widget _buildCard({required Widget child, double? height, double? width}) {
+  Widget _buildCard({
+    required Widget child,
+    double? height,
+    double? width,
+    required BuildContext context,
+  }) {
     return Container(
       width: width,
       height: height,
@@ -330,5 +347,33 @@ class _WidgetDashboardState extends State<WidgetDashboard> {
         ),
       ),
     );
+  }
+
+  List<FlSpot> _getSpots() {
+    // Mapeamento para garantir a ordem correta no eixo X
+    final dayMap = {
+      'Seg': 0.0,
+      'Ter': 1.0,
+      'Qua': 2.0,
+      'Qui': 3.0,
+      'Sex': 4.0,
+      'Sab': 5.0,
+      'Sáb': 5.0,
+      'Dom': 6.0,
+    };
+
+    // Supondo que 'widget.salesDataDto' é onde chegam os dados da API
+    return salesDataDto.asMap().entries.map((entry) {
+      int index = entry.key;
+      var data = entry.value;
+
+      // Se for semanal (7 dias), usamos o mapa de dias.
+      // Se for mensal, usamos o próprio índice da lista como X.
+      double xValue = filtroSelecionado == 'Semanal'
+          ? (dayMap[data.day] ?? index.toDouble())
+          : index.toDouble();
+
+      return FlSpot(xValue, data.value);
+    }).toList();
   }
 }
