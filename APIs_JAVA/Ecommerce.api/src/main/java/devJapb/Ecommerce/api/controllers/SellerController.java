@@ -2,6 +2,7 @@ package devJapb.Ecommerce.api.controllers;
 
 
 import devJapb.Ecommerce.api.dto.request.SellerAddProductRequest;
+import devJapb.Ecommerce.api.dto.request.SellerSendOrderRequest;
 import devJapb.Ecommerce.api.dto.responses.AppPaymentMethodResponse;
 import devJapb.Ecommerce.api.dto.responses.SellerDashboardResponse;
 import devJapb.Ecommerce.api.dto.responses.SellerOrderResponse;
@@ -10,6 +11,7 @@ import devJapb.Ecommerce.api.entity.Usuario;
 import devJapb.Ecommerce.api.exceptions.CustomException;
 import devJapb.Ecommerce.api.services.SellerService;
 import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -81,6 +83,24 @@ public class SellerController {
         try {
             return sellerService.findOrdersSeller();
         } catch (Exception e) {
+            throw new CustomException(e.getMessage());
+        }
+    }
+
+    @PutMapping("/sendOrderToUser")
+    public void sendOrderToUser(@RequestBody SellerSendOrderRequest body)throws Exception{
+        try {
+            sellerService.sendOrderToUser(body.orderId(), body.orderNumber());
+        }catch (Exception e) {
+            throw new CustomException(e.getMessage());
+        }
+    }
+
+    @PutMapping("/ativeStore")
+    public ResponseEntity<?> ativeStore(@RequestBody Boolean ativeStore)throws Exception{
+        try {
+            return sellerService.ativeStore(ativeStore);
+        }catch (Exception e) {
             throw new CustomException(e.getMessage());
         }
     }

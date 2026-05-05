@@ -46,4 +46,7 @@ public class Orders {
 
     @Column(name = "customer_address", length = 3000)
     private String customerAddress;
+
+    @Column(name = "created_at_send")
+    private LocalDateTime createdAtSend;
 }

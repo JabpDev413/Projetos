@@ -1,4 +1,6 @@
 import 'package:ecommerce/core/ui/style/custom_colors.dart';
+import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
+import 'package:ecommerce/src/dto/response/seller_pedidos_response.dart';
 import 'package:ecommerce/src/pages/seller/pedidosSeller/widgets/components/widget_card_component.dart';
 import 'package:ecommerce/src/widgets/widget_selected_componente.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +12,7 @@ class WidgetPedidoSellerAndroid extends StatelessWidget {
   final Function()? onTapEnviados;
   final Function()? onTapEntregues;
   final Function()? onTapCancelado;
+  final List<SellerPedidosResponse> pedidosList;
   const WidgetPedidoSellerAndroid({
     super.key,
     required this.selectedFiltro,
@@ -18,6 +21,7 @@ class WidgetPedidoSellerAndroid extends StatelessWidget {
     this.onTapEnviados,
     this.onTapEntregues,
     this.onTapCancelado,
+    required this.pedidosList,
   });
 
   @override
@@ -26,6 +30,7 @@ class WidgetPedidoSellerAndroid extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -78,7 +83,37 @@ class WidgetPedidoSellerAndroid extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 14),
-            WidgetCardComponent(width: 700, color: CustomColors.actionsColor),
+            Text(
+              "Pedidos",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: ThemeSistema().temaSistema(context)
+                    ? CustomColors.screenColor
+                    : CustomColors.primaryColor,
+              ),
+            ),
+            const SizedBox(height: 14),
+            pedidosList.isNotEmpty
+                ? WidgetCardComponent(
+                    width: 700,
+                    // color: CustomColors.actionsColor,
+                    pedidosList: pedidosList,
+                  )
+                : Center(
+                    child: Column(
+                      children: [
+                        Text(
+                          "Sem pedidos",
+                          style: TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Icon(Icons.inventory_2_outlined, size: 40),
+                      ],
+                    ),
+                  ),
           ],
         ),
       ),

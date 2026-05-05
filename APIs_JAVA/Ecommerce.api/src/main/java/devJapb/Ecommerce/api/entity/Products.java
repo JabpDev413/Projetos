@@ -38,6 +38,9 @@ public class Products {
     @Column(name = "tamanho")
     private String tamanho;
 
+    @Column(name = "cor")
+    private String cor;
+
     @Column(name = "stock")
     private Integer stock;
 

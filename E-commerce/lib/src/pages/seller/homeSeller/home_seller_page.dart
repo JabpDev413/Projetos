@@ -23,10 +23,20 @@ class HomeSellerPage extends StatefulWidget {
 
 class _HomeSellerPageState
     extends BaseState<HomeSellerPage, HomeSellerController> {
+  late bool value;
   @override
   onReady() {
     super.onReady();
     controller.findAllCategorys(context);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    value = Provider.of<AuthProvider>(
+      context,
+      listen: false,
+    ).usuario!.ativeStore;
   }
 
   UsuarioModel usuarioModel = UsuarioModel(
@@ -48,8 +58,6 @@ class _HomeSellerPageState
     nome: '',
     descricao: '',
   );
-
-  bool value = true;
 
   @override
   Widget build(BuildContext context) {
@@ -95,9 +103,7 @@ class _HomeSellerPageState
                           activeTrackColor: Colors.green,
                           value: value,
                           onChanged: (v) {
-                            setState(() {
-                              value = !value;
-                            });
+                            ativeStore();
                           },
                         ),
                       ),
@@ -231,5 +237,12 @@ class _HomeSellerPageState
     setState(() {
       Provider.of<AuthProvider>(context, listen: false).mudarAba(index);
     });
+  }
+
+  void ativeStore() async {
+    setState(() {
+      value = !value;
+    });
+    await controller.ativeStore(value, context);
   }
 }

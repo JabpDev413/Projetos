@@ -53,10 +53,14 @@ class SellerOrderItemResponse {
 
   factory SellerOrderItemResponse.fromMap(Map<String, dynamic> map) {
     return SellerOrderItemResponse(
-      itemId: map['itemId'] ?? 0,
-      productName: map['productName'] ?? "",
-      productDescription: map['productDescription'] ?? "",
-      productPrice: map['productPrice'] ?? "",
+      itemId: map['itemid'] ?? map['itemId'] ?? 0,
+      productName: map['productname'] ?? map['productName'] ?? "",
+      productDescription:
+          map['productdescription'] ?? map['productDescription'] ?? "",
+      productPrice:
+          map['productprice']?.toString() ??
+          map['productPrice']?.toString() ??
+          "",
       tamanho: map['tamanho'] ?? "",
       image: map['image'] ?? "",
       category: map['category'] ?? "",

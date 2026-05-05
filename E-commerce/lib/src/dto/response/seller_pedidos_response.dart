@@ -78,7 +78,8 @@ class SellerPedidosResponse {
       customerAddress: map['customerAddress'] ?? "",
       orderItens: map['orderItens'] != null
           ? List<SellerOrderItemResponse>.from(
-              (map['salesDataDto'] as List).map(
+              (map['orderItens'] as List).map(
+                // Use a chave correta aqui
                 (x) => SellerOrderItemResponse.fromMap(x),
               ),
             )

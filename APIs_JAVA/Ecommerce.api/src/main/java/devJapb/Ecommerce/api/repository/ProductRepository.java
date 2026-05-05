@@ -1,6 +1,7 @@
 package devJapb.Ecommerce.api.repository;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import devJapb.Ecommerce.api.dto.responses.CustomerDashboardResponse;
 import devJapb.Ecommerce.api.dto.responses.SellerProductResponse;
 import devJapb.Ecommerce.api.entity.Categoria;
 import devJapb.Ecommerce.api.entity.Products;
@@ -49,4 +50,29 @@ public interface ProductRepository extends JpaRepository<Products,Long> {
 
     @Query(value = "SELECT COUNT(p) FROM product_eco p WHERE p.store = :store AND p.stock <= 5",nativeQuery = true)
     Integer countLowStockByStore(Long store);
+
+    @Query(value = """
+            select
+            p.id as id,
+            p.name as name,
+            CAST(COALESCE(AVG(a.avaliacao), 0) AS INTEGER) AS avaliacao,
+            COUNT(a.id) AS totalAvaliacoes,
+            p.tamanho as tamanho,
+            p.cor as cor,
+            p.description as description,
+            p.image_name as image,
+            c.id as category,
+            s.id as store
+            FROM Product_eco p
+            JOIN Stores_eco s ON p.store = s.id
+            JOIN Category_eco c ON p.category = c.id
+            LEFT JOIN avaliacao_eco a ON a.product = p.id
+            WHERE s.ative = true
+            AND p.stock > 1
+            GROUP BY
+            p.id, p.name, p.tamanho,p.cor,
+            p.description, p.image_name, c.id, s.id
+            """,nativeQuery = true)
+    List<CustomerDashboardResponse> findByStoreAtiveTrue();
+
 }

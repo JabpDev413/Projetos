@@ -7,6 +7,7 @@ import devJapb.Ecommerce.api.entity.*;
 import devJapb.Ecommerce.api.enuns.CategoriaEnum;
 import devJapb.Ecommerce.api.exceptions.CustomException;
 import devJapb.Ecommerce.api.repository.*;
+import devJapb.Ecommerce.api.utils.JwtService;
 import devJapb.Ecommerce.api.utils.Utils;
 import jakarta.mail.Store;
 import jakarta.persistence.Column;
@@ -14,8 +15,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -34,6 +39,8 @@ public class SellerService {
     private PaymentMethodRepository paymentMethodRepository;
     private OrderRepository orderRepository;
     private ReviewsRepository reviewsRepository;
+    private ObjectMapper objectMapper;
+    private JwtService jwtService;
 
 
     @Transactional
@@ -256,7 +263,7 @@ public class SellerService {
 
             // 6. Retorna o DTO com os nomes dos campos batendo com o seu Dashboard
             return new SellerDashboardResponse(
-                    stores.getBalance(),           // R$ 48.290 (seu campo balance)
+                    orderRepository.sumTotalSalesByStore(stores.getId()), //stores.getBalance(), // R$ 48.290 (seu campo balance)
                     orderRepository.countActiveOrders(stores.getId()), // Pedidos ativos
                     lowStockCount,                // 7 (Calculado agora)
                     averageRating != null ? averageRating : 0.0, // 4.8 (Calculado agora)
@@ -280,10 +287,105 @@ public class SellerService {
                 throw new CustomException("Loja não encontrada");
             }
 
-            return  orderRepository.findOrdersSeller(stores.getId());
+            List<SellerOrderDb> rawOrders = orderRepository.findOrdersSeller(stores.getId());
+
+            return rawOrders.stream().map(db -> {
+                try {
+                    List<SellerOrderItemResponse> items = new ArrayList<>();
+
+                    if (db.orderItens() != null && !db.orderItens().isBlank()) {
+                        items = objectMapper.readValue(
+                                db.orderItens(),
+                                new TypeReference<List<SellerOrderItemResponse>>() {}
+                        );
+                    }
+                    return new SellerOrderResponse(
+                            Long.valueOf(db.id().toString()),
+                            db.orderNumber(),
+                            db.data(),
+                            db.valueTotal() != null ? db.valueTotal().doubleValue() : 0.0,
+                            db.status(),
+                            db.paymentMethod(),
+                            db.customerName(),
+                            db.customerAddress(),
+                            items // Retorna a lista (vazia ou populada)
+                    );
+                } catch (Exception e) {
+                    System.err.println("Erro dentro do try da lista: " + e.getMessage());
+                    throw new CustomException("Erro ao buscar seus pedidos");
+                }
+            }).toList();
         }catch (Exception e){
             System.err.println(e.getMessage() + " - " + e.getLocalizedMessage());
-            throw new CustomException("Não foi possível buscar as ordens");
+            throw new CustomException("Não foi possível buscar os pedidos");
+        }
+    }
+
+    @Transactional
+    public void sendOrderToUser(Long orderId, String orderNumber)throws Exception{
+        try {
+            Usuario usuario = utils.getUsuario();
+            Optional<Stores> storesOptional = storesRepository.findBySeller(usuario);
+            Stores stores = new Stores();
+            if (storesOptional.isPresent()){
+                stores = storesOptional.get();
+            }else{
+                throw new CustomException("Loja não encontrada");
+            }
+
+            Optional<Orders> optionalOrders = orderRepository.findByIdAndStore(orderId, stores);
+            Orders orders = new Orders();
+            if (optionalOrders.isPresent()){
+                orders = optionalOrders.get();
+            }else{
+                throw new CustomException("Pedido não encontrado");
+            }
+            if (orders.getOrderNumber().equals(orderNumber)){
+                orders.setStatus("ENVIADO");
+                orders.setCreatedAtSend(LocalDateTime.now());
+                Orders response = orderRepository.save(orders);
+                if (!response.getStatus().equals("ENVIADO")){
+                    throw new CustomException("Não foi possível marcar o pedido como enviado");
+                }
+            }else{
+                throw new CustomException("Ordem não relacionada com sua loja");
+            }
+        }catch (Exception e){
+            System.err.println(e.getMessage() + " - " + e.getLocalizedMessage());
+            throw new CustomException("Não foi possível marcar seu pedido como enviado");
+        }
+    }
+
+    @Transactional
+    public ResponseEntity<?> ativeStore(Boolean ativeStore)throws Exception{
+        try {
+            Usuario usuario = utils.getUsuario();
+            Optional<Stores> storesOptional = storesRepository.findBySeller(usuario);
+            Stores stores = new Stores();
+            if (storesOptional.isPresent()){
+                stores = storesOptional.get();
+            }else{
+                throw new CustomException("Loja não encontrada");
+            }
+            stores.setAtive(ativeStore);
+            Stores response = storesRepository.save(stores);
+            return ResponseEntity.ok(new UserTokenDtoResponse(
+                    usuario.getName(),
+                    usuario.getRole(),
+                    usuario.getAvatar(),
+                    usuario.getEmail(),
+                    usuario.getTaxId(),
+                    jwtService.generateToken(usuario, usuario.getRole().name()),
+                    response.getNomeLoja(),
+                    response.getAtive(),
+                    usuario.getEndereco(),
+                    usuario.getTelefone(),
+                    response.getAlertEmail(),
+                    response.getAlertPushNotification()
+            ));
+        }catch (Exception e){
+            System.err.println(e.getMessage() + " - " + e.getLocalizedMessage());
+            throw new CustomException("Não foi possível mudar o status da loja");
         }
     }
 }

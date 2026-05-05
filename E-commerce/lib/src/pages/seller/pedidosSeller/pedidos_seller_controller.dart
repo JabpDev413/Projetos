@@ -8,7 +8,7 @@ class PedidosSellerController extends Cubit<PedidosSellerState> {
   PedidosSellerController(this.repository)
     : super(PedidosSellerState.initial());
 
-  Future<void> findPedidosMethod() async {
+  Future<void> findOrdersSeller() async {
     emit(state.copyWith(status: PedidosSellerStatus.loading));
     try {
       final response = await repository.findOrdersSeller();
@@ -18,6 +18,21 @@ class PedidosSellerController extends Cubit<PedidosSellerState> {
           pedidosList: response,
         ),
       );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          status: PedidosSellerStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> sendOrderToUser(int orderId, String orderNumber) async {
+    emit(state.copyWith(status: PedidosSellerStatus.loading));
+    try {
+      await repository.sendOrderToUser(orderId, orderNumber);
+      emit(state.copyWith(status: PedidosSellerStatus.success));
     } catch (e) {
       emit(
         state.copyWith(

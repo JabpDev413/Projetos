@@ -22,48 +22,6 @@ class WidgetDashboardMobile extends StatelessWidget {
     this.onPressedVerPedidos,
   });
 
-  // // Função que abre o seletor de filtro padrão para Mobile (Bottom Sheet)
-  // void _abrirSeletorFiltro(BuildContext context) {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     shape: const RoundedRectangleBorder(
-  //       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-  //     ),
-  //     builder: (context) {
-  //       return Container(
-  //         padding: const EdgeInsets.symmetric(vertical: 20),
-  //         color: ThemeSistema().temaSistema(context)
-  //             ? CustomColors.backgroundColor.withOpacity(0.8)
-  //             : CustomColors.backgroundWidgetColor.withOpacity(0.3),
-  //         child: Column(
-  //           mainAxisSize: MainAxisSize.min,
-  //           children: ['Semanal', '15 dias', 'Mensal'].map((opcao) {
-  //             return ListTile(
-  //               title: Text(
-  //                 opcao,
-  //                 textAlign: TextAlign.center,
-  //                 style: TextStyle(
-  //                   color: filtroSelecionado == opcao
-  //                       ? CustomColors.primaryColor
-  //                       : CustomColors.backgroundWidgetColor.withOpacity(0.4),
-  //                   fontWeight: filtroSelecionado == opcao
-  //                       ? FontWeight.bold
-  //                       : FontWeight.normal,
-  //                 ),
-  //               ),
-  //               onTap: () {
-  //                 setState(() => filtroSelecionado = opcao);
-  //                 Navigator.pop(context);
-  //                 // BACKEND: dashboardController.carregarDados(filtroSelecionado);
-  //               },
-  //             );
-  //           }).toList(),
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -146,9 +104,21 @@ class WidgetDashboardMobile extends StatelessWidget {
           const SizedBox(height: 24),
 
           // --- LISTA DE PEDIDOS RECENTES ---
-          const Text(
-            "Pedidos Recentes",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Pedidos Recentes",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              TextButton(
+                onPressed: onPressedVerPedidos,
+                child: const Text(
+                  "Ver todos >",
+                  style: TextStyle(color: Colors.blueAccent),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           _buildCard(
@@ -236,6 +206,7 @@ class WidgetDashboardMobile extends StatelessWidget {
               },
             ),
           ),
+
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,

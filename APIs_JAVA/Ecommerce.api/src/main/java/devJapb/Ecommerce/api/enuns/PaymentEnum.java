@@ -2,7 +2,7 @@ package devJapb.Ecommerce.api.enuns;
 
 public enum PaymentEnum {
 
-    PIX("Pagamento rápido e seguro"),
+    PIX("PIX"),
     CC("Cartão de Credito"),
     BL("Boleto Bancario");
 

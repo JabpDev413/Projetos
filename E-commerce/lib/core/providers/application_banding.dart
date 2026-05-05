@@ -1,4 +1,6 @@
 import 'package:ecommerce/core/rest_client/rest_client.dart';
+import 'package:ecommerce/src/pages/customer/dashboardCustomer/dashboard_customer_controller.dart';
+import 'package:ecommerce/src/pages/customer/dashboardCustomer/dashboard_customer_repository.dart';
 import 'package:ecommerce/src/pages/login/login_controller.dart';
 import 'package:ecommerce/src/pages/login/login_repository.dart';
 import 'package:ecommerce/src/pages/recuperarSenha/recuperar_senha_controller.dart';
@@ -78,6 +80,11 @@ class ApplicationBanding extends StatelessWidget {
                 restClient: context.read<RestClient>(),
               ),
             ),
+            Provider(
+              create: (context) => DashboardCustomerRepository(
+                restClient: context.read<RestClient>(),
+              ),
+            ),
             //!-----------------------------------------------------------------
             BlocProvider(
               create: (context) => RegisterController(
@@ -120,6 +127,14 @@ class ApplicationBanding extends StatelessWidget {
             BlocProvider(
               create: (context) => PedidosSellerController(
                 PedidosSellerRepository(restClient: context.read<RestClient>()),
+              ),
+            ),
+
+            BlocProvider(
+              create: (context) => DashboardCustomerController(
+                DashboardCustomerRepository(
+                  restClient: context.read<RestClient>(),
+                ),
               ),
             ),
           ],

@@ -1,5 +1,6 @@
 package devJapb.Ecommerce.api.repository;
 
+import devJapb.Ecommerce.api.dto.responses.SellerOrderDb;
 import devJapb.Ecommerce.api.dto.responses.SellerOrderResponse;
 import devJapb.Ecommerce.api.entity.Orders;
 import devJapb.Ecommerce.api.entity.Stores;
@@ -9,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Orders,Long> {
@@ -27,7 +29,7 @@ public interface OrderRepository extends JpaRepository<Orders,Long> {
     List<Object[]> findSalesChartData( Long store, Integer dias);
 
     // Soma total de vendas
-    @Query(value = "SELECT SUM(o.totalValue) FROM orders_eco o WHERE o.store = :store AND o.status = 'COMPLETADO' ",nativeQuery = true)
+    @Query(value = "SELECT SUM(o.total_value) FROM orders_eco o WHERE o.store = :store AND o.status = 'COMPLETADO' ",nativeQuery = true)
     Double sumTotalSalesByStore(Long store);
 
     // Conta pedidos que não foram finalizados/cancelados
@@ -48,7 +50,7 @@ public interface OrderRepository extends JpaRepository<Orders,Long> {
             c.name as customerName,
             o.customer_address as customerAddress,
             (
-            select JSONB_AGG(item)
+            select JSONB_AGG(item)::text
             FROM (
             select
             oi.id as itemId,
@@ -69,5 +71,7 @@ public interface OrderRepository extends JpaRepository<Orders,Long> {
             JOIN usuario_eco c ON o.customer = c.id
             WHERE o.store = :store
             """,nativeQuery = true)
-    List<SellerOrderResponse> findOrdersSeller(Long store);
+    List<SellerOrderDb> findOrdersSeller(Long store);
+
+    Optional<Orders> findByIdAndStore(Long id, Stores store);
 }

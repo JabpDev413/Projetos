@@ -1,4 +1,5 @@
 import 'package:ecommerce/core/ui/base/base_state.dart';
+import 'package:ecommerce/src/dto/response/seller_pedidos_response.dart';
 import 'package:ecommerce/src/pages/seller/pedidosSeller/pedidos_seller_controller.dart';
 import 'package:ecommerce/src/pages/seller/pedidosSeller/pedidos_seller_state.dart';
 import 'package:ecommerce/src/pages/seller/pedidosSeller/widgets/widget_pedido_seller_android.dart';
@@ -17,11 +18,12 @@ class PedidosSellerPage extends StatefulWidget {
 class _PedidosSellerPageState
     extends BaseState<PedidosSellerPage, PedidosSellerController> {
   int selectedFiltro = 1;
+  List<SellerPedidosResponse> pedidosList = [];
 
   @override
   void onReady() async {
     super.onReady();
-    await controller.findPedidosMethod();
+    await controller.findOrdersSeller();
   }
 
   @override
@@ -43,6 +45,7 @@ class _PedidosSellerPageState
             hideLoader();
             break;
           case PedidosSellerStatus.loaded:
+            pedidosList = state.pedidosList;
             hideLoader();
             break;
           default:
@@ -66,6 +69,7 @@ class _PedidosSellerPageState
           onTapEntregues: () => onTapFiltro(4),
           onTapCancelado: () => onTapFiltro(5),
           selectedFiltro: selectedFiltro,
+          pedidosList: pedidosList,
         ),
       );
     }
@@ -79,14 +83,53 @@ class _PedidosSellerPageState
         onTapEntregues: () => onTapFiltro(4),
         onTapCancelado: () => onTapFiltro(5),
         selectedFiltro: selectedFiltro,
+        pedidosList: pedidosList,
       ),
     );
   }
 
   void onTapFiltro(int filtro) {
-    setState(() {
-      selectedFiltro = filtro;
-    });
+    if (filtro == 1) {}
+    switch (filtro) {
+      case 1:
+        setState(() {
+          pedidosList = controller.state.pedidosList;
+          selectedFiltro = filtro;
+        });
+        break;
+      case 2:
+        setState(() {
+          selectedFiltro = filtro;
+          pedidosList = controller.state.pedidosList
+              .where((ordem) => ordem.status == "PENDENTE")
+              .toList();
+        });
+        break;
+      case 3:
+        setState(() {
+          selectedFiltro = filtro;
+          pedidosList = controller.state.pedidosList
+              .where((ordem) => ordem.status == "ENVIADO")
+              .toList();
+        });
+        break;
+      case 4:
+        setState(() {
+          selectedFiltro = filtro;
+          pedidosList = controller.state.pedidosList
+              .where((ordem) => ordem.status == "COMPLETADO")
+              .toList();
+        });
+        break;
+      case 5:
+        setState(() {
+          selectedFiltro = filtro;
+          pedidosList = controller.state.pedidosList
+              .where((ordem) => ordem.status == "CANCELADO")
+              .toList();
+        });
+        break;
+    }
   }
 
   Alignment _getAlignment() {

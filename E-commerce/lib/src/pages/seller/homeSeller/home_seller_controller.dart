@@ -37,4 +37,24 @@ class HomeSellerController extends Cubit<HomeSellerState> {
       );
     }
   }
+
+  Future<void> ativeStore(bool value, BuildContext context) async {
+    emit(state.copyWith(status: HomeSellerStatus.loading));
+    try {
+      final response = await repository.ativeStore(value);
+      Provider.of<AuthProvider>(
+        context,
+        listen: false,
+      ).setAuthData(usuario: response);
+
+      emit(state.copyWith(status: HomeSellerStatus.success));
+    } catch (e) {
+      emit(
+        state.copyWith(
+          status: HomeSellerStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
 }
