@@ -68,10 +68,12 @@ class _DashboardSellerPageState
   }
 
   Widget _buildPlatformLoading() {
+    final width = MediaQuery.of(context).size.width;
+
     // 1. Verificação PRIORITÁRIA: WEB
-    if (kIsWeb) {
+    if (width < 850) {
       return SingleChildScrollView(
-        child: WidgetDashboardSellerWeb(
+        child: WidgetDashboardSellerAndroid(
           sellerDashboardResponse: sellerDashboardResponse,
           filtroSelecionado: filtroSelecionado,
           onChangedFiltro: onChangedFiltro,
@@ -79,10 +81,9 @@ class _DashboardSellerPageState
         ),
       );
     }
-
     // 3. Se for Android ou outros (Mobile/Tablet)
     return SingleChildScrollView(
-      child: WidgetDashboardSellerAndroid(
+      child: WidgetDashboardSellerWeb(
         sellerDashboardResponse: sellerDashboardResponse,
         filtroSelecionado: filtroSelecionado,
         onChangedFiltro: onChangedFiltro,

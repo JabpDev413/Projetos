@@ -1,7 +1,7 @@
 import 'package:ecommerce/core/providers/application_banding.dart';
 import 'package:ecommerce/core/router/rotas.dart';
 import 'package:ecommerce/core/ui/theme/config_theme.dart';
-import 'package:ecommerce/src/pages/customer/homeCustomer/home_customer_page.dart';
+import 'package:ecommerce/src/pages/customer/homeCustomer/home_customer_router.dart';
 import 'package:ecommerce/src/pages/login/login_router.dart';
 import 'package:ecommerce/src/pages/recuperarSenha/recuperar_senha_router.dart';
 import 'package:ecommerce/src/pages/register/register_router.dart';
@@ -29,7 +29,7 @@ class EcommerceApp extends StatelessWidget {
             Rotas.register: (context) => RegisterRouter.page(),
             Rotas.login: (context) => LoginRouter.page(),
             Rotas.recuperarSenha: (context) => RecuperarSenhaRouter.page(),
-            Rotas.homeCustomer: (context) => HomeCustomerPage(),
+            Rotas.homeCustomer: (context) => HomeCustomerRouter.page(),
             Rotas.homeSeller: (context) => HomeSellerRouter.page(),
             Rotas.paymentMethodSeller: (context) => PaymentSellerRouter.page(),
           },

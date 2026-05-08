@@ -59,10 +59,11 @@ class _PedidosSellerPageState
   }
 
   Widget _buildPlatformLoading() {
+    final width = MediaQuery.of(context).size.width;
     // 1. Verificação PRIORITÁRIA: WEB
-    if (kIsWeb) {
+    if (width < 850) {
       return SingleChildScrollView(
-        child: WidgetPedidoSellerWeb(
+        child: WidgetPedidoSellerAndroid(
           onTapTodos: () => onTapFiltro(1),
           onTapPendentes: () => onTapFiltro(2),
           onTapEnviados: () => onTapFiltro(3),
@@ -76,7 +77,7 @@ class _PedidosSellerPageState
 
     // 3. Se for Android ou outros (Mobile/Tablet)
     return SingleChildScrollView(
-      child: WidgetPedidoSellerAndroid(
+      child: WidgetPedidoSellerWeb(
         onTapTodos: () => onTapFiltro(1),
         onTapPendentes: () => onTapFiltro(2),
         onTapEnviados: () => onTapFiltro(3),

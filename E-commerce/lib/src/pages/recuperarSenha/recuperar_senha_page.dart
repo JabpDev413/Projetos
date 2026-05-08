@@ -77,9 +77,10 @@ class _RecuperarSenhaPageState
   }
 
   Widget _buildPlatformLoading() {
+    final width = MediaQuery.of(context).size.width;
     // 1. Verificação PRIORITÁRIA: WEB
-    if (kIsWeb) {
-      return WidgetRecuperarSenhaWeb(
+    if (width < 850) {
+      return WidgetRecuperarSenhaAndroid(
         onPressedEnviarEmail: () async {
           recuperarSenha();
         },
@@ -98,7 +99,7 @@ class _RecuperarSenhaPageState
     }
 
     // 3. Se for Android ou outros (Mobile/Tablet)
-    return WidgetRecuperarSenhaAndroid(
+    return WidgetRecuperarSenhaWeb(
       onPressedEnviarEmail: () async {
         recuperarSenha();
       },

@@ -8,5 +8,6 @@ import 'package:flutter/material.dart';
 void main() async {
   await Env.env.load();
   HttpOverrides.global = MyHttp();
+
   runApp(const EcommerceApp());
 }

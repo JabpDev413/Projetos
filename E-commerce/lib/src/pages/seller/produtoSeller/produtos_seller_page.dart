@@ -1,8 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'dart:convert';
-import 'dart:developer';
-
 import 'package:ecommerce/core/ui/base/base_state.dart';
 import 'package:ecommerce/src/pages/seller/produtoSeller/models/produto_seller_request.dart';
 import 'package:ecommerce/src/pages/seller/produtoSeller/models/produto_seller_responde.dart';
@@ -110,10 +108,11 @@ class _ProdutosSellerPageState
   }
 
   Widget _buildPlatformLoading() {
+    final width = MediaQuery.of(context).size.width;
     // 1. Verificação PRIORITÁRIA: WEB
-    if (kIsWeb) {
+    if (width < 850) {
       return SingleChildScrollView(
-        child: WidgetProdutoSellerWeb(
+        child: WidgetProdutoSellerMobile(
           selectedFiltro: selectedFiltro,
           onTapTodos: () => onTapFiltro(1),
           onTapAtivos: () => onTapFiltro(2),
@@ -131,7 +130,7 @@ class _ProdutosSellerPageState
 
     // 3. Se for Android ou outros (Mobile/Tablet)
     return SingleChildScrollView(
-      child: WidgetProdutoSellerMobile(
+      child: WidgetProdutoSellerWeb(
         selectedFiltro: selectedFiltro,
         onTapTodos: () => onTapFiltro(1),
         onTapAtivos: () => onTapFiltro(2),

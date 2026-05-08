@@ -75,10 +75,11 @@ class _PaymentSellerPageState
   }
 
   Widget _buildPlatformLoading() {
+    final width = MediaQuery.of(context).size.width;
     // 1. Verificação PRIORITÁRIA: WEB
-    if (kIsWeb) {
+    if (width < 850) {
       return SingleChildScrollView(
-        child: WidgetPaymentSellerWeb(
+        child: WidgetPaymentSellerMobile(
           isPix: paymentMethodList.any((pm) => pm.id == 1 && pm.ative),
           onChangedPix: (id, value) async {
             isPix = await habilitar(value);
@@ -120,7 +121,7 @@ class _PaymentSellerPageState
 
     // 3. Se for Android ou outros (Mobile/Tablet)
     return SingleChildScrollView(
-      child: WidgetPaymentSellerMobile(
+      child: WidgetPaymentSellerWeb(
         isPix: paymentMethodList.any((pm) => pm.id == 1 && pm.ative),
         onChangedPix: (id, value) async {
           isPix = await habilitar(value);

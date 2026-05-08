@@ -62,16 +62,21 @@ public interface ProductRepository extends JpaRepository<Products,Long> {
             p.description as description,
             p.image_name as image,
             c.id as category,
-            s.id as store
+            s.id as store,
+            s.nome_loja as storeName,
+            p.price as preco,
+            pp.price as precoPromocao,
+            pp.ativa as promocao
             FROM Product_eco p
             JOIN Stores_eco s ON p.store = s.id
             JOIN Category_eco c ON p.category = c.id
             LEFT JOIN avaliacao_eco a ON a.product = p.id
+            LEFT JOIN promotion_eco pp ON pp.produto = p.id
             WHERE s.ative = true
             AND p.stock > 1
             GROUP BY
             p.id, p.name, p.tamanho,p.cor,
-            p.description, p.image_name, c.id, s.id
+            p.description, p.image_name, c.id, s.id, pp.price, pp.ativa
             """,nativeQuery = true)
     List<CustomerDashboardResponse> findByStoreAtiveTrue();
 

@@ -5,26 +5,27 @@ import 'package:ecommerce/core/ui/style/custom_colors.dart';
 import 'package:ecommerce/core/ui/theme/theme_sistema.dart';
 import 'package:ecommerce/src/dto/response/customer_dashboard_response.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class ComponentsCardProduto extends StatelessWidget {
   final bool _isHovered;
-  final void Function(PointerEnterEvent)? onEnter;
-  final void Function(PointerExitEvent)? onExit;
+  final void Function(int)? onEnter;
+  final void Function()? onExit;
   final CustomerDashboardResponse products;
+  final bool isWeb;
   const ComponentsCardProduto({
     super.key,
     required bool isHovered,
     this.onEnter,
     this.onExit,
     required this.products,
+    required this.isWeb,
   }) : _isHovered = isHovered;
 
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      onEnter: onEnter,
-      onExit: onExit,
+      onEnter: (_) => onEnter?.call(products.id),
+      onExit: (_) => onExit?.call(),
       cursor: SystemMouseCursors.click,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
@@ -67,27 +68,34 @@ class ComponentsCardProduto extends StatelessWidget {
                       duration: const Duration(milliseconds: 300),
                       child: Image.network(
                         "${Env.env['backend_base_url']}/uploads/${products.image}",
-                        height: 250,
+                        height: 280,
                         width: double.infinity,
                         fit: BoxFit.cover,
                       ),
                     ),
                     // Badge de desconto (opcional)
-                    Positioned(
-                      top: 15,
-                      left: 15,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.yellow,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: const Text(
-                          "-17%",
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                    Visibility(
+                      visible: products
+                          .promocao, //todos ------------------------------------------------> se tiver promoção
+                      child: Positioned(
+                        top: 15,
+                        left: 15,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: CustomColors.actionsColor,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Text(
+                            "- ${calcularDesconto(products.preco, products.precoPromocao)}%",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: CustomColors.black,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -102,46 +110,119 @@ class ComponentsCardProduto extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "ARKTIS",
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
-                      ),
-                      const Text(
-                        "Cloud Runner Elite",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                  SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          products.name,
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        r"$189",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
+                        Text(
+                          products.storeName,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                        SizedBox(height: 10),
+                        !products.promocao
+                            ? Text(
+                                "R\$ ${products.preco}",
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                ),
+                              )
+                            : Row(
+                                children: [
+                                  Text(
+                                    "R\$ ${products.preco}",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w300,
+                                      fontSize: 14,
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    "R\$ ${products.precoPromocao}",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ],
+                    ),
                   ),
 
                   // Botão de "+" que aparece no Hover
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 200),
-                      opacity: _isHovered ? 1.0 : 0.0, // Aparece/Desaparece
-                      child: FloatingActionButton.small(
-                        onPressed: () {},
-                        backgroundColor: Colors.white,
-                        elevation: 2,
-                        child: const Icon(Icons.add, color: Colors.black),
-                      ),
-                    ),
-                  ),
+                  isWeb
+                      ? Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 200),
+                            opacity: _isHovered
+                                ? 1.0
+                                : 0.0, // Aparece/Desaparece
+                            child: SizedBox(
+                              width: 30,
+                              height: 30,
+                              child: FloatingActionButton.small(
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                onPressed: () {},
+                                shape: const CircleBorder(),
+                                backgroundColor:
+                                    !ThemeSistema().temaSistema(context)
+                                    ? CustomColors.backgroundWidgetColor
+                                    : CustomColors.screenColor,
+                                elevation: 2,
+                                child: Icon(
+                                  Icons.add,
+                                  color: ThemeSistema().temaSistema(context)
+                                      ? CustomColors.backgroundWidgetColor
+                                      : CustomColors.screenColor,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      : Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: SizedBox(
+                            width: 25,
+                            height: 25,
+                            child: FloatingActionButton.small(
+                              onPressed: () {},
+                              shape: const CircleBorder(),
+
+                              backgroundColor:
+                                  !ThemeSistema().temaSistema(context)
+                                  ? CustomColors.backgroundWidgetColor
+                                  : CustomColors.screenColor,
+                              elevation: 2,
+
+                              child: Icon(
+                                Icons.add,
+                                color: ThemeSistema().temaSistema(context)
+                                    ? CustomColors.backgroundWidgetColor
+                                    : CustomColors.screenColor,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ),
                 ],
               ),
             ),
@@ -149,5 +230,17 @@ class ComponentsCardProduto extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String calcularDesconto(double preco, double precoPromocao) {
+    if (preco <= 0 || precoPromocao >= preco) {
+      return '0'; // Retorna 0 se não houver desconto real ou se o preço for inválido
+    }
+
+    double diferenca = preco - precoPromocao;
+    double percentual = (diferenca / preco) * 100;
+
+    // Retorna como String sem casas decimais (ex: "17")
+    return percentual.toStringAsFixed(0);
   }
 }

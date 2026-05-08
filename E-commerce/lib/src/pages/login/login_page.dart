@@ -90,9 +90,10 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
   }
 
   Widget _buildPlatformLoading() {
+    final width = MediaQuery.of(context).size.width;
     // 1. Verificação PRIORITÁRIA: WEB
-    if (kIsWeb) {
-      return WidgetLoginWeb(
+    if (width < 850) {
+      return WidgetLoginAndroid(
         onPressedCriarConta: () {
           Navigator.pushNamed(context, Rotas.register);
         },
@@ -117,7 +118,7 @@ class _LoginPageState extends BaseState<LoginPage, LoginController> {
     }
 
     // 3. Se for Android ou outros (Mobile/Tablet)
-    return WidgetLoginAndroid(
+    return WidgetLoginWeb(
       onPressedCriarConta: () {
         Navigator.pushNamed(context, Rotas.register);
       },

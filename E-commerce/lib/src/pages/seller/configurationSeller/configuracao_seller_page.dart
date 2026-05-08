@@ -83,10 +83,11 @@ class _ConfiguracaoSellerPageState
   }
 
   Widget _buildPlatformLoading() {
+    final width = MediaQuery.of(context).size.width;
     // 1. Verificação PRIORITÁRIA: WEB
-    if (kIsWeb) {
+    if (width < 850) {
       return SingleChildScrollView(
-        child: WidgetCofigaracaoWeb(
+        child: WidgetConfiguracaoAndroid(
           isNotificacaoAtiva: usuario.alertPushNotification,
           onChangedNotificacao: (value) async {
             UsuarioRegistroDtoRequest body = UsuarioRegistroDtoRequest(
@@ -184,7 +185,7 @@ class _ConfiguracaoSellerPageState
 
     // 3. Se for Android ou outros (Mobile/Tablet)
     return SingleChildScrollView(
-      child: WidgetConfiguracaoAndroid(
+      child: WidgetCofigaracaoWeb(
         isNotificacaoAtiva: usuario.alertPushNotification,
         onChangedNotificacao: (value) async {
           UsuarioRegistroDtoRequest body = UsuarioRegistroDtoRequest(

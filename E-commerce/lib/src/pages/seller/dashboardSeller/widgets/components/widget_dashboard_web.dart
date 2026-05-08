@@ -182,7 +182,13 @@ class WidgetDashboard extends StatelessWidget {
             },
           ),
         ),
-        gridData: FlGridData(show: true, drawVerticalLine: false),
+        gridData: FlGridData(
+          show: true,
+          drawHorizontalLine: true,
+          drawVerticalLine: true,
+          horizontalInterval: 50,
+          verticalInterval: 1,
+        ),
         titlesData: FlTitlesData(
           rightTitles: const AxisTitles(
             sideTitles: SideTitles(showTitles: false),

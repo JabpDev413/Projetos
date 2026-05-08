@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:ecommerce/core/keys/keys.dart';
 import 'package:ecommerce/src/dto/response/user_token_dto_response.dart';
 import 'package:ecommerce/src/enuns/role_enum.dart';
@@ -102,10 +104,14 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> setCategoria({required List<CategoriasModel> categoria}) async {
     _categoria = categoria;
-    await _sharedPreferences.setString(
-      Keys.categoria,
-      categoria.first.toJson(),
+
+    // Converte a lista de objetos para uma lista de Maps e depois para String
+    String jsonCategorias = jsonEncode(
+      categoria.map((c) => c.toJson()).toList(),
     );
+
+    await _sharedPreferences.setString(Keys.categoria, jsonCategorias);
+
     notifyListeners();
   }
 

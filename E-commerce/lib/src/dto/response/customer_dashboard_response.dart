@@ -12,6 +12,10 @@ class CustomerDashboardResponse {
   final String image;
   final int category;
   final int store;
+  final String storeName;
+  final double preco;
+  final double precoPromocao;
+  final bool promocao;
   CustomerDashboardResponse({
     required this.id,
     required this.name,
@@ -23,6 +27,10 @@ class CustomerDashboardResponse {
     required this.image,
     required this.category,
     required this.store,
+    required this.storeName,
+    required this.preco,
+    required this.precoPromocao,
+    required this.promocao,
   });
 
   CustomerDashboardResponse copyWith({
@@ -36,6 +44,10 @@ class CustomerDashboardResponse {
     String? image,
     int? category,
     int? store,
+    String? storeName,
+    double? preco,
+    double? precoPromocao,
+    bool? promocao,
   }) {
     return CustomerDashboardResponse(
       id: id ?? this.id,
@@ -48,6 +60,10 @@ class CustomerDashboardResponse {
       image: image ?? this.image,
       category: category ?? this.category,
       store: store ?? this.store,
+      storeName: storeName ?? this.storeName,
+      preco: preco ?? this.preco,
+      precoPromocao: precoPromocao ?? this.precoPromocao,
+      promocao: promocao ?? this.promocao,
     );
   }
 
@@ -63,6 +79,10 @@ class CustomerDashboardResponse {
       'image': image,
       'category': category,
       'store': store,
+      'storeName': storeName,
+      'preco': preco,
+      'precoPromocao': precoPromocao,
+      'promocao': promocao,
     };
   }
 
@@ -71,13 +91,17 @@ class CustomerDashboardResponse {
       id: map['id'] ?? 0,
       name: map['name'] ?? "",
       avaliacao: map['avaliacao'] ?? 0,
-      totalAvaliacoes: map['totalAvaliacoes'] ?? 0.0,
+      totalAvaliacoes: map['totalAvaliacoes'] ?? 0,
       tamanhos: map['tamanhos'] ?? "",
       cor: map['cor'] ?? "",
       description: map['description'] ?? "",
       image: map['image'] ?? "",
       category: map['category'] ?? 0,
       store: map['store'] ?? 0,
+      storeName: map['storeName'] ?? "",
+      preco: map['preco'] ?? 0.0,
+      precoPromocao: map['precoPromocao'] ?? 0.0,
+      promocao: map['promocao'] ?? false,
     );
   }
 
@@ -90,7 +114,7 @@ class CustomerDashboardResponse {
 
   @override
   String toString() {
-    return 'CustomerDashboardResponse(id: $id, name: $name, avaliacao: $avaliacao, totalAvaliacoes: $totalAvaliacoes, tamanhos: $tamanhos, cor: $cor, description: $description, image: $image, category: $category, store: $store)';
+    return 'CustomerDashboardResponse(id: $id, name: $name, avaliacao: $avaliacao, totalAvaliacoes: $totalAvaliacoes, tamanhos: $tamanhos, cor: $cor, description: $description, image: $image, category: $category, store: $store, storeName: $storeName, preco: $preco, precoPromocao: $precoPromocao, promocao: $promocao)';
   }
 
   @override
@@ -106,7 +130,11 @@ class CustomerDashboardResponse {
         other.description == description &&
         other.image == image &&
         other.category == category &&
-        other.store == store;
+        other.store == store &&
+        other.storeName == storeName &&
+        other.preco == preco &&
+        other.precoPromocao == precoPromocao &&
+        other.promocao == promocao;
   }
 
   @override
@@ -120,6 +148,10 @@ class CustomerDashboardResponse {
         description.hashCode ^
         image.hashCode ^
         category.hashCode ^
-        store.hashCode;
+        store.hashCode ^
+        storeName.hashCode ^
+        preco.hashCode ^
+        precoPromocao.hashCode ^
+        promocao.hashCode;
   }
 }

@@ -106,9 +106,10 @@ class _RegisterPageState extends BaseState<RegisterPage, RegisterController> {
   }
 
   Widget _buildPlatformLoading() {
+    final width = MediaQuery.of(context).size.width;
     // 1. Verificação PRIORITÁRIA: WEB
-    if (kIsWeb) {
-      return WidgetCadastroWeb(
+    if (width < 850) {
+      return WidgetCadastroAndroid(
         isCliente: isCliente,
         formKey: formKey,
         onTapCliente: () {
@@ -146,7 +147,7 @@ class _RegisterPageState extends BaseState<RegisterPage, RegisterController> {
     }
 
     // 3. Se for Android ou outros (Mobile/Tablet)
-    return WidgetCadastroAndroid(
+    return WidgetCadastroWeb(
       isCliente: isCliente,
       formKey: formKey,
       onTapCliente: () {

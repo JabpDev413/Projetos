@@ -10,6 +10,10 @@ public record CustomerDashboardResponse(
         String description,
         String image,
         Long category,
-        Long store
+        Long store,
+        String storeName,
+        Double preco,
+        Double precoPromocao,
+        Boolean promocao
 ) {
 }
