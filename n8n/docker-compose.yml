@@ -1,13 +1,47 @@
+# version: '3.8'
+
+# services:
+#   n8n:
+#     image: n8nio/n8n
+#     container_name: n8n-local
+
+#     ports:
+#       - "${N8N_PORT}:5678"
+
+#     environment:
+#       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
+#       - TZ=${TZ}
+#       - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE}
+#       - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
+#       - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
+#       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+#       - NODE_FUNCTION_ALLOW_BUILTIN=fs
+
+#     volumes:
+#       - ./data:/home/node/.n8n
+#       - ./prompts:/home/node/.n8n-files/prompts
+#       - ./fontes:/home/node/.n8n-files/fontes
+
+#     restart: unless-stopped
+
 version: '3.8'
+
+networks:
+  n8n-network:
+    driver: bridge
+
+volumes:
+  ollama_storage:
 
 services:
   n8n:
     image: n8nio/n8n
     container_name: n8n-local
-
+    restart: unless-stopped
+    networks:
+      - n8n-network
     ports:
       - "${N8N_PORT}:5678"
-
     environment:
       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
       - TZ=${TZ}
@@ -15,8 +49,28 @@ services:
       - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
       - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
       - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
-
+      - NODE_FUNCTION_ALLOW_BUILTIN=fs
     volumes:
       - ./data:/home/node/.n8n
-
+      - ./prompts:/home/node/.n8n-files/prompts
+      - ./fontes:/home/node/.n8n-files/fontes
     restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    networks:
+      - n8n-network
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama
+    # Se você tiver GPU NVIDIA, descomente as linhas abaixo:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
