@@ -1,0 +1,124 @@
+
+*{
+    margin: 0px;
+    padding: 0px;
+    box-sizing: border-box;
+}
+
+body{
+    background-color: 	rgb(253,254,255);
+    font-family: Arial;
+}
+
+.detalhe-produto {
+
+    display: flex;
+
+    gap: 20px;
+
+    /* padding: 20px; */
+
+    /* align-items: flex-start; */
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+}
+
+.imagem-produto {
+
+    display: flex;
+
+    justify-content: center;
+
+    flex-direction: column;
+
+    gap: 15px;
+
+}
+
+.imagem-produto img {
+
+    width: 400px;
+
+    height: 200px;
+
+    object-fit: cover;
+
+    border-radius: 28px;
+
+    
+}
+
+.info-produto {
+
+    max-width: 500px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    gap: 15px;
+
+    min-height: 400px;
+
+    align-items: flex-start;
+}
+
+.info-produto h1 {
+
+    font-size: 24px;
+
+    font-weight: bold;
+
+    color: rgb(26,26,46);
+
+    font-family: Arial, Helvetica, sans-serif;
+
+}
+.info-produto h2 {
+    font-size: 18px;
+
+    color: rgb(26,26,46);
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    font-weight: 500;
+
+}
+
+.imagem-produto p {
+
+    font-size: 18px;
+
+    color: rgb(26,26,46);
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    font-weight: 500;
+}
+
+#botao-comprar{
+
+    width: 200px;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background-color: black;
+
+    color: white;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+#botao-comprar:hover{
+    transform: scale(1.03);
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang='pt-br'>
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <title>Produto</title>
+    <link rel='stylesheet' href='../../style.css'>
+    <link rel='stylesheet' href='produto.css'>
+</head>
+<body>
+    <header class="navBar">
+        <h1 class="logo">DevShop</h1>
+
+        <div class="menu">
+            <a href="../../index.html">Home <i class="fa-solid fa-house"></i></a>
+            <a href="../produto/produto.html">Produtos <i class="fa-solid fa-box"></i></a>
+            <a href="../../pages/carrinho/carrinho.html">Carrinho <i class="fa-solid fa-cart-shopping"></i> ( <span id="quantidade-carrinho">0</span> )</a>            
+        </div>
+        <button id="sair" title="Sair" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket">
+                <span class="tooltip">
+                    Sair
+                </span>
+            </i>
+        </button>
+    </header>
+    <main class="detalhe-produto">
+
+        <div class="imagem-produto">
+            <img id="produto-imagem">
+            <p id="produto-descricao"></p>
+        </div>
+
+        <div class="info-produto">
+
+            <h1 id="produto-nome"></h1>
+
+            <h2 id="produto-preco"></h2>
+
+            <button id="botao-comprar">
+                Comprar
+            </button>
+
+        </div>
+
+    </main>
+    <script src="produto.js"></script>
+</body>
+</html>

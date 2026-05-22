@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang='pt-br'>
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <title>Ecommerce</title>
+    <link rel='stylesheet' href='style.css'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+</head>
+<body>
+    <header class="navBar">
+
+        <h1>DevShop</h1>
+
+        <div class="menu">
+            <a href="">Home <i class="fa-solid fa-house"></i></a>
+            <a href="./pages/produto/produto.html">Produtos <i class="fa-solid fa-box"></i></a>
+            <a href="./pages/carrinho/carrinho.html">Carrinho <i class="fa-solid fa-cart-shopping"></i> ( <span id="quantidade-carrinho">0</span> )</a>            
+        </div>
+        <button id="sair" title="Sair" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket">
+                <span class="tooltip">
+                    Sair
+                </span>
+            </i>
+        </button>
+    </header>
+
+    
+     <div class="busca-container">
+        <div class="input-buscar">
+            <input type="text" id="campo-busca" placeholder="Buscar produtos...">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+     </div><br>
+
+     <div class="categorias"></div><br>
+    
+
+    <div class="vazio" id="div-vazio">
+        <h2 id="produto-vazio">Nenhum produto encontrado</h2>
+        <i class="fa-solid fa-face-sad-tear"></i>
+    </div>
+    <main class="produtos">
+    </main>
+
+
+    <div class="modal" id="modal-produto">
+
+    <div class="modal-conteudo">
+
+        <span class="fechar-modal" onclick="fecharModal()">
+            X
+        </span>
+
+        <img id="modal-imagem">
+
+        <h2 id="modal-nome"></h2>
+
+        <p id="modal-descricao"></p>
+
+        <p id="modal-preco"></p>
+
+        <button id="modal-botao">
+            Comprar
+        </button>
+
+    </div>
+
+</div>
+
+
+    <div class="toast" id="toast"></div>
+    <script src="script.js"></script>
+</body>
+</html>

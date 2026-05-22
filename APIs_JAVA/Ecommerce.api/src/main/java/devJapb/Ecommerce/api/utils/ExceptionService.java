@@ -23,7 +23,7 @@ public class ExceptionService {
 
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<?> handleErrorException(CustomException ex, HttpServletRequest request){
-        return processException(ex, HttpStatus.NOT_FOUND, "Favor tentar de novo dentro de uns minutos");
+        return processException(ex, HttpStatus.NOT_FOUND, ex.getCause().getMessage());
     }
 
     @ExceptionHandler(Exception.class)
