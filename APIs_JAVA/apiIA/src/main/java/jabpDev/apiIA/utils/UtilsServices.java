@@ -1,0 +1,70 @@
+package jabpDev.apiIA.utils;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+import jabpDev.apiIA.entity.Usuario;
+import jabpDev.apiIA.exception.ErrorException;
+import jabpDev.apiIA.repository.UsuarioRepository;
+import lombok.Getter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+
+@Service
+public class UtilsServices {
+
+    @Getter
+    @Value("${jwt.secret}")
+    private String secretKey;
+
+    private final UsuarioRepository usuarioRepository;
+
+    public UtilsServices(UsuarioRepository usuarioRepository){
+        this.usuarioRepository = usuarioRepository;
+    }
+
+
+    public String gerarToken(String usuario){
+        Map<String,Object> claims = new HashMap<>();
+        claims.put("usuario",usuario);
+        return Jwts.builder().setClaims(claims)
+                .setIssuedAt(new Date(System.currentTimeMillis()))
+                .setExpiration(Date.from(LocalDateTime.now().plusDays(30).atZone(ZoneId.systemDefault()).toInstant()))
+                .signWith(Keys.hmacShaKeyFor(secretKey.getBytes()), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    public Claims validarToken(String token){
+        try {
+            return Jwts.parserBuilder()
+                    .setSigningKey(Keys.hmacShaKeyFor(secretKey.getBytes()))
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+        }catch (RuntimeException ignored){
+            return Jwts.claims();
+        }
+    }
+
+    public Usuario getUsuario(){
+        String usuario =  SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<Usuario> usuarioOptional = usuarioRepository.findByUsuario(usuario);
+        if (usuarioOptional.isEmpty()){
+            throw new ErrorException("Realizar cadastro.");
+        }
+        return usuarioOptional.get();
+    }
+
+
+
+}
