@@ -1,5 +1,7 @@
 package jabpDev.apiIA.service.chat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jabpDev.apiIA.dto.response.chat.ConversaResponseDTO;
 import jabpDev.apiIA.dto.response.chat.MessageResponseDTO;
 import jabpDev.apiIA.dto.response.chat.WebSocketResponseDTO;
 import jabpDev.apiIA.entity.Usuario;
@@ -33,9 +35,11 @@ public class WebSocketService {
 
     public void sendMessageIA(WebSocketResponseDTO socketResponseDTO){
         try {
-            MessageResponseDTO messageResponseDTO = chatService.conversarIa(socketResponseDTO);
+            ConversaResponseDTO conversaResponseDTO = chatService.conversarIa(socketResponseDTO);
             WebSocketSession webSocketSession = usuariosList.get(socketResponseDTO.usuarioId());
-            webSocketSession.sendMessage(new TextMessage(messageResponseDTO.toString()));
+            ObjectMapper mapper = new ObjectMapper();
+            String json = mapper.writeValueAsString(conversaResponseDTO);
+            webSocketSession.sendMessage(new TextMessage(json));
         } catch (IOException e) {
             System.err.println("sendMessageIA: " + e.getMessage());
             throw new ErrorException("Não foi possível conversar com a IA");

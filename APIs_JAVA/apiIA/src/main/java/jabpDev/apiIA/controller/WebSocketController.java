@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jabpDev.apiIA.dto.request.chat.WebSocketRequestDTO;
 import jabpDev.apiIA.dto.response.chat.WebSocketResponseDTO;
 import jabpDev.apiIA.entity.Usuario;
+import jabpDev.apiIA.exception.ErrorException;
+import jabpDev.apiIA.service.chat.WebSocketService;
 import jabpDev.apiIA.utils.UtilsServices;
 import lombok.AllArgsConstructor;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -29,31 +31,51 @@ public class WebSocketController extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession socketSession) throws IOException{
-        Usuario usuario = utilsServices.getUsuario();
-        socketSession.regitrarSession(usuario.getId(), socketSession);
-        WebSocketResponseDTO socketResponseDTO = new WebSocketResponseDTO(
-                "status",
-                "Conectado"
-        );
-        socketSession.sendMessage(new TextMessage(socketResponseDTO.toString()));
-    }
-
-    @Override
-    public void handleTextMessage(WebSocketSession socketSession, TextMessage message) throws IOException{
-        Usuario usuario = utilsServices.getUsuario();
-        WebSocketRequestDTO socketRequestDTO = objectMapper.readValue(message.getPayload(), WebSocketRequestDTO.class);
-        if (socketRequestDTO.from().equals("IA")){
+        try {
+            Usuario usuario = utilsServices.getToken(socketSession);
+            webSocketService.regitrarSession(usuario.getId(), socketSession);
             WebSocketResponseDTO socketResponseDTO = new WebSocketResponseDTO(
-                    usuario.getUsuario(),
-                    socketRequestDTO.conteudo()
+                    0L,
+                    0L,
+                    "Conectado"
             );
-            webSocketService.sendMessage(socketResponseDTO);
+            String json = objectMapper.writeValueAsString(socketResponseDTO);
+            socketSession.sendMessage(new TextMessage(json));
+        } catch (Exception e) {
+            System.err.println("connection: " + e.getMessage());
+            throw new RuntimeException(e);
         }
     }
 
     @Override
-    public void afterConnectionClosed(WebSocketSession socketSession, CloseStatus closeStatus){
-        Usuario usuario = utilsServices.getUsuario();
-        webSocketService.removeSession(usuario.getId());
+    public void handleTextMessage(WebSocketSession socketSession, TextMessage message) throws IOException{
+        try {
+            Usuario usuario = utilsServices.getToken(socketSession);
+            WebSocketRequestDTO socketRequestDTO = objectMapper.readValue(message.getPayload(), WebSocketRequestDTO.class);
+            WebSocketResponseDTO socketResponseDTO = new WebSocketResponseDTO(
+                    socketRequestDTO.conversaId(),
+                    usuario.getId(),
+                    socketRequestDTO.conteudo()
+            );
+            webSocketService.sendMessageIA(socketResponseDTO);
+        }catch (Exception e){
+            System.err.println("Erro ao receber msg: " + e.getMessage());
+             WebSocketResponseDTO exception = new WebSocketResponseDTO(
+                    0L,
+                    0L,
+                    "Erro ao conversar com IA");
+            String json = objectMapper.writeValueAsString(exception);
+            socketSession.sendMessage(new TextMessage(json));
+        }
+    }
+
+    @Override
+    public void afterConnectionClosed(WebSocketSession socketSession, CloseStatus closeStatus) throws IOException{
+        try {
+            Usuario usuario = utilsServices.getToken(socketSession);
+            webSocketService.removeSession(usuario.getId());
+        }catch (Exception e){
+            throw new RuntimeException(e);
+        }
     }
 }

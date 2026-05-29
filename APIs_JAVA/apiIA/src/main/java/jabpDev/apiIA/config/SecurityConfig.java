@@ -35,6 +35,7 @@ public class SecurityConfig {
 //                        .requestMatchers("/chat").permitAll()
 //                        .requestMatchers("/arquivo").permitAll()
 //                        .requestMatchers("/agente/**").permitAll()
+                                .requestMatchers("/messages/**").permitAll()
                                 .requestMatchers("/auth").permitAll()
                         .anyRequest().authenticated()
                 );

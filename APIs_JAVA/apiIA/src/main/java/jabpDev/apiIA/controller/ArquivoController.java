@@ -18,6 +18,6 @@ public class ArquivoController {
     @PostMapping
     public String uploadArquivo(@RequestParam MultipartFile arquivo, @RequestParam String pergunta) throws Exception {
         String conteudo = new String(arquivo.getBytes());
-        return agenteService.pergunta(conteudo, pergunta);
+        return agenteService.buscarNomePrograma(conteudo);
     }
 }

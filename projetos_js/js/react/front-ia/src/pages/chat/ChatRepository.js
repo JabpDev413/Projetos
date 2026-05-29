@@ -6,16 +6,25 @@ export async function novaConversa() {
     return response.data;
   } catch (error) {
     console.error(error.response.data);
-    throw error;
+    throw error.response.data;
   }
 }
 
-export async function buscarConversar() {
+export async function buscarConversas() {
   try {
-    const response = await restClientAxios.get("conversa/buscar");
+    const response = await restClientAxios.get("/conversa/buscar");
     return response.data;
   } catch (error) {
     console.error(error.response.data);
-    throw error;
+    throw error.response.data;
+  }
+}
+
+export async function buscarMensagensConversa(id) {
+  try {
+    const response = await restClientAxios.get(`/conversa:${id}`);
+    return response.data;
+  } catch (error) {
+    throw error.response.data;
   }
 }

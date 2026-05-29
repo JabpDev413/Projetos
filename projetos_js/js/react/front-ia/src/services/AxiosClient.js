@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 //   return "http://172.16.251.22:9090/api/uploads";
 // }
 
-export const ImageBaseUrl = "http://172.16.251.22:9090/api/uploads";
+export const ImageBaseUrl = "http://172.16.251.22:9191/api/uploads";
 
 const restClientAxios = axios.create({
   baseURL: "http://192.168.3.15:9191/api",

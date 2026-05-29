@@ -11,6 +11,7 @@ import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.socket.WebSocketSession;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -63,6 +64,26 @@ public class UtilsServices {
             throw new ErrorException("Realizar cadastro.");
         }
         return usuarioOptional.get();
+    }
+
+
+    public Usuario getToken(WebSocketSession socketSession){
+        String query = socketSession.getUri().getQuery();
+        if (query == null){
+            return null;
+        }
+        String token = query.replace("token=", "");
+        Claims claims = validarToken(token);
+        if (claims.isEmpty()){
+            throw new RuntimeException("Precisa realizar login");
+        }
+        String usuario = claims.get("usuario", String.class);
+        Optional<Usuario> usuarioOptional = usuarioRepository.findByUsuario(usuario);
+        if (usuarioOptional.isEmpty()){
+            throw new ErrorException("Realizar cadastro.");
+        }
+        return usuarioOptional.get();
+
     }
 
 

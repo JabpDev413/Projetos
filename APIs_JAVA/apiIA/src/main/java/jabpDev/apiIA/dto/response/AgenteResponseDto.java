@@ -3,6 +3,7 @@ package jabpDev.apiIA.dto.response;
 import java.util.List;
 
 public record AgenteResponseDto(
+        String titulo,
         String programa,
         String problema,
         String respostaIA,

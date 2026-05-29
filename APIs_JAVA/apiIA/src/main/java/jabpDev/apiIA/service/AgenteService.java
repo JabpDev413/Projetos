@@ -2,12 +2,16 @@ package jabpDev.apiIA.service;
 
 
 import jabpDev.apiIA.dto.response.AgenteResponseDto;
+import jabpDev.apiIA.dto.response.ProgramaDependeciaDto;
 import jabpDev.apiIA.dto.response.RoutineResponseDto;
 import jabpDev.apiIA.model.CobolRoutine;
 import lombok.AllArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 @Service
@@ -15,36 +19,91 @@ public class AgenteService {
 
     private final ChatClient chatClient;
     private final CobolDependenciaSerivce cobolDependenciaService;
+    private final CobolFileLocatorService cobolFileLocatorService;
+    private final CobolParseService parserService;
 
 
-    public AgenteService(ChatClient.Builder builder, CobolDependenciaSerivce cobolDependenciaService) {
+    public AgenteService(ChatClient.Builder builder,
+                         CobolDependenciaSerivce cobolDependenciaService,
+                         CobolFileLocatorService cobolFileLocatorService,
+                         CobolParseService parserService
+    ) {
         this.chatClient = builder.build();
         this.cobolDependenciaService = cobolDependenciaService;
+        this.cobolFileLocatorService = cobolFileLocatorService;
+        this.parserService = parserService;
     }
 
 
-    public String pergunta(String contexto, String pergunta){
+    public String buscarNomePrograma(String pergunta){
         return chatClient
                 .prompt()
                 .system("""
-                        Você é um especialista em análise de sistemas legados.
-                        Responda baseado no contexto enviado.
+                        Você é um especialista em análise de sistemas e atendimento ao usuário.
+                        
+                         Quando o usuário enviar problemas técnicos, logs, erros, COBOL ou sistemas:
+                        
+                         * analise o contexto
+                         * identifique nome do programa
+                         * gere título
+                         * identifique problema
+                        
+                         Quando o usuário enviar conversa normal:
+                        
+                         * responda naturalmente
+                         * seja amigável
+                        
+                         RETORNE SEMPRE JSON VÁLIDO.
+                        
+                         Formato obrigatório:
+                        
+                         {
+                         "nomePrograma": "",
+                         "titulo": "",
+                         "problema": "",
+                         }
+                        
+                         Se for conversa normal:
+                        
+                         * preencha apenas:
+                        
+                           * titulo
+                           * problema
+                        
+                         Exemplo:
+                        
+                         Usuário:
+                         "Olá"
+                        
+                         Resposta:
+                         {
+                         "titulo": "CHAT",
+                         "problema": "Olá! Como posso ajudar você hoje?"
+                         }
+                        
+                         Usuário:
+                         "Erro no programa FAT001"
+                        
+                         Resposta:
+                         {
+                         "nomePrograma": "FAT001",
+                         "titulo": "Erro no faturamento",
+                         "problema": "Falha ao processar faturamento"
+                         }
+                        
                         """)
                 .user("""
                         CONTEXTO:
-                        
+
                         %s
-                        
-                        PERGUNTA:
-                        
-                        %s
-                        """.formatted(contexto, pergunta))
+                        """.formatted(pergunta))
                 .call()
                 .content();
     }
     
-    public AgenteResponseDto analizar(String programa,String problema, List<CobolRoutine> rotinas){
+    public AgenteResponseDto analizar(String programa, String problema, List<CobolRoutine> rotinas){
         StringBuilder contexto = new StringBuilder();
+
 
         for (CobolRoutine rotina : rotinas) {
 
@@ -113,6 +172,7 @@ public class AgenteService {
         var dependencias = cobolDependenciaService.gerarDependencias(rotinas);
 
         return new AgenteResponseDto(
+                "",
                 programa,
                 problema,
                 respostaIA,

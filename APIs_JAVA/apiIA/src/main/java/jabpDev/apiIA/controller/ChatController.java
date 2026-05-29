@@ -9,6 +9,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/conversa")
 @AllArgsConstructor
@@ -22,6 +24,15 @@ public class ChatController {
             return chatService.novaConversa();
         } catch (Exception e) {
             throw new ErrorException(e.getMessage());
+        }
+    }
+
+    @GetMapping("/buscar")
+    public List<ConversaResponseDTO> buscarConversas()throws Exception{
+        try {
+            return chatService.buscarConversas();
+        }catch (Exception e){
+            throw new ErrorException("Conversas não encontradas");
         }
     }
 }

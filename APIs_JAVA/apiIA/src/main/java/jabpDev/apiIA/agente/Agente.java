@@ -1,16 +1,21 @@
 package jabpDev.apiIA.agente;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import jabpDev.apiIA.dto.request.PerguntaRequest;
 import jabpDev.apiIA.dto.response.AgenteResponseDto;
 import jabpDev.apiIA.dto.response.AnaliseIaDto;
 import jabpDev.apiIA.dto.response.RoutineResponseDto;
+import jabpDev.apiIA.model.CobolRoutine;
 import jabpDev.apiIA.service.*;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 @Service
@@ -26,7 +31,7 @@ public class Agente {
 
 
     public String executarAgente(PerguntaRequest request) throws Exception {
-        var arquivo = cobolFileLocatorService.localizarPrograma(request.programa());
+        var arquivo = cobolFileLocatorService.localizarPrograma("");
         if (arquivo.isEmpty()){
             return "Programa não encontrado";
         }
@@ -51,26 +56,7 @@ public class Agente {
         return parserService.processar(conteudo);
     }
 
-    public AgenteResponseDto analizar(
-            PerguntaRequest request
-    ) throws Exception {
-
-        var arquivo =
-                cobolFileLocatorService.localizarPrograma(
-                        request.programa()
-                );
-
-        if (arquivo.isEmpty()) {
-            throw new RuntimeException(
-                    "Programa não encontrado"
-            );
-        }
-
-        String conteudo =
-                Files.readString(arquivo.get());
-
-        var rotinas =
-                parserService.processar(conteudo);
+    public AgenteResponseDto analizar(String context) throws Exception {
 
         // =========================================
         // 1. BUSCA SEMÂNTICA
@@ -78,7 +64,7 @@ public class Agente {
 
         var similares =
                 semanticSearchService.buscar(
-                        request.problema()
+                        context
                 );
 
         var relevantesSemanticos =
@@ -127,9 +113,10 @@ public class Agente {
 
             return new AgenteResponseDto(
 
-                    request.programa(),
+                    "",
+                    "",
 
-                    request.problema(),
+                    context,
 
                     """
                     Possível causa:
@@ -144,7 +131,7 @@ public class Agente {
                             melhor.getSolucao()
                     ),
 
-                    rotinas.size(),
+                    0,
 
                     similaresDto,
 
@@ -156,21 +143,51 @@ public class Agente {
         // 3. FALLBACK IA
         // =========================================
 
+
+        java.util.Optional<Path> arquivo = java.util.Optional.empty();
+        String json = agenteService.buscarNomePrograma(context)
+                .replace("```json", "")
+                .replace("```", "")
+                .trim();
+        JsonNode node = new ObjectMapper().readTree(json);
+        String programa = node.path("nomePrograma").asText();
+        String titulo = node.path("titulo").asText();
+        String problema = node.path("problema").asText();
+
+        List<CobolRoutine> rotinas = List.of();
+
+
+        if (!programa.isEmpty()){
+            arquivo =
+                    cobolFileLocatorService.localizarPrograma(
+                            programa
+                    );
+            try {
+                String conteudo =
+                        Files.readString(arquivo.get());
+
+                rotinas =
+                        parserService.processar(conteudo);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
         var relevantes =
                 cobolFileLocatorService
                         .buscarRotinasRelevantes(
                                 rotinas,
-                                request.problema()
+                                context
                         );
 
         var respostaIA =
                 agenteService.analizar(
-                        request.programa(),
-                        request.problema(),
+                        programa,
+                        context,
                         relevantes
                 );
 
-        String json = respostaIA.respostaIA()
+        String response = respostaIA.respostaIA()
                 .replace("```json", "")
                 .replace("```", "")
                 .trim();
@@ -189,7 +206,7 @@ public class Agente {
 
                 rotinas,
 
-                request.problema(),
+                context,
 
                 analise.causa(),
 
@@ -200,24 +217,33 @@ public class Agente {
         // 5. RETORNO
         // =========================================
 
+        StringBuilder descricao = new StringBuilder();
+
+        if (analise.causa() != null && !analise.causa().isBlank()) {
+            descricao.append("""
+        Possível causa:
+        
+        %s
+        
+        """.formatted(analise.causa()));
+        }
+
+        if (analise.solucao() != null && !analise.solucao().isBlank()) {
+            descricao.append("""
+        Solução sugerida:
+        
+        %s
+        """.formatted(analise.solucao()));
+        }
+
         return new AgenteResponseDto(
+                titulo,
 
-                request.programa(),
+                programa,
 
-                request.problema(),
+                problema,
 
-                """
-                   Possível causa:
-                   
-                   %s
-                   
-                   Solução sugerida:
-                   
-                   %s
-                   """.formatted(
-                   analise.causa(),
-                   analise.solucao()
-                ),
+                descricao.toString(),
 
                 rotinas.size(),
 

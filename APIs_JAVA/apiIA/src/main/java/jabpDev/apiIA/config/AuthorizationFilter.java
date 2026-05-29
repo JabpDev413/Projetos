@@ -38,7 +38,8 @@ public class AuthorizationFilter extends OncePerRequestFilter {
         String path = request.getServletPath();
         String header = request.getHeader("Authorization");
 
-        if ( path.equals("/auth")
+        if ( path.equals("/auth") ||
+                path.startsWith("/messages")
 //                path.startsWith("/chat")
 //                || path.startsWith("/arquivo")
 //                || path.startsWith("/agente")
