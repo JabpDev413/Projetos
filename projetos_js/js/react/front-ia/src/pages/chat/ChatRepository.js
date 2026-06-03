@@ -20,9 +20,9 @@ export async function buscarConversas() {
   }
 }
 
-export async function buscarMensagensConversa(id) {
+export async function buscarMensagensConversa(conversaId) {
   try {
-    const response = await restClientAxios.get(`/conversa:${id}`);
+    const response = await restClientAxios.get(`/conversa/${conversaId}`);
     return response.data;
   } catch (error) {
     throw error.response.data;

@@ -2,6 +2,7 @@ package jabpDev.apiIA.controller;
 
 
 import jabpDev.apiIA.dto.response.chat.ConversaResponseDTO;
+import jabpDev.apiIA.dto.response.chat.MessageResponseDTO;
 import jabpDev.apiIA.exception.ErrorException;
 import jabpDev.apiIA.service.AgenteService;
 import jabpDev.apiIA.service.chat.ChatService;
@@ -33,6 +34,15 @@ public class ChatController {
             return chatService.buscarConversas();
         }catch (Exception e){
             throw new ErrorException("Conversas não encontradas");
+        }
+    }
+
+    @GetMapping("/{conversaId}")
+    public List<MessageResponseDTO> getConversa(@PathVariable Long conversaId) throws Exception {
+        try {
+            return chatService.buscarMensagensConversa(conversaId);
+        } catch (Exception e) {
+            throw new ErrorException("Conversa não encontrada");
         }
     }
 }

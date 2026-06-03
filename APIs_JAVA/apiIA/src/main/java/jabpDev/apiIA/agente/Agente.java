@@ -9,6 +9,7 @@ import jabpDev.apiIA.dto.response.AnaliseIaDto;
 import jabpDev.apiIA.dto.response.RoutineResponseDto;
 import jabpDev.apiIA.model.CobolRoutine;
 import jabpDev.apiIA.service.*;
+import jabpDev.apiIA.utils.UtilsServices;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +29,7 @@ public class Agente {
     private final AgenteService agenteService;
     private final CobolPersistenceService persistenceService;
     private final SemanticaBuscarService semanticSearchService;
+    private final UtilsServices utilsServices;
 
 
     public String executarAgente(PerguntaRequest request) throws Exception {
@@ -72,7 +74,7 @@ public class Agente {
 
                         .filter(r ->
                                 r.getSimilarityScore() != 0.0f
-                                        && r.getSimilarityScore() > 0.55f
+                                        && r.getSimilarityScore() > 0.80f
                         )
 
                         .toList();
@@ -163,13 +165,18 @@ public class Agente {
                             programa
                     );
             try {
-                String conteudo =
-                        Files.readString(arquivo.get());
+                System.out.println("Arquivo: " + arquivo.get());
+
+                String conteudo = utilsServices.lerArquivo(arquivo.get());
+
+                System.out.println("Arquivo lido com sucesso");
 
                 rotinas =
                         parserService.processar(conteudo);
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                e.printStackTrace();
+                System.err.println("Erro ao ler o arquivo: " + e.getMessage() + " - " + "programa: "+ programa);
+                throw new RuntimeException(e.getMessage());
             }
         }
 

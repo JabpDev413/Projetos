@@ -104,7 +104,11 @@ public class ChatService {
 
     public ConversaResponseDTO conversarIa(WebSocketResponseDTO socketResponseDTO)throws Exception{
         try {
-            Optional<Conversa> conversaOptional = conversaRepository.findById(socketResponseDTO.conversaId());
+            Optional<Conversa> conversaOptional = Optional.ofNullable(conversaRepository.findById(socketResponseDTO.conversaId()).orElseThrow(() -> new ErrorException("Conversa não encontrada")));
+
+            if (conversaOptional.isEmpty()){
+                throw new ErrorException("Conversa não encontrada");
+            }
             Mensagem mensagemUser = Mensagem.builder()
                     .conversa(conversaOptional.get())
                     .tipo("USER")
@@ -115,49 +119,48 @@ public class ChatService {
 
             AgenteResponseDto responseIa  = agente.analizar(socketResponseDTO.conteudo());
 
-            if (conversaOptional.isPresent()){
-                conversaOptional.get().setTitulo(responseIa.titulo());
-                conversaOptional.get().setPrograma(responseIa.programa());
-                Conversa conversa = conversaRepository.save(conversaOptional.get());
+            System.err.println("titulo: " + responseIa.titulo());
 
-                System.err.println("Responsta IA: " + responseIa);
+            conversaOptional.get().setTitulo(responseIa.titulo());
+            conversaOptional.get().setPrograma(responseIa.programa());
+            Conversa conversa = conversaRepository.save(conversaOptional.get());
 
-                Mensagem mensagem = Mensagem.builder()
-                        .conversa(conversa)
-                        .tipo("IA")
-                        .conteudo(responseIa.respostaIA().isEmpty() ? responseIa.problema() : responseIa.respostaIA())
-                        .criadoEm(LocalDateTime.now())
-                        .build();
-                Mensagem mensagemResponse = mensagemRepository.save(mensagem);
+            System.err.println("Responsta IA: " + responseIa);
 
-                String dataConversa = conversa.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-                String horaConversa = conversa.getCriadoEm().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
-                String dataMessage = mensagemResponse.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-                String horaMessage = mensagemResponse.getCriadoEm().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
-                List<MessageResponseDTO> message = new ArrayList<>();
-                message.add(new MessageResponseDTO(
-                        mensagemResponse.getId(),
-                        mensagemResponse.getTipo(),
-                        mensagemResponse.getConteudo(),
-                        dataMessage,
-                        horaMessage
-                ));
+            Mensagem mensagem = Mensagem.builder()
+                    .conversa(conversa)
+                    .tipo("IA")
+                    .conteudo(responseIa.respostaIA().isEmpty() ? responseIa.problema() : responseIa.respostaIA())
+                    .criadoEm(LocalDateTime.now())
+                    .build();
+            Mensagem mensagemResponse = mensagemRepository.save(mensagem);
+
+            String dataConversa = conversa.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            String horaConversa = conversa.getCriadoEm().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+            String dataMessage = mensagemResponse.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            String horaMessage = mensagemResponse.getCriadoEm().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+            List<MessageResponseDTO> message = new ArrayList<>();
+            message.add(new MessageResponseDTO(
+                    mensagemResponse.getId(),
+                    mensagemResponse.getTipo(),
+                    mensagemResponse.getConteudo(),
+                    dataMessage,
+                    horaMessage
+            ));
 
 
 
-                return new ConversaResponseDTO(
-                        conversa.getId(),
-                        socketResponseDTO.usuarioId(),
-                        responseIa.titulo(),
-                        dataConversa,
-                        horaConversa,
-                        message
-                        );
-            }else{
-                throw new ErrorException("Conversa não encontrada");
-            }
+            return new ConversaResponseDTO(
+                    conversa.getId(),
+                    socketResponseDTO.usuarioId(),
+                    responseIa.titulo(),
+                    dataConversa,
+                    horaConversa,
+                    message
+            );
         } catch (Exception e) {
             System.err.println("Erro no chatService: " + e.getMessage());
+            e.printStackTrace();
             throw new ErrorException(e.getMessage());
         }
     }
@@ -182,6 +185,26 @@ public class ChatService {
             }).collect(Collectors.toList());
         }catch (Exception e){
             System.err.println("Erro ao buscar conversas: " + e.getMessage());
+            throw new ErrorException(e.getMessage());
+        }
+    }
+
+    public List<MessageResponseDTO> buscarMensagensConversa(Long conversaId) throws Exception{
+        try {
+            List<Mensagem> mensagemList = mensagemRepository.findByConversaIdOrderByCriadoEmAsc(conversaId);
+            return mensagemList.stream().map((mensagem) -> {
+                String dataMessage = mensagem.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+                String horaMessage = mensagem.getCriadoEm().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+                return new MessageResponseDTO(
+                        mensagem.getId(),
+                        mensagem.getTipo(),
+                        mensagem.getConteudo(),
+                        dataMessage,
+                        horaMessage
+                );
+            }).collect(Collectors.toList());
+        }catch (Exception e){
+            System.err.println("Erro ao buscar mensagens da conversa: " + e.getMessage());
             throw new ErrorException(e.getMessage());
         }
     }

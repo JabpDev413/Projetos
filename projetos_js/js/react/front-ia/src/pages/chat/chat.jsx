@@ -1,7 +1,8 @@
 import "./chat.css";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 /**Imports Icones */
 import { FaCode } from "react-icons/fa6";
@@ -10,6 +11,7 @@ import { IoChatbubbleOutline } from "react-icons/io5";
 import { IoTrashOutline } from "react-icons/io5";
 import { FaBars } from "react-icons/fa6";
 import { IoSend } from "react-icons/io5";
+import { BsThreeDotsVertical } from "react-icons/bs";
 
 /**Imports components */
 import { DivComponent } from "../../components/DivComponent.jsx";
@@ -36,18 +38,50 @@ export function Chat() {
   const [input, setInput] = useState("");
   const [online, setOnline] = useState(false);
   const [loadingMensagem, setLoadingMensagem] = useState(false);
+  const [menuAberto, setMenuAberto] = useState(false);
 
   let [conversas, setConversas] = useState([]);
+
+  const endRef = useRef(null);
+
+  const usuario = JSON.parse(sessionStorage.getItem("usuario"));
+
+  const navigate = useNavigate();
+
+  async function navegarRedmine() {
+    navigate("/redmine");
+  }
 
   /**
    * @param {{conversaId:int, usuaId:int, titulo:string, data:string, hora:string, messagens:[]}} conversa
    * @param {{msgId:int, msgTipo:string, msgConteudo:string, data:string, hora:string}} messagens
    */
 
-  function isSelecionado(conversa) {
+  async function isSelecionado(conversa) {
+    setInput("");
+    if (conversa.conversaId === selecionado) {
+      setSelecionado(null);
+      setConversaSelecionada({
+        conversaId: null,
+        titulo: "Selecione uma conversa",
+        messagens: [],
+      });
+      return;
+    }
+    let msgs = await buscarMensagensConversa(conversa.conversaId);
+
     setSelecionado(conversa.conversaId);
-    setMessage(conversa.messagens);
-    setConversaSelecionada(conversa);
+    setMessage(msgs);
+
+    setConversas((prev) =>
+      prev.map((c) =>
+        c.conversaId === conversa.conversaId ? { ...c, messagens: msgs } : c,
+      ),
+    );
+    setConversaSelecionada({
+      ...conversa,
+      messagens: msgs,
+    });
   }
 
   function excluirConversa(id) {
@@ -123,8 +157,18 @@ export function Chat() {
     };
   }, []);
 
+  useEffect(() => {
+    endRef.current?.scrollIntoView({
+      behavior: "smooth",
+    });
+  }, [conversas, conversaSelecionada]);
+
   const handleSend = () => {
     if (!input.trim()) return;
+    if (!conversaSelecionada.conversaId) {
+      toast.error("Selecione uma conversa para enviar a mensagem.");
+      return;
+    }
 
     setLoadingMensagem(true);
 
@@ -164,20 +208,25 @@ export function Chat() {
         return conversa;
       }),
     );
-
-    // setConversas((prev) => ({
-    //   ...prev,
-    //   mensagens: [
-    //     ...(prev?.mensagens || []),
-    //     {
-    //       tipo: "USER",
-    //       conteudo: input,
-    //     },
-    //   ],
-    // }));
-
     setInput("");
   };
+
+  // menu opcoes
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuAberto(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <>
@@ -247,6 +296,7 @@ export function Chat() {
               />
             </DivComponent>
           ))}
+
           <DivComponent className="div-foot">
             <p id="p-versao">V 1.0</p>
           </DivComponent>
@@ -263,12 +313,26 @@ export function Chat() {
               onClick={() => setMenuOpen(!menuOpen)}
             />
             <h2 id="h2-header-chat">{conversaSelecionada.titulo}</h2>
+            <div ref={menuRef} style={{ position: "relative" }}>
+              <BsThreeDotsVertical
+                className={`${usuario.rol === "ADMIN" ? "btn-opcoes" : "btn-opcoes-disabled"}`}
+                onClick={() => setMenuAberto(!menuAberto)}
+              />
+
+              {menuAberto && (
+                <div className="menu-popup">
+                  <div className="btn-redmine" onClick={navegarRedmine}>
+                    Solicitações redmine mais 30 dias
+                  </div>
+                </div>
+              )}
+            </div>
           </DivComponent>
           {/** area chat content */}
           <DivComponent className="div-chat-content">
             {conversas
               .find((c) => c.conversaId === conversaSelecionada.conversaId)
-              ?.messagens?.map((msg, index) => (
+              ?.messagens?.map((msg) => (
                 <div
                   key={msg.msgId}
                   className={`div-msg ${msg.msgTipo === "USER" ? "msg-user" : "msg-ia"}`}
@@ -283,13 +347,14 @@ export function Chat() {
                   )}
                 </div>
               ))}
+            <div ref={endRef}></div>
           </DivComponent>
           {/** area chat msg */}
           <DivComponent className="div-input-msg">
             <DivComponent className="input-wrapper">
               <textarea
                 value={input}
-                className="input-msg"
+                className={`${selecionado === null ? "input-msg-disabled" : "input-msg"}`}
                 placeholder="Digite algo para começar"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
@@ -301,7 +366,7 @@ export function Chat() {
                 onChange={(e) => setInput(e.target.value)}
               />
               <ButtomComponent
-                className="btn-enviar"
+                className={`${selecionado === null ? "btn-enviar-disabled" : "btn-enviar"}`}
                 onClick={() => handleSend()}
               >
                 <IoSend />

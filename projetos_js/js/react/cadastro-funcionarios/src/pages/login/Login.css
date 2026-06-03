@@ -1,0 +1,94 @@
+.Login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: rgb(6, 6, 41);
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  background-color: rgb(255, 255, 255);
+  padding: 20px;
+  border-radius: 10px;
+  width: 30%;
+  min-width: 500px;
+  height: 40%;
+  min-height: 400px;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#span-titulo {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+#icone-login {
+  width: 50px;
+  height: 50px;
+}
+
+.form-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 20px;
+}
+
+#input-email,
+#input-password {
+  width: 400px;
+  min-width: 200px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  border-radius: 15px;
+}
+
+#button-login {
+  width: 100%;
+  padding: 15px;
+  background-color: rgb(134, 134, 145);
+  color: black;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: background-color 0.3s ease;
+  font-weight: bold;
+}
+
+#button-login:hover {
+  background-color: rgb(22, 22, 84);
+  color: white;
+}
+
+#input-email:focus,
+#input-password:focus {
+  outline: none;
+  border-color: rgb(22, 22, 84);
+  box-shadow: 0 0 5px rgb(22, 22, 84);
+}
+
+#input-email:hover,
+#input-password:hover {
+  background-color: rgb(179, 177, 177);
+}

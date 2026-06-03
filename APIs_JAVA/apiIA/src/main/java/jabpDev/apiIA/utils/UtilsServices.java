@@ -13,6 +13,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.socket.WebSocketSession;
 
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
@@ -84,6 +89,35 @@ public class UtilsServices {
         }
         return usuarioOptional.get();
 
+    }
+
+    public String lerArquivo(Path path) throws IOException {
+
+        Charset[] charsets = {
+                StandardCharsets.UTF_8,
+                Charset.forName("windows-1252"),
+                StandardCharsets.ISO_8859_1,
+                Charset.forName("IBM037"), // EBCDIC
+                Charset.forName("Cp1047")  // EBCDIC
+        };
+
+        byte[] bytes = Files.readAllBytes(path);
+
+        for (Charset charset : charsets) {
+            try {
+                CharsetDecoder decoder = charset.newDecoder();
+                decoder.onMalformedInput(CodingErrorAction.REPORT);
+                decoder.onUnmappableCharacter(CodingErrorAction.REPORT);
+
+                return decoder.decode(ByteBuffer.wrap(bytes)).toString();
+
+            } catch (CharacterCodingException ignored) {
+            }
+        }
+
+        throw new RuntimeException(
+                "Não foi possível identificar a codificação do arquivo: "
+        );
     }
 
 

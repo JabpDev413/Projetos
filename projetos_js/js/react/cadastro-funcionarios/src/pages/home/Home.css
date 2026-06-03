@@ -1,0 +1,239 @@
+.Home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+  height: 100vh;
+  padding: 15px;
+}
+
+.nav-menu {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-evenly;
+  color: black;
+  background-color: rgb(175, 175, 245);
+  width: 30%;
+  height: 50px;
+  border-radius: 15px;
+  padding: 20px;
+  gap: 15px;
+}
+
+.nav-item {
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 600;
+  color: #555555;
+  position: relative;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+}
+.activa {
+  color: #555555; /* Cor do texto ativo */
+  border-bottom: 3px solid #555555; /* A linha marcadora embaixo */
+}
+
+.nav-item:hover {
+  color: #246bfd;
+}
+
+.overlay-sobre {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6); /* Cor preta com 60% de opacidade */
+
+  /* O segredo da centralização: Flexbox na overlay */
+  display: flex;
+  justify-content: center; /* Centraliza na horizontal */
+  align-items: center; /* Centraliza na vertical */
+
+  z-index: 9999; /* Garante que fica por cima de tudo (até do vídeo) */
+}
+
+.container-sobre {
+  background-color: white;
+
+  padding: 30px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  position: relative; /* Necessário para posicionar o botão de fechar */
+  animation: surgir 0.3s ease-out; /* Efeito suave para aparecer */
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+
+@keyframes surgir {
+  from {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.div-dev {
+  flex-direction: row;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.div-dev #p {
+  font-weight: bold;
+}
+
+.overlay-cadastrar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.6); /* Cor preta com 60% de opacidade */
+
+  /* O segredo da centralização: Flexbox na overlay */
+  display: flex;
+  justify-content: center; /* Centraliza na horizontal */
+  align-items: center; /* Centraliza na vertical */
+
+  z-index: 9999; /* Garante que fica por cima de tudo (até do vídeo) */
+}
+
+.container-cadastrar {
+  background-color: white;
+  padding: 30px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  position: relative; /* Necessário para posicionar o botão de fechar */
+  animation: surgir 0.3s ease-out; /* Efeito suave para aparecer */
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+#button-cadastro {
+  width: 100%;
+  padding: 15px;
+  background-color: rgb(134, 134, 145);
+  color: black;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 18px;
+  transition: background-color 0.3s ease;
+  font-weight: bold;
+}
+
+#button-cadastro:hover {
+  background-color: rgb(22, 22, 84);
+  color: white;
+}
+
+#input-email,
+#input-cargo,
+#input-nome {
+  width: 400px;
+  min-width: 200px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  border-radius: 15px;
+}
+
+#input-email:focus,
+#input-cargo:focus,
+#input-nome:focus {
+  outline: none;
+  border-color: rgb(22, 22, 84);
+  box-shadow: 0 0 5px rgb(22, 22, 84);
+}
+
+#input-email:hover,
+#input-cargo:hover,
+#input-nome:hover {
+  background-color: rgb(179, 177, 177);
+}
+
+.btn-close {
+  margin-left: 100%;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.btn-close:hover {
+  background-color: #246bfd;
+  border-radius: 18px;
+}
+
+.div-cadastro {
+  gap: 20px;
+}
+
+.form {
+  padding: 20px;
+}
+
+.form div {
+  gap: 10px;
+}
+
+.div-list {
+  padding: 10px;
+  width: 30%;
+  min-width: 300px;
+  border-radius: 18px;
+}
+.div-list-item {
+  background-color: #ccc;
+  color: #000;
+  gap: 15px;
+  padding: 10px;
+  border-radius: 18px;
+  align-items: start;
+  display: flex;
+  justify-content: start;
+  flex-direction: column;
+}
+
+#ico-delete {
+  margin-left: 95%;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+#ico-delete:hover {
+  color: red;
+  border-radius: 16px;
+  font-size: 30px;
+}
+
+#ico-edit {
+  margin-left: 95%;
+  font-size: 25px;
+  cursor: pointer;
+}
+#ico-edit:hover {
+  color: blue;
+  border-radius: 16px;
+  font-size: 30px;
+}

@@ -13,6 +13,7 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -41,10 +42,10 @@ public class WebSocketService {
             String json = mapper.writeValueAsString(conversaResponseDTO);
             webSocketSession.sendMessage(new TextMessage(json));
         } catch (IOException e) {
-            System.err.println("sendMessageIA: " + e.getMessage());
+            System.err.println("sendMessageIA 1: " + e.getMessage());
             throw new ErrorException("Não foi possível conversar com a IA");
         } catch (Exception e) {
-            System.err.println("sendMessageIA: " + e.getMessage());
+             System.err.println("sendMessageIA 2: " + e.getMessage());
             throw new ErrorException("Não foi possível conversar com a IA");
         }
     }
