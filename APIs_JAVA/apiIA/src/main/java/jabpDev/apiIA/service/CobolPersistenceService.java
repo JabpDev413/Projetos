@@ -17,43 +17,6 @@ public class CobolPersistenceService {
     private CobolRoutineClassifierService classifierService;
     private final EmbeddingService embeddingService;
 
-//    public void salvarRotinas(List<CobolRoutine> rotinas) {
-//        for (CobolRoutine rotina : rotinas) {
-//
-//            String tipo = classifierService.classificar(
-//                    rotina.getNomeRotina(),
-//                    rotina.getCodigo()
-//            );
-//
-//            float[] embeddingArray = embeddingService.gerarEmbedding(rotina.getCodigo())
-//                    .stream()
-//                    .mapToDouble(Double::doubleValue)
-//                    .mapToObj(d -> (float) d)
-//                    .collect(
-//                            java.util.stream.Collectors.collectingAndThen(
-//                                    java.util.stream.Collectors.toList(),
-//                                    list -> {
-//                                        float[] arr = new float[list.size()];
-//                                        for (int i = 0; i < list.size(); i++) {
-//                                            arr[i] = list.get(i);
-//                                        }
-//                                        return arr;
-//                                    }
-//                            )
-//                    );
-//
-//            CobolRoutineEntity entity = new CobolRoutineEntity();
-//            entity.setPrograma(rotina.getPrograma());
-//            entity.setNomeRotina(rotina.getNomeRotina());
-//            entity.setCodigo(rotina.getCodigo());
-//            entity.setTipoRotina(tipo);
-//
-//            entity.setEmbedding(new PGvector(embeddingArray));
-//
-//            repository.save(entity);
-//        }
-//    }
-
     public void salvarRotinas(
             List<CobolRoutine> rotinas,
             String descricaoErro,
@@ -72,31 +35,6 @@ public class CobolPersistenceService {
             // CONTEXTO COMPLETO PARA O EMBEDDING
             // =====================================================
 
-//            String contexto = """
-//                Programa: %s
-//                Rotina: %s
-//                Tipo: %s
-//
-//                Descrição do erro:
-//                %s
-//
-//                Causa:
-//                %s
-//
-//                Solução:
-//                %s
-//
-//                Código COBOL:
-//                %s
-//                """.formatted(
-//                    rotina.getPrograma(),
-//                    rotina.getNomeRotina(),
-//                    tipo,
-//                    descricaoErro,
-//                    causa,
-//                    solucao,
-//                    rotina.getCodigo()
-//            );
             String contexto = """
                     Erro: %s
                     
@@ -166,6 +104,9 @@ public class CobolPersistenceService {
 
             entity.setEmbedding(
                     embeddingArray            );
+
+            entity.setCalls(rotina.getCalls());
+            entity.setCopys(rotina.getCopybooks());
 
             repository.save(entity);
         }

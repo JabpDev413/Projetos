@@ -1,0 +1,11 @@
+package jabpDev.apiHSIA.dto.response.chat;
+
+public record MessageResponseDTO(
+        Long msgId,
+        String msgTipo,
+        String msgConteudo,
+        String data,
+        String hora,
+        AnaliseDetalheResponseDTO analise
+) {
+}

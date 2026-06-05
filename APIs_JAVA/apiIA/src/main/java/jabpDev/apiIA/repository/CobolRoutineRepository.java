@@ -19,4 +19,9 @@ public interface CobolRoutineRepository extends JpaRepository<CobolRoutineEntity
     List<CobolRoutineEntity> buscarSimilares(
             @Param("embedding") String embedding
     );
+
+    @Query(value = """
+            SELECT * FROM cobol_routine WHERE :programaChamado = ANY(calls)
+            """, nativeQuery = true)
+    List<CobolRoutineEntity> buscarQuemChamaOPrograma(@Param("programaChamado") String programaChamado);
 }

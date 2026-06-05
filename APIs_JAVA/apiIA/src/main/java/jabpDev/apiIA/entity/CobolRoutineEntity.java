@@ -7,6 +7,8 @@ import org.hibernate.annotations.Array;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.util.List;
+
 @Entity
 @Table(name = "cobol_routine")
 @Getter
@@ -45,4 +47,13 @@ public class CobolRoutineEntity {
     private float [] embedding;
 
     private Float similarityScore;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "calls", columnDefinition = "text[]")
+    private List<String> calls;       // Lista de outros programas chamados por esta rotina (CALL "PGM")
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "copys", columnDefinition = "text[]")
+    private List<String> copys;       // Lista de copybooks importados/usados nesta rotina (COPY "COPYBOOK")
+
 }

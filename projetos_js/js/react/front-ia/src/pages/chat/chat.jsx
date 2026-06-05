@@ -332,9 +332,9 @@ export function Chat() {
           <DivComponent className="div-chat-content">
             {conversas
               .find((c) => c.conversaId === conversaSelecionada.conversaId)
-              ?.messagens?.map((msg) => (
+              ?.messagens?.map((msg, index) => (
                 <div
-                  key={msg.msgId}
+                  key={msg.msgId ?? index}
                   className={`div-msg ${msg.msgTipo === "USER" ? "msg-user" : "msg-ia"}`}
                 >
                   {msg.msgConteudo}

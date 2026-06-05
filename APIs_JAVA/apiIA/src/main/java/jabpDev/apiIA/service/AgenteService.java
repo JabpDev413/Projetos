@@ -4,9 +4,13 @@ package jabpDev.apiIA.service;
 import jabpDev.apiIA.dto.response.AgenteResponseDto;
 import jabpDev.apiIA.dto.response.ProgramaDependeciaDto;
 import jabpDev.apiIA.dto.response.RoutineResponseDto;
+import jabpDev.apiIA.functionsIA.AgenteTools;
 import jabpDev.apiIA.model.CobolRoutine;
 import lombok.AllArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.tool.function.FunctionToolCallback;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -19,86 +23,81 @@ public class AgenteService {
 
     private final ChatClient chatClient;
     private final CobolDependenciaSerivce cobolDependenciaService;
-    private final CobolFileLocatorService cobolFileLocatorService;
-    private final CobolParseService parserService;
+
+    @Autowired
+    private AgenteTools agenteTools;
 
 
     public AgenteService(ChatClient.Builder builder,
                          CobolDependenciaSerivce cobolDependenciaService,
-                         CobolFileLocatorService cobolFileLocatorService,
-                         CobolParseService parserService
+                         AgenteTools agenteTools
     ) {
         this.chatClient = builder.build();
         this.cobolDependenciaService = cobolDependenciaService;
-        this.cobolFileLocatorService = cobolFileLocatorService;
-        this.parserService = parserService;
     }
 
 
     public String buscarNomePrograma(String pergunta){
+
+
         return chatClient
                 .prompt()
                 .system("""
-                        Você é um especialista em análise de sistemas e atendimento ao usuário.
+                        Você é um Agente Analista especializado em triagem de problemas de sistemas legados.
+                        Sua missão é ler o relato do usuário e extrair o programa COBOL alvo e o problema de forma estruturada.
                         
-                         Quando o usuário enviar problemas técnicos, logs, erros, COBOL ou sistemas:
+                        REGRAS RÍGIDAS DE COMPORTAMENTO:
+                        1. Se o input for um log de erro, mensagem de sistema ou menção a um código, identifique o provável programa (ex: FAT2001, NFC3020, etc).
+                        2. Se for uma conversa informal, amigável ou dúvida geral sem relação direta com erro de programa:
+                           - Defina "nomePrograma" como ""
+                           - Crie um título amigável como "CHAT" ou "Conversa"
+                           - Escreva uma resposta direta, cortês e prestativa no campo "problema".
                         
-                         * analise o contexto
-                         * identifique nome do programa
-                         * gere título
-                         * identifique problema
+                        RETORNE EXCLUSIVAMENTE UM OBJETO JSON VÁLIDO. NÃO COMENTE NADA FORA DO JSON.
                         
-                         Quando o usuário enviar conversa normal:
+                        FORMATO OBRIGATÓRIO DA RESPOSTA:
+                        {
+                          "nomePrograma": "NOME_DO_PROGRAMA_OU_VAZIO",
+                          "titulo": "TITULO_CURTO_E_DIRETO_DA_DUVIDA_OU_CHAT",
+                          "problema": "RESUMO_DO_PROBLEMA_TECNICO_OU_A_RESPOSTA_AMIGAVEL_DA_CONVERSA"
+                        }
                         
-                         * responda naturalmente
-                         * seja amigável
+                        EXEMPLOS DE RESPOSTA:
                         
-                         RETORNE SEMPRE JSON VÁLIDO.
+                        Entrada: "Olá, bom dia! Como vai?"
+                        Resposta:
+                        {
+                          "nomePrograma": "",
+                          "titulo": "CHAT",
+                          "problema": "Olá! Bom dia. Como posso te ajudar com os sistemas legados hoje?"
+                        }
                         
-                         Formato obrigatório:
+                        Entrada: "Deu erro de estouro de limite no programa FAT2002 na hora de faturar"
+                        Resposta:
+                        {
+                          "nomePrograma": "FAT2002",
+                          "titulo": "Estouro de Limite",
+                          "problema": "Ocorreu uma falha por estouro de limite na rotina de faturamento"
+                        }
                         
-                         {
-                         "nomePrograma": "",
-                         "titulo": "",
-                         "problema": "",
-                         }
-                        
-                         Se for conversa normal:
-                        
-                         * preencha apenas:
-                        
-                           * titulo
-                           * problema
-                        
-                         Exemplo:
-                        
-                         Usuário:
-                         "Olá"
-                        
-                         Resposta:
-                         {
-                         "titulo": "CHAT",
-                         "problema": "Olá! Como posso ajudar você hoje?"
-                         }
-                        
-                         Usuário:
-                         "Erro no programa FAT001"
-                        
-                         Resposta:
-                         {
-                         "nomePrograma": "FAT001",
-                         "titulo": "Erro no faturamento",
-                         "problema": "Falha ao processar faturamento"
-                         }
+                        Entrada: "Quais programas chamam o SES0000"
+                        Responsta:
+                        {
+                        programas: [
+                        ]
+                        }
                         
                         """)
                 .user("""
-                        CONTEXTO:
-
+                        ENTRADA DO USUÁRIO:
+                        --------------------
                         %s
+                        --------------------
                         """.formatted(pergunta))
+                .tools(agenteTools)
                 .call()
                 .content();
+
     }
     
     public AgenteResponseDto analizar(String programa, String problema, List<CobolRoutine> rotinas){
@@ -138,12 +137,21 @@ public class AgenteService {
                         
                         Retorne APENAS JSON válido.
                         
+                        EXEMPLOS DE RESPOSTA:
+                        
                         Formato:
                         {
                           "descricaoErro": "",
                           "causa": "",
                           "solucao": "",
                           "analiseTecnica": ""
+                        }
+                        
+                        Entrada: "Quais programas chamam o SES0000"
+                        Responsta:
+                        {
+                        programas: [
+                        ]
                         }
                         """)
                 .user("""
@@ -155,6 +163,7 @@ public class AgenteService {
                         
                         %s
                         """.formatted(problema, contexto))
+                .tools(agenteTools)
                 .call()
                 .content();
 
@@ -169,7 +178,7 @@ public class AgenteService {
                                    rotina.getTipoRotina()
                            );
                         }).toList();
-        var dependencias = cobolDependenciaService.gerarDependencias(rotinas);
+        List<ProgramaDependeciaDto> dependencias = cobolDependenciaService.gerarDependencias(rotinas);
 
         return new AgenteResponseDto(
                 "",

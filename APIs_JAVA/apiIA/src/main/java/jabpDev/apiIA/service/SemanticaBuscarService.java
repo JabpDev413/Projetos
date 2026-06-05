@@ -12,48 +12,11 @@ import java.util.List;
 @AllArgsConstructor
 public class SemanticaBuscarService {
 
-    private CobolRoutineRepository repository;
+    private CobolRoutineRepository cobolRoutineRepository;
     private EmbeddingService embeddingService;
 
-//    public List<CobolRoutineEntity> buscar(String query) {
-//
-//        List<Double> embedding = embeddingService.gerarEmbedding(query);
-//
-//        float[] queryVector = new float[embedding.size()];
-//
-//        for (int i = 0; i < embedding.size(); i++) {
-//            queryVector[i] = embedding.get(i).floatValue();
-//        }
-//
-//        List<CobolRoutineEntity> rotinas = repository.findAll();
-//
-//        return rotinas.stream()
-//                .sorted((a, b) ->
-//                        Float.compare(
-//                                cosine(queryVector, b.getEmbedding()),
-//                                cosine(queryVector, a.getEmbedding())
-//                        )
-//                )
-//                .limit(5)
-//                .toList();
-//    }
-//
-//    private float cosine(float[] a, float[] b) {
-//
-//        float dot = 0f;
-//        float normA = 0f;
-//        float normB = 0f;
-//
-//        for (int i = 0; i < a.length; i++) {
-//            dot += a[i] * b[i];
-//            normA += a[i] * a[i];
-//            normB += b[i] * b[i];
-//        }
-//
-//        return (float) (dot / (Math.sqrt(normA) * Math.sqrt(normB)));
-//    }
 
-    public List<CobolRoutineEntity> buscar(String query) {
+    public List<CobolRoutineEntity> busquedaSemantica(String query) {
 
         List<Double> embedding =
                 embeddingService.gerarEmbedding(query);
@@ -62,7 +25,7 @@ public class SemanticaBuscarService {
                 toFloatArray(embedding);
 
         List<CobolRoutineEntity> rotinas =
-                repository.findAll();
+                cobolRoutineRepository.findAll();
 
         return rotinas.stream()
 
@@ -81,7 +44,7 @@ public class SemanticaBuscarService {
                 })
 
                 // filtro mínimo
-                .filter(r -> r.getSimilarityScore() > 0.70f)
+                .filter(r -> r.getSimilarityScore() > 0.75f)
 
                 // ordena
                 .sorted(

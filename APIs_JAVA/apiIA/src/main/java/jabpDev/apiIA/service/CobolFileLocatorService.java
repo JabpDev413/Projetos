@@ -47,7 +47,11 @@ public class CobolFileLocatorService {
                     || codigo.contains("error")
                     || codigo.contains("open")
                     || codigo.contains("read")
-                    || codigo.contains("file")) {
+                    || codigo.contains("file")
+                    || codigo.contains("ca-message")
+                    || codigo.contains("ca-hint")
+                    || codigo.contains("camsgbox")
+            ) {
 
                 relevantes.add(rotina);
             }

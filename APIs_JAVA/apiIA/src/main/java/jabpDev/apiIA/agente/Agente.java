@@ -7,6 +7,7 @@ import jabpDev.apiIA.dto.request.PerguntaRequest;
 import jabpDev.apiIA.dto.response.AgenteResponseDto;
 import jabpDev.apiIA.dto.response.AnaliseIaDto;
 import jabpDev.apiIA.dto.response.RoutineResponseDto;
+import jabpDev.apiIA.entity.CobolRoutineEntity;
 import jabpDev.apiIA.model.CobolRoutine;
 import jabpDev.apiIA.service.*;
 import jabpDev.apiIA.utils.UtilsServices;
@@ -17,7 +18,9 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -32,44 +35,18 @@ public class Agente {
     private final UtilsServices utilsServices;
 
 
-    public String executarAgente(PerguntaRequest request) throws Exception {
-        var arquivo = cobolFileLocatorService.localizarPrograma("");
-        if (arquivo.isEmpty()){
-            return "Programa não encontrado";
-        }
-        return Files.readString(arquivo.get());
-    }
-
-    public Object parser(
-            String programa
-    ) throws Exception {
-
-        var arquivo =
-                cobolFileLocatorService.localizarPrograma(programa);
-
-        if (arquivo.isEmpty()) {
-
-            return "Programa nao encontrado";
-        }
-
-        String conteudo =
-                Files.readString(arquivo.get());
-
-        return parserService.processar(conteudo);
-    }
-
     public AgenteResponseDto analizar(String context) throws Exception {
 
         // =========================================
         // 1. BUSCA SEMÂNTICA
         // =========================================
 
-        var similares =
-                semanticSearchService.buscar(
+        List<CobolRoutineEntity> similares =
+                semanticSearchService.busquedaSemantica(
                         context
                 );
 
-        var relevantesSemanticos =
+        List<CobolRoutineEntity> relevantesSemanticos =
                 similares.stream()
 
                         .filter(r ->
@@ -82,13 +59,14 @@ public class Agente {
         similares.forEach(r ->
 
                 System.err.println(
+                        "Rotinas similares: " +
                         r.getNomeRotina()
                                 + " -> "
                                 + r.getSimilarityScore()
                 )
         );
 
-        var similaresDto =
+        List<RoutineResponseDto> similaresDto =
                 relevantesSemanticos.stream()
 
                         .map(r ->
@@ -110,7 +88,7 @@ public class Agente {
         if (!similaresDto.isEmpty()) {
             System.err.println("Resposta encontrada no banco (sem uso de IA)");
 
-            var melhor =
+            CobolRoutineEntity melhor =
                     relevantesSemanticos.getFirst();
 
             return new AgenteResponseDto(
@@ -146,7 +124,7 @@ public class Agente {
         // =========================================
 
 
-        java.util.Optional<Path> arquivo = java.util.Optional.empty();
+        Optional<Path> arquivo;
         String json = agenteService.buscarNomePrograma(context)
                 .replace("```json", "")
                 .replace("```", "")
@@ -180,14 +158,14 @@ public class Agente {
             }
         }
 
-        var relevantes =
+        List<CobolRoutine> relevantes =
                 cobolFileLocatorService
                         .buscarRotinasRelevantes(
                                 rotinas,
                                 context
                         );
 
-        var respostaIA =
+        AgenteResponseDto respostaIA =
                 agenteService.analizar(
                         programa,
                         context,
@@ -204,6 +182,8 @@ public class Agente {
                 json,
                 AnaliseIaDto.class
         );
+
+        System.err.println("Analise: " + analise);
 
         // =========================================
         // 4. SALVA APRENDIZADO
@@ -231,7 +211,7 @@ public class Agente {
         Possível causa:
         
         %s
-        
+        .
         """.formatted(analise.causa()));
         }
 
@@ -240,6 +220,7 @@ public class Agente {
         Solução sugerida:
         
         %s
+        .
         """.formatted(analise.solucao()));
         }
 
