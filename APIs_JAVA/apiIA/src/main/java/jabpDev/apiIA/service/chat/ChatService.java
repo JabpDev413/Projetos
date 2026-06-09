@@ -3,6 +3,7 @@ package jabpDev.apiIA.service.chat;
 import jabpDev.apiIA.agente.Agente;
 import jabpDev.apiIA.dto.response.AgenteResponseDto;
 import jabpDev.apiIA.dto.response.ProgramaDependeciaDto;
+import jabpDev.apiIA.dto.response.RespostaProUsuarioResponseDTO;
 import jabpDev.apiIA.dto.response.RoutineResponseDto;
 import jabpDev.apiIA.dto.response.chat.ConversaResponseDTO;
 import jabpDev.apiIA.dto.response.chat.MessageResponseDTO;
@@ -117,12 +118,16 @@ public class ChatService {
                     .build();
             mensagemRepository.save(mensagemUser);
 
-            AgenteResponseDto responseIa  = agente.analizar(socketResponseDTO.conteudo());
+            RespostaProUsuarioResponseDTO responseIa  = agente.analizar(socketResponseDTO.conteudo());
 
             System.err.println("titulo: " + responseIa.titulo());
 
-            conversaOptional.get().setTitulo(responseIa.titulo());
-            conversaOptional.get().setPrograma(responseIa.programa());
+            if (conversaOptional.get().getTitulo().isEmpty()){
+                conversaOptional.get().setTitulo( responseIa.titulo());
+            }
+            if (conversaOptional.get().getPrograma().isEmpty()){
+                conversaOptional.get().setPrograma(responseIa.programa());
+            }
             Conversa conversa = conversaRepository.save(conversaOptional.get());
 
             System.err.println("Responsta IA: " + responseIa);
@@ -130,7 +135,7 @@ public class ChatService {
             Mensagem mensagem = Mensagem.builder()
                     .conversa(conversa)
                     .tipo("IA")
-                    .conteudo(responseIa.respostaIA().isEmpty() ? responseIa.problema() : responseIa.respostaIA())
+                    .conteudo(responseIa.respostaProUsuario())
                     .criadoEm(LocalDateTime.now())
                     .build();
             Mensagem mensagemResponse = mensagemRepository.save(mensagem);

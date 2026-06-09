@@ -4,9 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jabpDev.apiIA.dto.request.PerguntaRequest;
-import jabpDev.apiIA.dto.response.AgenteResponseDto;
-import jabpDev.apiIA.dto.response.AnaliseIaDto;
-import jabpDev.apiIA.dto.response.RoutineResponseDto;
+import jabpDev.apiIA.dto.response.*;
 import jabpDev.apiIA.entity.CobolRoutineEntity;
 import jabpDev.apiIA.model.CobolRoutine;
 import jabpDev.apiIA.service.*;
@@ -35,7 +33,7 @@ public class Agente {
     private final UtilsServices utilsServices;
 
 
-    public AgenteResponseDto analizar(String context) throws Exception {
+    public RespostaProUsuarioResponseDTO analizar(String context) throws Exception {
 
         // =========================================
         // 1. BUSCA SEMÂNTICA
@@ -91,31 +89,10 @@ public class Agente {
             CobolRoutineEntity melhor =
                     relevantesSemanticos.getFirst();
 
-            return new AgenteResponseDto(
-
+            return new RespostaProUsuarioResponseDTO(
+                    "Com referencia ao contexto informado foi achada a solução " + melhor.getSolucao(),
                     "",
-                    "",
-
-                    context,
-
-                    """
-                    Possível causa:
-                    
-                    %s
-                    
-                    Solução sugerida:
-                    
-                    %s
-                    """.formatted(
-                            melhor.getCausa(),
-                            melhor.getSolucao()
-                    ),
-
-                    0,
-
-                    similaresDto,
-
-                    List.of()
+                    melhor.getPrograma()
             );
         }
 
@@ -123,64 +100,29 @@ public class Agente {
         // 3. FALLBACK IA
         // =========================================
 
-
-        Optional<Path> arquivo;
-        String json = agenteService.buscarNomePrograma(context)
-                .replace("```json", "")
-                .replace("```", "")
-                .trim();
-        JsonNode node = new ObjectMapper().readTree(json);
-        String programa = node.path("nomePrograma").asText();
-        String titulo = node.path("titulo").asText();
-        String problema = node.path("problema").asText();
-
-        List<CobolRoutine> rotinas = List.of();
+        AgenteResponseDto responseIA = agenteService.analizar(context);
 
 
-        if (!programa.isEmpty()){
-            arquivo =
-                    cobolFileLocatorService.localizarPrograma(
-                            programa
-                    );
-            try {
-                System.out.println("Arquivo: " + arquivo.get());
+//        String response = respostaIA.respostaIA()
+//                .replace("```json", "")
+//                .replace("```", "")
+//                .trim();
 
-                String conteudo = utilsServices.lerArquivo(arquivo.get());
 
-                System.out.println("Arquivo lido com sucesso");
+//        ObjectMapper mapper = new ObjectMapper();
+//        AnaliseIaDto analise = mapper.readValue(
+//                json,
+//                AnaliseIaDto.class
+//        );
 
-                rotinas =
-                        parserService.processar(conteudo);
-            } catch (IOException e) {
-                e.printStackTrace();
-                System.err.println("Erro ao ler o arquivo: " + e.getMessage() + " - " + "programa: "+ programa);
-                throw new RuntimeException(e.getMessage());
-            }
-        }
-
-        List<CobolRoutine> relevantes =
-                cobolFileLocatorService
-                        .buscarRotinasRelevantes(
-                                rotinas,
-                                context
-                        );
-
-        AgenteResponseDto respostaIA =
-                agenteService.analizar(
-                        programa,
-                        context,
-                        relevantes
-                );
-
-        String response = respostaIA.respostaIA()
-                .replace("```json", "")
-                .replace("```", "")
-                .trim();
-
-        ObjectMapper mapper = new ObjectMapper();
-        AnaliseIaDto analise = mapper.readValue(
-                json,
-                AnaliseIaDto.class
+        AnaliseIaDto analise = new AnaliseIaDto(
+                responseIA.analiseIa().descricaoErro(),
+                responseIA.analiseIa().causa(),
+                responseIA.analiseIa().solucao(),
+                responseIA.analiseIa().analiseTecnica(),
+                responseIA.analiseIa().nomePrograma(),
+                responseIA.analiseIa().titulo(),
+                responseIA.analiseIa().problema()
         );
 
         System.err.println("Analise: " + analise);
@@ -191,13 +133,15 @@ public class Agente {
 
         persistenceService.salvarRotinas(
 
-                rotinas,
+                responseIA.routinas(),
 
-                context,
+                analise.descricaoErro(),
 
                 analise.causa(),
 
-                analise.solucao()
+                analise.solucao(),
+                analise,
+                responseIA.respostaProUsuario()
         );
 
         // =========================================
@@ -224,20 +168,10 @@ public class Agente {
         """.formatted(analise.solucao()));
         }
 
-        return new AgenteResponseDto(
-                titulo,
-
-                programa,
-
-                problema,
-
-                descricao.toString(),
-
-                rotinas.size(),
-
-                respostaIA.rotinas(),
-
-                respostaIA.dependencias()
+        return new RespostaProUsuarioResponseDTO(
+                        responseIA.respostaProUsuario(),
+                responseIA.titulo(),
+                responseIA.programa()
         );
     }
 

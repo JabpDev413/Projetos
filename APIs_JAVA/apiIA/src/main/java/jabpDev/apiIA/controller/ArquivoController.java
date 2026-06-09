@@ -15,9 +15,9 @@ public class ArquivoController {
 
     private AgenteService agenteService;
 
-    @PostMapping
-    public String uploadArquivo(@RequestParam MultipartFile arquivo, @RequestParam String pergunta) throws Exception {
-        String conteudo = new String(arquivo.getBytes());
-        return agenteService.buscarNomePrograma(conteudo);
-    }
+//    @PostMapping
+//    public String uploadArquivo(@RequestParam MultipartFile arquivo, @RequestParam String pergunta) throws Exception {
+//        String conteudo = new String(arquivo.getBytes());
+//        return agenteService.buscarNomePrograma(conteudo);
+//    }
 }

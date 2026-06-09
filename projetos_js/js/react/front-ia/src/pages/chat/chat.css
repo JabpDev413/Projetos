@@ -262,6 +262,12 @@
   padding: 14px 18px;
   border-radius: 16px;
   word-break: break-word;
+  line-height: 1.5;
+
+  /* 3. ESPAÇO ADICIONAL ENTRE OS TÓPICOS (Se usar os asteriscos ou Markdown) */
+  margin-bottom: 8px;
+  /* Mantém as quebras de linha (\n) que a IA te envia */
+  white-space: pre-wrap;
 }
 
 .msg-user {
@@ -271,12 +277,17 @@
   align-items: start;
   display: flex;
   justify-content: end;
+  margin-bottom: 15px;
+  padding: 30px;
 }
 
 .msg-ia {
   align-self: flex-start;
   background-color: #374151;
   color: white;
+  margin-bottom: 15px;
+  gap: 15px;
+  padding: 30px;
 }
 
 .input-wrapper {

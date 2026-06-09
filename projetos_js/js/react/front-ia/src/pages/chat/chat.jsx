@@ -13,6 +13,8 @@ import { FaBars } from "react-icons/fa6";
 import { IoSend } from "react-icons/io5";
 import { BsThreeDotsVertical } from "react-icons/bs";
 
+import ReactMarkdown from "react-markdown";
+
 /**Imports components */
 import { DivComponent } from "../../components/DivComponent.jsx";
 import { ButtomComponent } from "../../components/ButtomComponent.jsx";
@@ -334,10 +336,17 @@ export function Chat() {
               .find((c) => c.conversaId === conversaSelecionada.conversaId)
               ?.messagens?.map((msg, index) => (
                 <div
-                  key={msg.msgId ?? index}
+                  key={index}
                   className={`div-msg ${msg.msgTipo === "USER" ? "msg-user" : "msg-ia"}`}
                 >
-                  {msg.msgConteudo}
+                  {msg.msgTipo === "USER" ? (
+                    // Mensagem simples do usuário
+                    msg.msgConteudo
+                  ) : (
+                    // Renderiza o Markdown da IA lindamente em tópicos e negritos
+                    <ReactMarkdown>{msg.msgConteudo}</ReactMarkdown>
+                  )}
+
                   {loadingMensagem && (
                     <div className="typing">
                       <span></span>

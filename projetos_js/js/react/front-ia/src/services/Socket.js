@@ -2,7 +2,7 @@ let socket = null;
 
 export function conectarWebSocket({ onMessage, onOpen, onClose, onError }) {
   const token = sessionStorage.getItem("token");
-  socket = new WebSocket(`ws://192.168.3.15:9191/api/messages?token=${token}`);
+  socket = new WebSocket(`ws://172.16.251.22:9191/api/messages?token=${token}`);
 
   socket.onopen = () => {
     console.log("WebSocket conectado");
